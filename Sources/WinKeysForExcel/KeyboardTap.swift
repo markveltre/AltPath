@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import Foundation
 import os
 import WinKeysCore
@@ -24,7 +24,7 @@ final class KeyboardTap {
     func install() -> Bool {
         guard port == nil else { return true }
 
-        // Mouse-up, scroll and media keys are watched only so they can void an Option tap.
+        // Mouse-up, scroll and media keys are watched only so they can void an Option tap or end Alt mode.
         let types: [CGEventType] = [
             .keyDown, .keyUp, .flagsChanged,
             .leftMouseDown, .rightMouseDown, .otherMouseDown,
@@ -116,7 +116,8 @@ final class KeyboardTap {
         case .scrollWheel:
             return AltModeEngine.scrollInput(momentumPhase: event.getIntegerValueField(.scrollWheelEventMomentumPhase))
         default:
-            return type.rawValue == systemDefinedEventType ? .otherActivity : nil
+            guard type.rawValue == systemDefinedEventType, let nsEvent = NSEvent(cgEvent: event) else { return nil }
+            return AltModeEngine.systemDefinedInput(subtype: Int(nsEvent.subtype.rawValue), data1: nsEvent.data1)
         }
     }
 

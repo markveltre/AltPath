@@ -18,6 +18,9 @@ public enum KeyCode {
     public static let leftOption: UInt16 = 58
     public static let rightOption: UInt16 = 61
     public static let escape: UInt16 = 53
+    /// Keys that never type anything. Should one ever arrive as a key-down (the Globe key
+    /// can), it gets the same treatment as its modifier event: Alt mode stays on.
+    static let nonTyping: Set<UInt16> = [57 /* Caps Lock */, 63 /* Fn */, 179 /* Globe */]
 }
 
 public enum CancelReason: Equatable, Sendable {
@@ -65,6 +68,18 @@ public struct AltModeEngine: Sendable {
     /// finger or wheel scroll (momentum phase 0) counts as activity.
     public static func scrollInput(momentumPhase: Int64) -> Input? {
         momentumPhase == 0 ? .otherActivity : nil
+    }
+
+    /// System-defined events are a grab bag: media keys, but also Caps Lock, mouse-button
+    /// echoes and power events. Only a media key going down counts as activity; treating the
+    /// rest as activity would cancel Alt mode behind a key that is meant to keep it alive.
+    public static func systemDefinedInput(subtype: Int, data1: Int) -> Input? {
+        let auxControlButtons = 8, keyDownState = 0xA
+        // NX_KEYTYPE_*: sound up/down, brightness up/down, mute, eject, play, next, previous,
+        // fast, rewind, keyboard light up/down/toggle. Caps Lock (4) is deliberately absent.
+        let mediaKeys: Set<Int> = [0, 1, 2, 3, 7, 14, 16, 17, 18, 19, 20, 21, 22, 23]
+        let key = (data1 >> 16) & 0xFFFF, state = (data1 >> 8) & 0xFF
+        return subtype == auxControlButtons && state == keyDownState && mediaKeys.contains(key) ? .otherActivity : nil
     }
 
     public struct Result: Equatable, Sendable {
@@ -250,6 +265,8 @@ public struct AltModeEngine: Sendable {
             return Result(swallow: true, event: nil)
 
         case .altMode(let typed, _):
+            if KeyCode.nonTyping.contains(keyCode) { return .pass }
+
             // Everything typed in Alt mode is swallowed, even the key that cancels it,
             // so a mistyped sequence can never overwrite a cell.
             swallowedKeys.insert(keyCode)

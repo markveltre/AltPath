@@ -74,6 +74,9 @@ saying whether it was accepted and what focus the app saw, which is how to check
 - An Excel dialog (for example Format Cells) open: same question.
 - In every case where Alt mode does start by mistake, the expected result is that the next
   letter is swallowed, not typed, and nothing else happens. That also needs confirming.
+- Tap Option, then press Caps Lock, Shift or Fn/Globe, then a letter: Alt mode should still
+  be on and the letter should not be typed. (The log shows "Alt mode cancelled" if one of
+  those keys ended it.)
 - The basics: the menu bar icon is visible and changes between states; an Option tap in a
   worksheet starts Alt mode; Option held with a key still types its usual symbol; Pause
   and leaving Excel give the keyboard back completely.

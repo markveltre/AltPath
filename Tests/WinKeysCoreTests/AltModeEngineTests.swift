@@ -364,6 +364,52 @@ extension AltModeEngine {
         #expect(h == AltModeEngine.Result(swallow: true, event: .progressed(typed: ["H"], nextKeys: ["1", "O"])))
     }
 
+    @Test func modifierLikeKeyDownsDoNotCancelAndLettersStaySwallowed() throws {
+        // Caps Lock, Fn and Globe should only send modifier events; if one ever arrives
+        // as a key-down it must not end Alt mode and let the next letter into the cell.
+        for keyCode in [UInt16(57), 63, 179] {
+            var engine = try makeEngine()
+            _ = engine.tapOption(at: 0)
+            #expect(engine.handle(.keyDown(keyCode: keyCode, characters: "", isRepeat: false), at: 0.2) == .pass)
+            #expect(engine.handle(.keyUp(keyCode: keyCode), at: 0.25) == .pass)
+            #expect(engine.isInAltMode)
+            #expect(engine.type("H", at: 0.4) == AltModeEngine.Result(swallow: true, event: .progressed(typed: ["H"], nextKeys: ["1", "O"])))
+        }
+    }
+
+    @Test func capsLockThenLetterNeverReachesTheCellWhateverElseCapsLockSends() throws {
+        var engine = try makeEngine()
+        _ = engine.tapOption(at: 0)
+        _ = engine.handle(.flagsChanged(keyCode: 57, optionKeyPressed: false, modifiers: []), at: 0.2)
+        // The system-defined event macOS may post alongside Caps Lock maps to no input at all.
+        let capsLockDown = (4 << 16) | (0xA << 8)
+        #expect(AltModeEngine.systemDefinedInput(subtype: 8, data1: capsLockDown) == nil)
+        #expect(engine.isInAltMode)
+        #expect(engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "H", isRepeat: false), at: 0.4).swallow)
+    }
+
+    @Test func onlyMediaKeyPressesCountAsSystemDefinedActivity() {
+        func data1(key: Int, state: Int, isRepeat: Bool = false) -> Int { (key << 16) | (state << 8) | (isRepeat ? 1 : 0) }
+        let down = 0xA, up = 0xB
+        // Volume up/down, mute, brightness up/down, play, next, previous.
+        for key in [0, 1, 7, 2, 3, 16, 17, 18] {
+            #expect(AltModeEngine.systemDefinedInput(subtype: 8, data1: data1(key: key, state: down)) == .otherActivity, "key \(key)")
+            #expect(AltModeEngine.systemDefinedInput(subtype: 8, data1: data1(key: key, state: up)) == nil, "key-up \(key)")
+        }
+        // A held media key repeating is still a press.
+        #expect(AltModeEngine.systemDefinedInput(subtype: 8, data1: data1(key: 0, state: down, isRepeat: true)) == .otherActivity)
+        // Caps Lock, Num Lock, Help, Power, and unknown keys.
+        for key in [4, 10, 5, 6, 99] {
+            #expect(AltModeEngine.systemDefinedInput(subtype: 8, data1: data1(key: key, state: down)) == nil, "key \(key)")
+        }
+        // Other subtypes (7 = mouse-button echo, 1 = power, 0) with the same payload.
+        for subtype in [0, 1, 7, 9] {
+            #expect(AltModeEngine.systemDefinedInput(subtype: subtype, data1: data1(key: 0, state: down)) == nil, "subtype \(subtype)")
+        }
+        #expect(AltModeEngine.systemDefinedInput(subtype: 8, data1: 0) == nil)
+        #expect(AltModeEngine.systemDefinedInput(subtype: 8, data1: -1) == nil)
+    }
+
     @Test func scrollMouseUpOrMediaKeyCancels() throws {
         var engine = try makeEngine()
         _ = engine.tapOption(at: 0)
