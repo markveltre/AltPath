@@ -18,6 +18,10 @@ cp Support/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/sequences.json "$APP/Contents/Resources/sequences.json"
 # The app switches a sequence on only if this file holds a passing self-test for it.
 cp Resources/selftest-results.json "$APP/Contents/Resources/selftest-results.json"
+# Word and PowerPoint: their own sequences and results, when the project has them.
+for f in Resources/sequences-*.json Resources/selftest-results-*.json; do
+    [ -e "$f" ] && cp "$f" "$APP/Contents/Resources/"
+done
 
 # A real signing identity keeps the app "the same app" across rebuilds, so macOS keeps its
 # keyboard permission. Used only when this Mac has exactly one; otherwise ad-hoc ("-").

@@ -7,7 +7,7 @@ import WinKeysCore
 extension AppStatus {
     fileprivate var title: String {
         switch self {
-        case .active: "Active in Excel"
+        case .active: "Active in Excel, Word and PowerPoint"
         case .paused: "Paused"
         case .waitingForPermission: "Waiting for permission"
         case .sequenceFileProblem: "Off: the sequence file has a problem"
@@ -26,7 +26,11 @@ extension AppStatus {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    private static let excelBundleID = "com.microsoft.Excel"
+    /// Each Office app's sequences, gated by its self-test results. An app with no
+    /// sequences is left alone like any other app.
+    private var tables: [OfficeApp: SequenceTable] = [:]
+    /// The Office app in front whose sequences the engine holds.
+    private var frontApp: OfficeApp?
 
     private let log = Logger(subsystem: "app.altitudekeys.Altitude", category: "app")
     private let tap = KeyboardTap()
@@ -123,8 +127,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             log.notice("Permission revoked; event tap removed")
         }
 
+        // `excelPID` is the pid of whichever Office app is in front and has sequences.
         let frontmost = NSWorkspace.shared.frontmostApplication
-        excelPID = frontmost?.bundleIdentifier == Self.excelBundleID ? frontmost?.processIdentifier : nil
+        let office = OfficeApp(bundleID: frontmost?.bundleIdentifier).flatMap { tables[$0] == nil ? nil : $0 }
+        let pid = office == nil ? nil : frontmost?.processIdentifier
+        if office != frontApp || pid != excelPID {
+            // Going straight from one Office app to another ends Alt mode in the first.
+            report(engine.setExcelFrontmost(false))
+            if let office, let table = tables[office] { engine.table = table }
+            frontApp = office
+        }
+        excelPID = pid
         report(engine.setExcelFrontmost(excelPID != nil))
         if excelPID == nil || userPaused {
             // Nothing of ours stays on screen over another app, not even a result message.
@@ -136,7 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         pauseItem.title = userPaused ? "Resume" : "Pause"
 
         let newStatus = AppStatus(
-            hasPermission: tap.isInstalled, hasSequences: !engine.table.sequences.isEmpty, paused: userPaused)
+            hasPermission: tap.isInstalled, hasSequences: !tables.isEmpty, paused: userPaused)
         if newStatus != status {
             status = newStatus
             log.notice("Status: \(newStatus.title, privacy: .public)")
@@ -359,7 +372,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 log.notice("Alt \(keys, privacy: .public): Excel is no longer in front, nothing done")
             case .excelBusy:
                 log.notice("Alt \(keys, privacy: .public): the previous action is still running, nothing done")
-                hints.flash("Excel is still busy: not run", for: 1.5, excelPID: excelPID)
+                hints.flash("\(frontApp?.name ?? "The app") is still busy: not run", for: 1.5, excelPID: excelPID)
             case .nothingToRun, .run:
                 log.notice("Matched Alt \(keys, privacy: .public) (\(sequence.name, privacy: .public)): disabled, nothing done")
             }
@@ -409,22 +422,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func loadSequences() {
-        do {
-            guard let url = Bundle.main.url(forResource: "sequences", withExtension: "json") else {
-                throw SequenceFileError.unreadable("sequences.json is missing from the app")
+        for app in OfficeApp.allCases {
+            do {
+                guard let url = Bundle.main.url(forResource: app.sequencesResource, withExtension: "json") else {
+                    log.notice("No sequences for \(app.name, privacy: .public) in the app")
+                    continue
+                }
+                // Only what the self-test passed, exactly as written now, is switched on.
+                let results = Bundle.main.url(forResource: app.resultsResource, withExtension: "json")
+                    .flatMap { try? Data(contentsOf: $0) }
+                    .flatMap { try? JSONDecoder().decode(SelfTestResults.self, from: $0) }
+                let table = try SequenceTable(jsonData: Data(contentsOf: url))
+                    .gated(by: results, runnerFor: ActionRunner.version(for:), check: app.checkSignature)
+                tables[app] = table
+                let on = table.sequences.count(where: \.enabled)
+                let untested = table.sequences.count { $0.reason == SequenceTable.untestedReason }
+                log.notice("\(app.name, privacy: .public): loaded \(table.sequences.count) sequences: \(on) on, \(untested) off for want of a matching self-test pass")
+            } catch {
+                log.error("\(app.name, privacy: .public) sequences not loaded: \(String(describing: error), privacy: .public)")
             }
-            // Only what the self-test passed, exactly as written now, is switched on.
-            let results = Bundle.main.url(forResource: "selftest-results", withExtension: "json")
-                .flatMap { try? Data(contentsOf: $0) }
-                .flatMap { try? JSONDecoder().decode(SelfTestResults.self, from: $0) }
-            let table = try SequenceTable(jsonData: Data(contentsOf: url))
-                .gated(by: results, runnerFor: ActionRunner.version(for:), check: Check.signature)
-            engine.table = table
-            let on = table.sequences.count(where: \.enabled)
-            let untested = table.sequences.count { $0.reason == SequenceTable.untestedReason }
-            log.notice("Loaded \(table.sequences.count) sequences: \(on) on, \(untested) off for want of a matching self-test pass")
-        } catch {
-            log.error("Sequences not loaded: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -436,7 +452,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let alert = NSAlert()
         alert.messageText = "Welcome to Altitude"
         alert.informativeText = """
-            Altitude gives Excel the Windows Alt keys: tap Option in Excel and letters appear on \
+            Altitude gives Excel, Word and PowerPoint the Windows Alt keys: tap Option and letters appear on \
             the ribbon, just like Alt on a Windows PC.
 
             It needs one permission first. Click Open Settings, then switch on Altitude under \
@@ -457,13 +473,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let alert = NSAlert()
         alert.messageText = "How to use Altitude"
         alert.informativeText = """
-            In Excel, tap Option (press and let go) the way you would tap Alt on Windows. Letters \
+            In Excel, Word or PowerPoint, tap Option (press and let go) the way you would tap Alt on Windows. Letters \
             appear on the ribbon tabs; type them to go where they point, for example H then V then V \
             to paste values.
 
             Esc goes back one level. Tapping Option again closes the letters.
 
-            Altitude does nothing outside Excel. The menu bar icon pauses it and shows whether it is on.
+            Altitude does nothing in other apps. The menu bar icon pauses it and shows whether it is on.
             """
         alert.addButton(withTitle: "OK")
         NSApp.activate(ignoringOtherApps: true)

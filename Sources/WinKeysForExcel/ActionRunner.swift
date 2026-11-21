@@ -82,7 +82,7 @@ enum ActionRunner {
     /// Ribbon routes are on their own version: "3" reuses a drop-down already open (its
     /// letters opened it for the badges), finds controls by description or help text too,
     /// and can put the keyboard in a box.
-    static let ribbonVersion = "3"
+    static let ribbonVersion = "4"
 
     static func version(for sequence: KeySequence) -> String {
         if case .ribbon? = sequence.action.route { return ribbonVersion }

@@ -291,7 +291,7 @@ enum ExcelAX {
     }
 
     private static func roles(for role: String?) -> Set<String> {
-        role.map { [$0] } ?? pressableRoles.union(["AXMenuButton", "AXComboBox", "AXPopUpButton"])
+        role.map { [$0] } ?? pressableRoles.union(["AXMenuButton", "AXComboBox", "AXPopUpButton", "AXIncrementor", "AXTextField"])
     }
 
     /// The one control the name points at on `tab`, which is shown first. Nothing is pressed

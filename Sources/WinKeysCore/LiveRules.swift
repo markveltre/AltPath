@@ -110,7 +110,7 @@ public enum ActionNotice {
         return switch trouble {
         case .notRun: "Did not run: \(name)"
         case .failed: "Did not work: \(name)"
-        case .unsure: "Check Excel: a dialog or menu may be open (\(name))"
+        case .unsure: "Check the window: a dialog or menu may be open (\(name))"
         }
     }
 

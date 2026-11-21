@@ -19,7 +19,7 @@ enum SelfTest {
     /// The project folder this binary was built in: the nearest folder above it that
     /// holds Package.swift and Resources/sequences.json. Everything the self-test reads
     /// or writes on disk is inside it.
-    private static func projectRoot() -> URL? {
+    static func projectRoot() -> URL? {
         guard var folder = Bundle.main.executableURL?.resolvingSymlinksInPath() else { return nil }
         for _ in 0..<8 {
             folder.deleteLastPathComponent()
@@ -45,7 +45,7 @@ enum SelfTest {
     /// workbook and spoils the row being tried. It therefore only starts, and only carries
     /// on after an interruption, once the keyboard and mouse have been left alone for
     /// `quiet` seconds. False: that did not happen within `patience` seconds.
-    private static func waitUntilMacIsLeftAlone(quiet: TimeInterval = 30, patience: TimeInterval = 900) -> Bool {
+    static func waitUntilMacIsLeftAlone(quiet: TimeInterval = 30, patience: TimeInterval = 900) -> Bool {
         guard secondsSinceUserInput() < quiet else { return true }
         print("The keyboard or mouse is in use, or the screen is locked. Waiting until the Mac is unlocked and has been left alone for \(Int(quiet)) seconds...")
         let deadline = Date().addingTimeInterval(patience)
@@ -232,7 +232,7 @@ enum SelfTest {
     }
 
     /// SELFTEST.md is nothing but selftest-results.json made readable.
-    private static func markdown(_ results: SelfTestResults, table: SequenceTable) -> String {
+    static func markdown(_ results: SelfTestResults, table: SequenceTable) -> String {
         func cell(_ text: String) -> String { text.replacingOccurrences(of: "|", with: "/").replacingOccurrences(of: "\n", with: " ") }
         let counts = Dictionary(grouping: results.records, by: \.result).mapValues(\.count)
         let run = results.notes["run"] ?? []

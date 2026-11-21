@@ -1,8 +1,8 @@
-ALTITUDE — Windows Alt keys for Excel on the Mac
+ALTITUDE — Windows Alt keys for Excel, Word and PowerPoint on the Mac
 
-Tap Option in Excel and letters appear on the ribbon, just like pressing Alt on a
+Tap Option in Excel, Word or PowerPoint and letters appear on the ribbon, just like pressing Alt on a
 Windows PC. Type the letters to run the command (for example H, V, V pastes values).
-Needs macOS 14 or later and Microsoft Excel for Mac.
+Needs macOS 14 or later and Microsoft Office for Mac.
 
 
 INSTALL (about one minute)
@@ -17,11 +17,11 @@ INSTALL (about one minute)
    (On older macOS: right-click Altitude > Open > Open.)
 
 3. Altitude shows a welcome message. Click Open Settings and switch on Altitude under
-   Privacy & Security > Accessibility. This lets it see the Option key while Excel is in
-   front. It never reads what you type anywhere else.
+   Privacy & Security > Accessibility. This lets it see the Option key while Excel, Word or
+   PowerPoint is in front. It never reads what you type anywhere else.
 
-4. Open Excel and tap Option. The first time you run a command, macOS asks whether
-   Altitude may control Excel: click OK.
+4. Open Excel, Word or PowerPoint and tap Option. The first time you run a command,
+   macOS may ask whether Altitude may control the app: click OK.
 
 A small keyboard icon in the menu bar shows Altitude is on. Its menu has Pause, Show Key List Panel,
 Start at Login, How to Use, and Quit.

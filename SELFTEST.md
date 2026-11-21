@@ -1,10 +1,10 @@
 # Self-test results
 
-Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 5:04 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
+Last written by `Altitude --self-test` on Nov 21, 2026 at 5:46 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
 Every action was run through the same code the keyboard uses, on a scratch workbook the test created itself. This page is written from `Resources/selftest-results.json`, the file the app itself consults: a sequence is only switched on if that file holds a pass for the entry exactly as it is written in `sequences.json`.
 
 - Open workbooks before: Book1
-- Scratch workbook created by the test: Book11
+- Scratch workbook created by the test: Book13
 - Open workbooks after: Book1
 - The scratch workbook was closed without saving and the list of open workbooks is unchanged.
 - Hint panel and KeyTip overlay: OK: panel shown=true, overlay shown=true with 42 badges, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, a hint window became key or the app became active=false, flash hid itself=true
@@ -310,7 +310,7 @@ What the results mean: **pass** = the effect was read back from the scratch work
 | H C P | Copy as picture | Ribbon drop-down item | dialog verified | "Copy Picture" opened |
 | H F O | Clipboard pane | None | not run | Not in Mac Excel |
 | H V P | Paste | Menu bar | pass | read back "=C1+D1/0.00/true" (before: "/General/false"); "Undo Paste" put the sheet back |
-| H V O | Paste formulas and number formatting | Menu bar, then dialog options | FAIL | First try: The action reported: Edit > Paste Special... is greyed out right now. Second try: The action reported: No dialog with "Formulas and number formats" appeared; the dialog it had opened was cancelled |
+| H V O | Paste formulas and number formatting | Menu bar, then dialog options | FAIL | First try: The action reported: No dialog with "Formulas and number formats" appeared; the dialog it had opened was cancelled. Second try: The action reported: No dialog with "Formulas and number formats" appeared; the dialog it had opened was cancelled |
 | H V K | Paste keeping source formatting | Menu bar, then dialog options | pass | read back "=C1+D1/0.00/true" (before: "/General/false"); "Undo Paste Special" put the sheet back |
 | H V B | Paste with no borders | Menu bar, then dialog options | pass | read back "true/true/line style none" (before: "false/false/line style none"); "Undo Paste Special" put the sheet back |
 | H V W | Paste keeping source column widths | Menu bar, then dialog options | pass | read back "true/" (before: "false/"); "Undo Paste Special" put the sheet back |
@@ -530,19 +530,19 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | H S F | Filter (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H S C | Clear (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | A | the Data tab | found at 362,73 54x26 |
-| A S A | Sort A to Z (Data tab) | found at 707,111 26x26 |
-| A S D | Sort Z to A (Data tab) | found at 707,143 26x26 |
-| A S S | Sort (Data tab) | found at 733,108 38x66 |
-| A T | Filter (Data tab) | found at 771,108 38x66 |
-| A C | Clear (Data tab) | found at 809,107 59x22 |
-| A G | Group (Data tab) | found at 1343,107 73x22 |
-| A U | Ungroup (Data tab) | found at 1343,129 85x22 |
-| A J | Show Detail (Data tab) | found at 1429,111 26x26 |
-| A H | Hide Detail (Data tab) | found at 1429,143 26x26 |
-| A V | Data Validation (Data tab) | found at 1137,111 118x26 |
+| A S A | Sort A to Z (Data tab) | found at 708,111 26x26 |
+| A S D | Sort Z to A (Data tab) | found at 708,143 26x26 |
+| A S S | Sort (Data tab) | found at 734,108 38x66 |
+| A T | Filter (Data tab) | found at 772,108 38x66 |
+| A C | Clear (Data tab) | found at 810,107 59x22 |
+| A G | Group (Data tab) | found at 1344,107 73x22 |
+| A U | Ungroup (Data tab) | found at 1344,129 85x22 |
+| A J | Show Detail (Data tab) | found at 1430,111 26x26 |
+| A H | Hide Detail (Data tab) | found at 1430,143 26x26 |
+| A V | Data Validation (Data tab) | found at 1138,111 118x26 |
 | A V V | Data Validation... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A E | Text to Columns (Data tab) | found at 911,108 50x66 |
-| A M | Remove Duplicates (Data tab) | found at 1007,139 130x26 |
+| A E | Text to Columns (Data tab) | found at 912,108 50x66 |
+| A M | Remove Duplicates (Data tab) | found at 1008,139 130x26 |
 | M | the Formulas tab | found at 281,73 83x26 |
 | M H | Show Formulas (Formulas tab) | found at 903,108 52x66 |
 | M N | Name Manager (Formulas tab) | found at 566,108 50x66 |
@@ -609,19 +609,19 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | P P G | Print@Print Gridlines (Page Layout tab) | found at 780,151 55x22 |
 | P V H | View@View Headings (Page Layout tab) | found at 839,129 56x22 |
 | P P H | Print@Print Headings (Page Layout tab) | found at 839,151 55x22 |
-| A P N | Get Data (Power Query) (Data tab) | found at 14,108 88x66 |
-| A O | Queries & Connections (Data tab) | found at 278,107 149x22 |
-| A K | Workbook Links (Data tab) | found at 278,151 113x22 |
-| A Y 3 | Reapply (Data tab) | found at 809,129 73x22 |
-| A Q | Advanced (Data tab) | found at 809,151 83x22 |
-| A F F | Flash Fill (Data tab) | found at 1007,111 78x26 |
-| A N | Consolidate (Data tab) | found at 1137,139 94x26 |
-| A W | What-If Analysis (Data tab) | found at 1274,108 50x66 |
+| A P N | Get Data (Power Query) (Data tab) | found at 15,108 88x66 |
+| A O | Queries & Connections (Data tab) | found at 279,107 149x22 |
+| A K | Workbook Links (Data tab) | found at 279,151 113x22 |
+| A Y 3 | Reapply (Data tab) | found at 810,129 73x22 |
+| A Q | Advanced (Data tab) | found at 810,151 83x22 |
+| A F F | Flash Fill (Data tab) | found at 1008,111 78x26 |
+| A N | Consolidate (Data tab) | found at 1138,139 94x26 |
+| A W | What-If Analysis (Data tab) | found at 1275,108 50x66 |
 | A W S | Scenario Manager... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | A W G | Goal Seek... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | A W T | Data Table... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A B | Subtotal (Data tab) | found at 1343,151 75x22 |
-| A Y 2 | Data Analysis (Data tab) | found at 1474,143 102x26 |
+| A B | Subtotal (Data tab) | found at 1344,151 75x22 |
+| A Y 2 | Data Analysis (Data tab) | found at 1475,143 102x26 |
 | R | the Review tab | found at 414,73 69x26 |
 | R S | Spelling (Review tab) | found at 16,108 46x66 |
 | R E | Thesaurus (Review tab) | found at 62,108 59x66 |
@@ -768,8 +768,6 @@ Trackpad (Draw tab) | found at 480,108 62x67 |
 | H L C | Clear Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L C S | Clear Rules from Selected Cells (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L C E | Clear Rules from Entire Sheet (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H L C T | Clear Rules from This Table (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H L C P | Clear Rules from This PivotTable (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L N | New Rule... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L R | Manage Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H T | Format as Table (Home tab) | found at 965,108 50x66 |
@@ -785,6 +783,6 @@ Trackpad (Draw tab) | found at 480,108 62x67 |
 | N N 1 | Line (Insert tab) | found at 765,126 36x22 |
 | N Q | Pie (Insert tab) | found at 765,145 36x22 |
 
-KeyTips: 187 of 321 badge positions found on the ribbon; the other 134 fall back to the floating panel.
+KeyTips: 187 of 319 badge positions found on the ribbon; the other 132 fall back to the floating panel.
 
-Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.02 s, Data 0.15 s, Formulas 0.15 s, Insert 0.15 s, View 0.15 s, Page Layout 0.15 s, Review 0.15 s, Draw 0.15 s.
+Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.01 s, Data 0.16 s, Formulas 0.15 s, Insert 0.15 s, View 0.15 s, Page Layout 0.15 s, Review 0.15 s, Draw 0.15 s.

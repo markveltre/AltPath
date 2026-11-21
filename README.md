@@ -566,3 +566,20 @@ Icon: `swift Support/make-icon.swift icon.png` draws it; an iconset made from th
 Builds, quits the running Altitude, replaces `/Applications/Altitude.app` and starts it
 again. The keyboard permission stays on (same signing certificate and bundle id). Other
 people's copies do not update; send them the new `dist/Altitude.dmg`.
+
+## Word and PowerPoint
+
+`Resources/sequences-word.json` and `Resources/sequences-powerpoint.json` hold the Windows
+KeyTips for every ribbon tab of Word and PowerPoint, matched to the Mac ribbon. This first
+round covers ribbon buttons, drop-downs (opened) and boxes (cursor put in); drop-down items
+and menu-bar commands are not mapped yet. Excel's checks cannot run there, so the gate is
+the "badge = button" rule: a sequence is on only if its control was found exactly once on
+the real ribbon:
+
+    dist/Altitude.app/Contents/MacOS/Altitude --locate word
+    dist/Altitude.app/Contents/MacOS/Altitude --locate powerpoint
+
+Each opens a blank scratch document, looks every control up without pressing it, closes
+the scratch document without saving, and writes `Resources/selftest-results-<app>.json` and
+`SELFTEST-<app>.md`. Run `./build.sh` afterwards. Many control letters come from a single
+web source; those entries say "Control letter unverified".

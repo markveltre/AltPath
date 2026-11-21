@@ -75,19 +75,19 @@
       "| H S F | Filter (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H S C | Clear (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| A | the Data tab | found at 362,73 54x26 |",
-      "| A S A | Sort A to Z (Data tab) | found at 707,111 26x26 |",
-      "| A S D | Sort Z to A (Data tab) | found at 707,143 26x26 |",
-      "| A S S | Sort (Data tab) | found at 733,108 38x66 |",
-      "| A T | Filter (Data tab) | found at 771,108 38x66 |",
-      "| A C | Clear (Data tab) | found at 809,107 59x22 |",
-      "| A G | Group (Data tab) | found at 1343,107 73x22 |",
-      "| A U | Ungroup (Data tab) | found at 1343,129 85x22 |",
-      "| A J | Show Detail (Data tab) | found at 1429,111 26x26 |",
-      "| A H | Hide Detail (Data tab) | found at 1429,143 26x26 |",
-      "| A V | Data Validation (Data tab) | found at 1137,111 118x26 |",
+      "| A S A | Sort A to Z (Data tab) | found at 708,111 26x26 |",
+      "| A S D | Sort Z to A (Data tab) | found at 708,143 26x26 |",
+      "| A S S | Sort (Data tab) | found at 734,108 38x66 |",
+      "| A T | Filter (Data tab) | found at 772,108 38x66 |",
+      "| A C | Clear (Data tab) | found at 810,107 59x22 |",
+      "| A G | Group (Data tab) | found at 1344,107 73x22 |",
+      "| A U | Ungroup (Data tab) | found at 1344,129 85x22 |",
+      "| A J | Show Detail (Data tab) | found at 1430,111 26x26 |",
+      "| A H | Hide Detail (Data tab) | found at 1430,143 26x26 |",
+      "| A V | Data Validation (Data tab) | found at 1138,111 118x26 |",
       "| A V V | Data Validation... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |",
-      "| A E | Text to Columns (Data tab) | found at 911,108 50x66 |",
-      "| A M | Remove Duplicates (Data tab) | found at 1007,139 130x26 |",
+      "| A E | Text to Columns (Data tab) | found at 912,108 50x66 |",
+      "| A M | Remove Duplicates (Data tab) | found at 1008,139 130x26 |",
       "| M | the Formulas tab | found at 281,73 83x26 |",
       "| M H | Show Formulas (Formulas tab) | found at 903,108 52x66 |",
       "| M N | Name Manager (Formulas tab) | found at 566,108 50x66 |",
@@ -154,19 +154,19 @@
       "| P P G | Print@Print Gridlines (Page Layout tab) | found at 780,151 55x22 |",
       "| P V H | View@View Headings (Page Layout tab) | found at 839,129 56x22 |",
       "| P P H | Print@Print Headings (Page Layout tab) | found at 839,151 55x22 |",
-      "| A P N | Get Data (Power Query) (Data tab) | found at 14,108 88x66 |",
-      "| A O | Queries & Connections (Data tab) | found at 278,107 149x22 |",
-      "| A K | Workbook Links (Data tab) | found at 278,151 113x22 |",
-      "| A Y 3 | Reapply (Data tab) | found at 809,129 73x22 |",
-      "| A Q | Advanced (Data tab) | found at 809,151 83x22 |",
-      "| A F F | Flash Fill (Data tab) | found at 1007,111 78x26 |",
-      "| A N | Consolidate (Data tab) | found at 1137,139 94x26 |",
-      "| A W | What-If Analysis (Data tab) | found at 1274,108 50x66 |",
+      "| A P N | Get Data (Power Query) (Data tab) | found at 15,108 88x66 |",
+      "| A O | Queries & Connections (Data tab) | found at 279,107 149x22 |",
+      "| A K | Workbook Links (Data tab) | found at 279,151 113x22 |",
+      "| A Y 3 | Reapply (Data tab) | found at 810,129 73x22 |",
+      "| A Q | Advanced (Data tab) | found at 810,151 83x22 |",
+      "| A F F | Flash Fill (Data tab) | found at 1008,111 78x26 |",
+      "| A N | Consolidate (Data tab) | found at 1138,139 94x26 |",
+      "| A W | What-If Analysis (Data tab) | found at 1275,108 50x66 |",
       "| A W S | Scenario Manager... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| A W G | Goal Seek... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| A W T | Data Table... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |",
-      "| A B | Subtotal (Data tab) | found at 1343,151 75x22 |",
-      "| A Y 2 | Data Analysis (Data tab) | found at 1474,143 102x26 |",
+      "| A B | Subtotal (Data tab) | found at 1344,151 75x22 |",
+      "| A Y 2 | Data Analysis (Data tab) | found at 1475,143 102x26 |",
       "| R | the Review tab | found at 414,73 69x26 |",
       "| R S | Spelling (Review tab) | found at 16,108 46x66 |",
       "| R E | Thesaurus (Review tab) | found at 62,108 59x66 |",
@@ -312,8 +312,6 @@
       "| H L C | Clear Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L C S | Clear Rules from Selected Cells (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L C E | Clear Rules from Entire Sheet (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
-      "| H L C T | Clear Rules from This Table (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
-      "| H L C P | Clear Rules from This PivotTable (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L N | New Rule... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L R | Manage Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H T | Format as Table (Home tab) | found at 965,108 50x66 |",
@@ -329,9 +327,9 @@
       "| N N 1 | Line (Insert tab) | found at 765,126 36x22 |",
       "| N Q | Pie (Insert tab) | found at 765,145 36x22 |",
       "",
-      "KeyTips: 187 of 321 badge positions found on the ribbon; the other 134 fall back to the floating panel.",
+      "KeyTips: 187 of 319 badge positions found on the ribbon; the other 132 fall back to the floating panel.",
       "",
-      "Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.02 s, Data 0.15 s, Formulas 0.15 s, Insert 0.15 s, View 0.15 s, Page Layout 0.15 s, Review 0.15 s, Draw 0.15 s."
+      "Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.01 s, Data 0.16 s, Formulas 0.15 s, Insert 0.15 s, View 0.15 s, Page Layout 0.15 s, Review 0.15 s, Draw 0.15 s."
     ],
     "locators" : [
       "## Locators",
@@ -345,9 +343,9 @@
       "| F T | Excel > Settings... | Excel shows no menu item \"Settings...\" under Excel > Settings... |"
     ],
     "run" : [
-      "Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 5:04 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
+      "Last written by `Altitude --self-test` on Nov 21, 2026 at 5:46 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
       "- Open workbooks before: Book1",
-      "- Scratch workbook created by the test: Book11",
+      "- Scratch workbook created by the test: Book13",
       "- Open workbooks after: Book1",
       "- The scratch workbook was closed without saving and the list of open workbooks is unchanged.",
       "- Hint panel and KeyTip overlay: OK: panel shown=true, overlay shown=true with 42 badges, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, a hint window became key or the app became active=false, flash hid itself=true"
@@ -509,18 +507,18 @@
     {
       "check" : "procedure 2, 1 check fc74231cace3b37a",
       "detail" : "read back \"a3b3c3|\" (before: \"a2b2c2|a3b3c3\"); \"Undo Delete\" put the sheet back",
-      "fingerprint" : "f77efb3f98612ca1722ed2e1913f5cc03c69df9714a55150c593e8b252719b45",
+      "fingerprint" : "0f2f9b0b0be16203cacc9b3fb9da98fa62aa001b02fc61538ba217eb9ef0c4a9",
       "keys" : "H D R",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check d280f1d763dc3d73",
       "detail" : "read back \"c1c2c3|\" (before: \"b1b2b3|c1c2c3\"); \"Undo Delete\" put the sheet back",
-      "fingerprint" : "c720d2b719a16b7b92f4772ed5a2d185008960017900271e8d869b3d65ce35df",
+      "fingerprint" : "ce2ccd1e23c5687a7816823b96c09d1cdae038036eb862649f96d311205234a2",
       "keys" : "H D C",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 9c626e0377f2511f",
@@ -541,90 +539,90 @@
     {
       "check" : "procedure 2, 1 check 95990b8c5bfde500",
       "detail" : "read back \"continuous|continuous|border weight thin|border weight thin\" (before: \"line style none|line style none|border weight thin|border weight thin\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "0202912375d44dfde059d50c7ff40de3b832476fdc01e578e43793ce37c961e6",
+      "fingerprint" : "afb4eaca0a90ca8ef5c362b6fa89c2b4beb30840a74c1264f85e08193f61f7db",
       "keys" : "H B A",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 5a40f5f67a4bcdc3",
       "detail" : "read back \"continuous|border weight thin|continuous|border weight thin|line style none\" (before: \"line style none|border weight thin|line style none|border weight thin|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "6993427d4ee3d0180343c1b1a788bcc86db81bd2baf76ccbb7745d601860fcbf",
+      "fingerprint" : "28844943226b2ea3f5ec9050e12d7e8dd7d3d46af28c3788d94dd6086a104aed",
       "keys" : "H B S",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 8c01ccc92490f087",
       "detail" : "read back \"continuous|border weight medium|border weight medium|line style none\" (before: \"line style none|border weight thin|border weight thin|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "d7b62fb38f2a6710bb74ae9d69d40d973fe369da12da25393b5c10f9308d00dd",
+      "fingerprint" : "733bbba9fca433db67659850aaa8f28ff5e7349350bfc660fe247b1c49cc233a",
       "keys" : "H B T",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check fa0c12a69445254f",
       "detail" : "read back \"continuous|continuous|border weight thin|line style none|line style none\" (before: \"line style none|line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "3dfcde265d043b894b618ec4dc4dc134cd4690ec4f8bcd6ae2df64fdfa03c33f",
+      "fingerprint" : "1eee885567050583c5d620ee4d67a5b3f7789c8d414db7f56b1d3c5459b5ad4a",
       "keys" : "H B P",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 5a9a5dab061a9518",
       "detail" : "read back \"continuous|continuous|border weight thin|line style none|line style none\" (before: \"line style none|line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "7db2d8902fcf76ca4d12c8e84ab74d50066c4bcaec94b8044f8bf8d2b8b728b1",
+      "fingerprint" : "9647159780d12560989bc6b8e99eb60a547de1613a99cb3a5d2bf39a0ab70ebb",
       "keys" : "H B O",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 52235d7a82e05dfa",
       "detail" : "read back \"continuous|continuous|border weight thin|line style none|line style none\" (before: \"line style none|line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "89b369eb0f53935f7ffc0db6f8141ab6139498abee9610820499b19e60661d33",
+      "fingerprint" : "62cbac583544ce011eab9ad5bb8d19f1270c5ecfcf6e84a6aba8bd5e0d5f8543",
       "keys" : "H B L",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 587f2d57a5c1615c",
       "detail" : "read back \"continuous|continuous|border weight thin|line style none|line style none\" (before: \"line style none|line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "bf2309f2512b6f952a9f07665e1f683cd71a21cc6dbe5d350f036e2353c516d4",
+      "fingerprint" : "68bd4792f1b418438df9b72cb731ed761cf5c6ce76f11f96839d02c9ec5228cb",
       "keys" : "H B R",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check b29f0f420efe352e",
       "detail" : "read back \"line style none|line style none|line style none|line style none\" (before: \"continuous|continuous|continuous|continuous\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "96a506559b24227334886aa4cd1ec57193e891b1ff12354f720d5c889c1857b7",
+      "fingerprint" : "9253f126f0fe5da957878448fcc231c3d4bff34c6fa4fffa87752907505c0761",
       "keys" : "H B N",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 5b805109c139bbfa",
       "detail" : "drop-down with \"No Fill\" opened",
-      "fingerprint" : "2a7693d0cc14e7af065a368894ed2f965402dc8fa9362ed18a96717cff16e404",
+      "fingerprint" : "b9ffdde3d3ec96dcc41db685d9867778f5e5badd46cb3dddbe249c6848525f26",
       "keys" : "H H",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 65cddcce31b138ec",
       "detail" : "drop-down with \"Automatic\" opened",
-      "fingerprint" : "88f6d0bbe1267eeb882068c09502ac400a5bcc7d9932d1b5244ea9441069af04",
+      "fingerprint" : "fa8ba6e20581183d305671303ee1ddb2f4bc821b19e615693e59abcc397326b2",
       "keys" : "H F C",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 8f8807380253e286",
       "detail" : "ribbon button \"Format\" switched on",
-      "fingerprint" : "88976d6d4dae654469ecd6a28cf711e9542afa4c163baf91af68e2d6f3568e6e",
+      "fingerprint" : "3b30c9ee9ba3537b7c1b3fdd7fc31f6781c1ceee18d036cf94c2eee20f7fedb1",
       "keys" : "H F P",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 37d28d5bbb14c5a9",
@@ -661,138 +659,138 @@
     {
       "check" : "procedure 2, 2 checks 940697eca815fe6d",
       "detail" : "on: read back \"true|false|underline style none\" (before: \"false|false|underline style none\"); \"Undo Bold\" put the sheet back; off: read back \"false|false|underline style none\" (before: \"true|false|underline style none\"); \"Undo Bold\" put the sheet back",
-      "fingerprint" : "f3b7f8774f2f24bd93829a0816918f8c83be6cc6bd18e7a615cda3a43277a5b4",
+      "fingerprint" : "db0fc77eae72f551f83f86de9ea5dfc0a449c44f30f8e3da20857c594d2d4248",
       "keys" : "H 1",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check b62599b557b2f383",
       "detail" : "read back \"false|true|underline style none\" (before: \"false|false|underline style none\"); \"Undo Italic\" put the sheet back",
-      "fingerprint" : "eac76eaa7dae4bbbc815c40dcf4e733ba01980f8d736649f350f125e38a2b78e",
+      "fingerprint" : "1772787e8c717c2c89065e117d246809be620a37cfcf7596c8c8356aeda210cf",
       "keys" : "H 2",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 2 checks 6d2db4d726402a7b",
       "detail" : "on: read back \"false|false|underline style single\" (before: \"false|false|underline style none\"); \"Undo Underline\" put the sheet back; off: read back \"false|false|underline style none\" (before: \"false|false|underline style single\"); \"Undo Underline\" put the sheet back",
-      "fingerprint" : "361eac121e4874bd62503dfd5a894dcb9c74c02eafc6028e7a403a16b22d2a2e",
+      "fingerprint" : "c69585c8d09a28731e788c32e6a692a0278e2ba6e2dfe1d1289186693efcf961",
       "keys" : "H 3 U",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 5747ac4fb35857a8",
       "detail" : "read back \"_(* #,##0.00_);_(* (#,##0.00);_(* \"-\"??_);_(@_)\" (before: \"General\"); \"Undo Style\" put the sheet back",
-      "fingerprint" : "0f209e0745c363c00c9f66cea2b7e25587f767210dd20ce63632f980ea24171c",
+      "fingerprint" : "2da1903d0948903ba27b5ddde26c44b8e0796aa565b4af0046fcb44329d00a59",
       "keys" : "H K",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 660c88d1442ea8f0",
       "detail" : "read back \"0%\" (before: \"General\"); \"Undo Style\" put the sheet back",
-      "fingerprint" : "15a4ac64aef1cc6f3943524096e05fdfef1fa1d6648910fc8ec952d81fe09072",
+      "fingerprint" : "c65e393f36657824ed65a7b16b1f9b4bac619f8526d4e719d10b4a9e666f055e",
       "keys" : "H P",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check e43bfd0002b8c7a0",
       "detail" : "drop-down with \"More Accounting Formats...\" opened",
-      "fingerprint" : "760e6d430a75ab409aedbfff813922b3da5f2957a582191dba84ac69a62d477c",
+      "fingerprint" : "1581e284b108bdcde79a09afea6d63f47c2ba4ca6ee0b0b26a1414701b768ed8",
       "keys" : "H A N",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check df3a9f4430751326",
       "detail" : "read back \"0.00\" (before: \"0.0\"); \"Undo Format Cells\" put the sheet back",
-      "fingerprint" : "6b74e9a43f642db5af31747def57e3cd062b7ae5e76a7cfc3ff5f98c41552f66",
+      "fingerprint" : "39d732c649058b0de92666e558e58c601dc90680b0eafeb25648b69459470d91",
       "keys" : "H 0",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 76d20b66791479a6",
       "detail" : "read back \"0\" (before: \"0.0\"); \"Undo Format Cells\" put the sheet back",
-      "fingerprint" : "fe828ec615c407bf41970dc24dbc5aca19ea36816eb2de6bdac9196789655d0b",
+      "fingerprint" : "140e4a5dff6dfc2d61a4a227a0650714a944e99e3d0290db744f6dc3c9b0bba4",
       "keys" : "H 9",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 4b6aab99ae892f38",
       "detail" : "read back \"horizontal align left|false\" (before: \"horizontal align general|false\"); \"Undo Left Alignment\" put the sheet back",
-      "fingerprint" : "01a59634992497aecd5d128f65fdc87f53afbec2f6f5f3c17584cb88b023b4ba",
+      "fingerprint" : "a7dbdaaf5d9cfb1e89f41538c36d8d0a3f60e9f7b1f55d9aad3e0dd5a4e0919c",
       "keys" : "H A L",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 2696d530449ff2ac",
       "detail" : "read back \"horizontal align center|false\" (before: \"horizontal align general|false\"); \"Undo Center Alignment\" put the sheet back",
-      "fingerprint" : "1be059e41fba0f870800c59b41e06badaa83e9779670ea30629b64b4aeb9379a",
+      "fingerprint" : "af70ef3e73a487646cf8435aa75b5ab4a7f006a97fea76080981b3f8310f9d45",
       "keys" : "H A C",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check e1d3a2610ebaab0a",
       "detail" : "read back \"horizontal align right|false\" (before: \"horizontal align general|false\"); \"Undo Right Alignment\" put the sheet back",
-      "fingerprint" : "33e0e688722b08a99689f0dc97b903a318965248a17baf26500c93179c312c7d",
+      "fingerprint" : "87be19fa3f1b5b531bab5d331ecfe0db8c027db03dc07a9f4a13c0154fcb03d1",
       "keys" : "H A R",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 1d7839ff4b1a0912",
       "detail" : "read back \"vertical alignment top\" (before: \"vertical alignment bottom\"); \"Undo Top Alignment\" put the sheet back",
-      "fingerprint" : "f360ebf1041e819da0287358d9d74d2b1939f2bc6239ff799be0bb3a5b6c744d",
+      "fingerprint" : "b8ee1582656c32ddc3aed7b75cbf98535f8792ceb928347db0a52a985ae5887b",
       "keys" : "H A T",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check c78f247abdd4b75f",
       "detail" : "read back \"vertical alignment center\" (before: \"vertical alignment bottom\"); \"Undo Center Vertically Alignment\" put the sheet back",
-      "fingerprint" : "6725bd51dd6a8aa776e6d5c011131ce23e71fb9298f1fa876c8eee6a4097f0c2",
+      "fingerprint" : "3003d8dc636f52c941d2ef04d768617224688287b55d0cdcd40525906548f8cf",
       "keys" : "H A M",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 282da5e3e48ceca4",
       "detail" : "read back \"vertical alignment bottom\" (before: \"vertical alignment top\"); \"Undo Bottom Alignment\" put the sheet back",
-      "fingerprint" : "1cf787e6379459de29751de6404f1835a12ed26b9641aeec3aa9a253ba10abc4",
+      "fingerprint" : "1a0597aeeb6ee563722cc05efc14d1ce5fc1e257f5a0014e25d33891f1ef7abc",
       "keys" : "H A B",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 2 checks 31287e7c0fa72e74",
       "detail" : "on: read back \"true|horizontal align center|t\" (before: \"false|horizontal align general|t\"); \"Undo Merge Cells\" put the sheet back; off: read back \"false\" (before: \"true\"); \"Undo Merge Cells\" put the sheet back",
-      "fingerprint" : "f3f406c3fc4a13c39c2a5615e26bcfaa0f1efaddb999da074fe38c40df21a570",
+      "fingerprint" : "1f8d337a550237ad2d263dd689c7b09b8a486375bb52e55491e8f3ce9d719c8e",
       "keys" : "H M C",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check a7b27a7a2fd8a510",
       "detail" : "read back \"false\" (before: \"true\"); \"Undo Merge Cells\" put the sheet back",
-      "fingerprint" : "6f4f0f6c4fc33c3624bba22f9f59967fbc1d2c5f1d82d3d3df95b0a097d90952",
+      "fingerprint" : "2c9379636fb1efc6366f4b42a8b19110caf329f27308af1f512128bde62fbab7",
       "keys" : "H M U",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 2 checks 5bc4e73e9ca989d8",
       "detail" : "on: read back \"true|false\" (before: \"false|false\"); \"Undo Wrap Text\" put the sheet back; off: read back \"false\" (before: \"true\"); \"Undo Wrap Text\" put the sheet back",
-      "fingerprint" : "cda3f64562bb8d00fe8939c3172b86b160ab3f8074b5008ad215ce8da6dbfcab",
+      "fingerprint" : "97065ac72c6bb7699862e33e374d4a21f0ef8f0a7e02641bbc79e4950dd7c2c9",
       "keys" : "H W",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 3b34fd3b6c6ea9ee",
@@ -821,18 +819,18 @@
     {
       "check" : "procedure 2, 1 check 39de4871f238fbc5",
       "detail" : "read back \"nameabctrue\" (before: \"namecabfalse\"); \"Undo Sort\" put the sheet back",
-      "fingerprint" : "352c054ceb7cf54185ce00842ae0a54bc1f8819f175ad9ce8eb761e1899d6b58",
+      "fingerprint" : "ddba12306f506b8bd4af7266f5adf54ecd2e3cd4666d30c1ae0cfc0c4bfb2d0e",
       "keys" : "H S S",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check b38dbc43e94676e6",
       "detail" : "read back \"namecbatrue\" (before: \"nameacbfalse\"); \"Undo Sort\" put the sheet back",
-      "fingerprint" : "cc1ce0617892890f015577462ad8bf50bfa00c47e44aae358e11ffd0294d32ed",
+      "fingerprint" : "8e01488d6d9b086387e6285635b1d347cd4d40a52ccbbff93b96969e681de0eb",
       "keys" : "H S O",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 88de4c7e6805894d",
@@ -861,18 +859,18 @@
     {
       "check" : "procedure 2, 1 check 39de4871f238fbc5",
       "detail" : "read back \"nameabctrue\" (before: \"namecabfalse\"); \"Undo Sort\" put the sheet back",
-      "fingerprint" : "8375d478e6c5edc4f2baafd726f9736706e2057d5e91801ebd2e0a1fe1171433",
+      "fingerprint" : "335e8db61f3ad47e6ee0428073f20ce6e8381036635314139dc996321e29b4dd",
       "keys" : "A S A",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check b38dbc43e94676e6",
       "detail" : "read back \"namecbatrue\" (before: \"nameacbfalse\"); \"Undo Sort\" put the sheet back",
-      "fingerprint" : "3fde3df69681998c0c7db30604b1aaa74a77674aef03f2ad06dc6e2ae69fb70a",
+      "fingerprint" : "c1b153a2e604f34dfac78d7f407424bf5362da657a57aebc012b24617f8a8bb9",
       "keys" : "A S D",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 88de4c7e6805894d",
@@ -1421,218 +1419,218 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Insert Function\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "73e0c3f0104e6d397063981657bc15c6cdb5dd0a210a1b672f0a9f4073aebe79",
+      "fingerprint" : "d2c7ff28489a265b64086f7dcd011903f70e77617fa607b6c8ef42fb4f1298f2",
       "keys" : "M F",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check a6a5185f72cf6f7d",
       "detail" : "read back \"=SUM(B1:B3)\" (before: \"\"); \"Undo Typing 'Entry' in B1:B4\" put the sheet back",
-      "fingerprint" : "8cffd35681098f445ebbfc13029791e5080c4bb90436cf8f02c63043dfc9ade2",
+      "fingerprint" : "314de6d55b501b712c9ea275f1f6052115bd1e4915ea8a838eed34ca1a14df63",
       "keys" : "M U S",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 5c307b6e3288942c",
       "detail" : "read back \"=AVERAGE(B1:B3)\" (before: \"\"); \"Undo Typing 'Entry' in B1:B4\" put the sheet back",
-      "fingerprint" : "a9a8b2fe4ee35296773c3a6efd3151670ce2520b3243baa74614144a5e019a4b",
+      "fingerprint" : "f1a40ab6d9db65e972e25460fc9b48b55ae9deda0d02a10a79a18a707debc98d",
       "keys" : "M U A",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 813953f3f0f3e463",
       "detail" : "read back \"=COUNT(B1:B3)\" (before: \"\"); \"Undo Typing 'Entry' in B1:B4\" put the sheet back",
-      "fingerprint" : "03c4b6bbb4e017c7d0519382866d38ae49d22fb1aec9b23592017e39f3c57877",
+      "fingerprint" : "cb4ef7fa378dae686fe55028c204944684005010d149e9bc6fb04e02ab8230c6",
       "keys" : "M U C",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 93915b165cb1cfdf",
       "detail" : "read back \"=MAX(B1:B3)\" (before: \"\"); \"Undo Typing 'Entry' in B1:B4\" put the sheet back",
-      "fingerprint" : "0e457792cf38407f30a204db68fbbab7e54e1200e6d6ba0aae5ffbb541b91afd",
+      "fingerprint" : "7ff06b26728b6a2b5664226f3f1b715b06c0b240cb9d29e5f57918a681e05366",
       "keys" : "M U M",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check b4ea6309bb3a4626",
       "detail" : "read back \"=MIN(B1:B3)\" (before: \"\"); \"Undo Typing 'Entry' in B1:B4\" put the sheet back",
-      "fingerprint" : "278d54eaf0e584eeec592c3b8c0d620f7d447fc60367fb55e580c21e8bd341be",
+      "fingerprint" : "2ab909745bdeac4c28d3b07fb902dd61c8b04cc953fdbbaf6fcec12a3cd752b4",
       "keys" : "M U I",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "e73b1a07ceb3dc1e5ee36c2e61f392dd21db3d112c7a7097d3edda53c793e0bb",
+      "fingerprint" : "d9f5c894ab38a8ecb5b42b40b26513e4a5bd7b15e462db7bc3f585cc41ab3b67",
       "keys" : "M U F",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Recently Used\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "5e8e46e58a4def709a0628bf2d477fb19cef56ed0375ac6170f87b7a7f85c78a",
+      "fingerprint" : "cf21bc3f1f970a596e73d21f706c368da1f8bb55545763d67d4e0f306c801b66",
       "keys" : "M R",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Financial\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "5780af41202eb111b7e9083b10c1538ce45cf08aad8066d747aba59e9c25a863",
+      "fingerprint" : "6f224bf38fdf7b42070701291cb415a54a3c3fc88c5d4baedbb04b0fec8d45f2",
       "keys" : "M I",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Logical\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "03cac1f8490132c1d5af1199aec3e87b889481aa9032f2bcb250c7bfb0c344c8",
+      "fingerprint" : "5719a9fff6daf7b5651144581b9c8dcb66399a45d52859f5e42b2ab898b689ea",
       "keys" : "M L",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Text\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "0c6676a90592c81fb45b8b56a9d0626250ad5be5535c2085bcf3eadb06a54591",
+      "fingerprint" : "5c3420535c623161822b57e09044f0aaa973f2ac657f223af4cf20ebaa8d8048",
       "keys" : "M T",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Date & Time\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "fa2af201b3608b95ff09bfc890a8cbf17b05f7db182b49fc828f826722bc8ef0",
+      "fingerprint" : "edc6d767a6dca15ca73487a9e82e3c83103e1b4d4c33c9845e92d9165633133e",
       "keys" : "M E",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Lookup & Reference\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "acce66a50b6b23ff4c327a2708929919109dd989701cff5a9684fef66420c03e",
+      "fingerprint" : "28c9610cadfcef31af9aed0a3d12274f812436cd3122a560735a2ed9ad33e1e0",
       "keys" : "M O",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Math & Trig\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "071b82d73872798dcb7a267906ba785effeeb1081fff12ea44511e2f58c2d58a",
+      "fingerprint" : "2aeac79b682aae272f08983bcf8a8b8f470705f1ffa4ddd9c804fba5ddf81b83",
       "keys" : "M G",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "75882a3ae2a334e63b05e6acc6cda5484c9760f8e978c4219c036909495bcc7a",
+      "fingerprint" : "c17c8bbe1ed556adf26392b43fd19ec8680a40af958c3beb5716196679031d05",
       "keys" : "M Q S",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "5e6dac9eb566d7150d09229bc607ea0ad95d1086658e4b74b318c305ddd348c6",
+      "fingerprint" : "221aa3265881ab1a908439658ff833f456b339ebbc91020ea8cdfecba3d830a9",
       "keys" : "M Q E",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "429558e58889f0477d30de61f055af97ec071719bf30d85ed1ab86ef03408498",
+      "fingerprint" : "768f7ae226ef0bcf7b81e30c296e00459c0cda47ba6ff54371e6e2decab26aa1",
       "keys" : "M Q C",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "6b6cbc271c94d6c3efd273985ae3eea700964bb038d172b5cab42df9ad517e01",
+      "fingerprint" : "9bd1d2ff832a329ccdb4c0d608999412138c2ee26fd1159464a0cf72337f03c8",
       "keys" : "M Q I",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "9d2e95d4da7db040d9dfff169413eca4e57b000ea0fec6fa386ffa4ab19eeac0",
+      "fingerprint" : "1869af8266a4903dd6f30cd730de74c592883b4f8a0e9866979eb98a53514444",
       "keys" : "M Q W",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 1a3b6fb82bb919e4",
       "detail" : "\"Apply Names\" opened",
-      "fingerprint" : "a9e02a3e56869658653b0339a2a206262fde3fb88b1e43061d6f74a5c8d47e95",
+      "fingerprint" : "60f167bfe0ec73d9014283355411a65d5d5d27eb14f400ba5b4852854211cd0a",
       "keys" : "M M A",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check ab2945a6a574e1a9",
       "detail" : "\"Paste Name\" opened",
-      "fingerprint" : "9d58187134913974f1fd2fbf5301b73f1afc4dbaa1c6f34ebf46a6dbb25576f8",
+      "fingerprint" : "5d62589c7e61887c93b0b1b468e0b39b982af2ebf6487ba9369219a9be126e55",
       "keys" : "M S P",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Create from Selection\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "807256be2ec5b517724d2a3ecfae83ad0f17768c6cb92360f4eb37bce1a8e55d",
+      "fingerprint" : "e4d7d2c50a10d541e448ca3157ea2906b6e298f1cff6067e11f72cddc9842c94",
       "keys" : "M C",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 0e7f62528bacf13a",
       "detail" : "ran without an error; tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac); read back \"=A1+B11\" (before: \"=A1+B11\")",
-      "fingerprint" : "63e3c089596da4c554c914c49e4790273077f92895a6dcb160576749d78360ff",
+      "fingerprint" : "c082d01943af8df8de314fe005641f370ef1aaacab69a4c2d00f99a5746f70fa",
       "keys" : "M A P",
       "result" : "unverified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check a83cbb14d28e8f99",
       "detail" : "ran without an error; tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac); read back \"=A1+B11\" (before: \"=A1+B11\")",
-      "fingerprint" : "9a141bc13ffaa94fc6ded1e743e5518f1197aa17f9b6efd0c30ea47e251a7051",
+      "fingerprint" : "367f2e5e653add9e93a794105d171d9efd7ddfadfa66dd22a0a944b65c437dfa",
       "keys" : "M A D",
       "result" : "unverified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check adaa015df656232f",
       "detail" : "\"Error Checking\" opened",
-      "fingerprint" : "224a542202890b0beae7b988a1ed0fb2305583dd98d4610c18717123458c8961",
+      "fingerprint" : "8af593cae9b451b74395716943406da13691a63e1da4afcd67e69c7b9f93a92c",
       "keys" : "M K K",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 9631f32a20f79068",
       "detail" : "ran without an error; tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac); read back \"=1/A1\" (before: \"=1/A1\")",
-      "fingerprint" : "17416aa5e1189efe70e7a03e41aba3eb4cdacbf56ec4569a51f0af6503473fd8",
+      "fingerprint" : "572e008bf8ac95c8c8a4ea1311bc36f921406d51dda69d1011d28f044046ea0a",
       "keys" : "M K E",
       "result" : "unverified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "2963de0e848f5173beae25dc821e6b56dbad93a113b0c5ef6693464a2c5f1f40",
+      "fingerprint" : "3c80d6cd4c5e33376053f6f2230c4361a19fd85a4b9bf3ebc819175c7fab6b46",
       "keys" : "M K C",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -1645,82 +1643,82 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Watch Window\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "5f3fcc882609171e03a495ea9474231fef09f36d93145ece50ac1c81d0b5b070",
+      "fingerprint" : "b7b42fb6affae8ea59cb7bfc66bb25952acc41ef88bdad93a538e01111eb936d",
       "keys" : "M W",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "91a4764b6b2f14e4567f4e1b02b1c671ed1245b23f5763fc54fc82e57693fea3",
+      "fingerprint" : "6f8479a630d339bf2edc166340c70c8fd5405caa4300c331446f5e65eecc9399",
       "keys" : "M X A",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "aba85f478d2972da2a06b31a08802a2a94234f888d0d791585130ec90525d8ee",
+      "fingerprint" : "fe7b0507b541130cbedcb3b93a324e5f90fe28edacdfef327b0c884c3d2eeae0",
       "keys" : "M X E",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "004edaddc5300334064c60515b918aaa20bcaa06eb88fe0b124ff4c43d2be755",
+      "fingerprint" : "58d2e2705e20bf7200d127f972e0f7ca70465bd97c56b1a2ba64e0d85fda594d",
       "keys" : "M X M",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Calculate Now\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "7e18ee4fc8adbb2ad6b551a9a5a2ee2a28abbc7924bac572b0f64e8af1151b78",
+      "fingerprint" : "a842e0678d854911ee11f1b67c7b5f9344cc0aac5198768855a921f6e4bb14d5",
       "keys" : "M B",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Calculate Sheet\" found exactly once on the Formulas tab; not pressed",
-      "fingerprint" : "26e2aab80c3d7782451127e9d19607e20a6b06312bc185e52e9be6ef71417d5e",
+      "fingerprint" : "09a6021b15817ada0b3f1d004b2166894072fb60a3cc1daf97ef4b4d3c5c46df",
       "keys" : "M J",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 719825d901a1a9be",
       "detail" : "\"Choose Theme or Themed Document\" opened",
-      "fingerprint" : "b761a63a5d9b76d926a96d0ad6c363af6bb73d953628598cf8bd343b523741a0",
+      "fingerprint" : "12b65a77a1a30f33ecdaaf7fb9f9e466a720ea67fe48753c8e12c6a34ff5ec26",
       "keys" : "P T H B",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 340077e9e027d5cf",
       "detail" : "\"Save Current Theme\" opened",
-      "fingerprint" : "41df26a99db544090648a44683b2351052c04fb6304f61bbab8af780a4a2eec3",
+      "fingerprint" : "90d27c9dc575a593883a0f2e93fdf7d178af514b904df566ff4de982d13edbb5",
       "keys" : "P T H A",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Colors\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "43f964e9c8615c609917c5c9677b8e523847d818656ee0ef97df5df1ce2ab74c",
+      "fingerprint" : "45234db56948faed51f77d19fd65cc790d1faf6e281acc993990191c8238caeb",
       "keys" : "P T C",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Fonts\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "2ce199196c44dc5ac2ad8b5b9cfe2e7e2809bdbddf2cefd18296c5f425e33f68",
+      "fingerprint" : "dafef23a142d8a2c8f475a978b51179cb90cc10f4e50dbcd21965599b5542064",
       "keys" : "P T F",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -1733,106 +1731,106 @@
     {
       "check" : "procedure 2, 1 check 902731f4527985a0",
       "detail" : "\"Page Setup\" opened with \"Margins\" selected",
-      "fingerprint" : "eb00c853cc6d0d2d781a0cd6e581cf691364076539453d3e57817f3656097cc1",
+      "fingerprint" : "a56cdf8e06cf8e70d36b9c962a20afb5c3aece911f8464918778387859b1575d",
       "keys" : "P M A",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Orientation\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "731144734b3c3efcbd1e0217984ae3c7131b0d9383fe7543bb1532154c40bae3",
+      "fingerprint" : "4a50bd7ba5ca974491aecd88c5533078c42db797af241f568ca22a69d7be9e9d",
       "keys" : "P O",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Size\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "5ce694d3e79d011946ef1547022ad6464a6ce55e5744f74c238c0f52de3ff4a7",
+      "fingerprint" : "b0bbed4c0f56a456abf5284b4364a66c6139f14302fa4147804bc74aea98f04d",
       "keys" : "P S Z",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 586fcc03e160b244",
       "detail" : "read back \"$B$2:$C$3\" (before: \"none\"); \"Undo Set Print Area\" put the sheet back",
-      "fingerprint" : "931585ce491d2af89d31104e894cfc52147f7c6b19ce78dcccb2b0f262d50842",
+      "fingerprint" : "6abb20cdd16e6e10cce723d06bdb24755009f6f5285e220760544f93f91f68a1",
       "keys" : "P R S",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check bbbf2fe1bd888245",
       "detail" : "read back \"none\" (before: \"$B$2:$C$3\"); \"Undo Set Print Area\" put the sheet back",
-      "fingerprint" : "03e2405e956399b82bfd8cbe60584be2a5d7ef23a806a6900925c77e1a029d45",
+      "fingerprint" : "fefdafa5d940592d74ab1d29f9b061ad3b0e789446c1775a1f5cf6a8960e3d9d",
       "keys" : "P R C",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 96210cca9e163ecc",
       "detail" : "read back \"true|false\" (before: \"false|false\"); \"Undo Insert Page Break\" put the sheet back",
-      "fingerprint" : "103164040a5f24780117e4e015af9b41c16297477a0ac2a469f01e4029c958eb",
+      "fingerprint" : "b54dc1a07404e87f7fd26f142d882d1816ce0ff662b81794b037c8c0b748d423",
       "keys" : "P B I",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check cb4a4548a35a900a",
       "detail" : "read back \"false|false\" (before: \"true|false\"); \"Undo Remove Page Break\" put the sheet back",
-      "fingerprint" : "1fdc9f14c53fdaa07157d59110200af3f23d6a3d67e5379e246a2b8f49084101",
+      "fingerprint" : "5489cb343d71bad79c6b3065a23494b41424ed37a0236a3b388b6ad947a96a54",
       "keys" : "P B R",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 5626b7f0f3fc351b",
       "detail" : "read back \"false|false\" (before: \"true|true\"); \"Undo Reset All Page Breaks\" put the sheet back",
-      "fingerprint" : "200171d6f2c329002fc319d6047914798496574f21d121a2d764cce73f13e009",
+      "fingerprint" : "232ba696408fbe2cfe05f6c4f6f20e566bc4e0aa0c3fbaeb79a4fda0e79c7c64",
       "keys" : "P B A",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Background\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "56ad234729488995dfb17e6e2ff89e9a95c71208c21cb325c8ea2ea5c2e07e0d",
+      "fingerprint" : "d74e99fce51e5f06e4e66b65122307033fe7992e1ad0db2f054cde5f566239cb",
       "keys" : "P G",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Print Titles\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "5f09c5395cfc84b0787f8bdaa4e82fdbfa15838a9a0e2ff8c7e95faed16647f0",
+      "fingerprint" : "bca849977df64a059056ed5331a9c0a137ea540a296a067e59973d0bb7cf227e",
       "keys" : "P I",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Page Setup\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "06ad6383133c93b7d7421940a74ad9b8b4dda97f83d04bfe52a9847b4ad1508a",
+      "fingerprint" : "2b3020bdf188a9c2dba3bca18dc11afc73e65e69e284e7c3f4069ce5ccadbb8a",
       "keys" : "P S O",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Width:\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "e6f2c530f27858dd00baad1fb89e3695ab08ada5dbbe4beb40a42a9bd462fa11",
+      "fingerprint" : "d4184a193ed36eac10906fd4fea37add6791f57c1abc182ac4451ee5976fdc4d",
       "keys" : "P W",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Height:\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "b8ec7503058677ad3c3e4009067f95a874e02c91d8858000f96f781011b7f6d8",
+      "fingerprint" : "06e56436e3a1d5ea43039235f3b5415303ea99ba86144dd8c80f031838e75ff7",
       "keys" : "P H",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -1845,34 +1843,34 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"View@View Gridlines\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "ea8d7ce7366b5caaea580f144d60332c076a08d797f342f1f0fba6404e3785ff",
+      "fingerprint" : "36332276916c7b46399049301915286fb3adbb71fbec4ab3fd1ad2cee088cc0e",
       "keys" : "P V G",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Print@Print Gridlines\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "cae44d89da95d8b37dea3eaf0d23c37cafc4148d2ced0464054041d386c73e4f",
+      "fingerprint" : "c348b96bcc9840e2ec9641d41d0289ed1b71257975ec701e1cee3d43f0c8020a",
       "keys" : "P P G",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"View@View Headings\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "941da49bf0ae62c25194e5daade6985c0a86887d5f07b672ea2b6a30df81dbff",
+      "fingerprint" : "0d695584b02fd6f63fdf62630ef6aef8c852ae07b8505236c4fa744ff11f8f5f",
       "keys" : "P V H",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Print@Print Headings\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "10d1241e9ab6ef2fe6c2d689e2a06634b13a025dbb349ea305d55549eae8720d",
+      "fingerprint" : "97e8e0923257b553d715f4addee24213a49074389ed2af245acc0c5e06052adc",
       "keys" : "P P H",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -1925,10 +1923,10 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Get Data (Power Query)\" found exactly once on the Data tab; not pressed",
-      "fingerprint" : "8bd2b76015b3e08bd1d40f880d428bbf9f4dd6c4e745890f25c8e1b44bb74f9f",
+      "fingerprint" : "0bf46bbdc589642411e342109f136a7d99049006746168696869684bfaaefa10",
       "keys" : "A P N",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -1973,106 +1971,106 @@
     {
       "check" : "procedure 2, 1 check d481fa7dec25a789",
       "detail" : "ran without an error; the scratch workbook has no data connections, so Refresh All has nothing to refresh; adding one needs an outside file or network source; read back \"true\" (before: \"true\")",
-      "fingerprint" : "0874d17f363d897b1e719d92aedf3da46fee78847e2967f145cee5c636ebc6f9",
+      "fingerprint" : "6d1db100389ee127a12651ed9748b42b775ed351db5e8711fe3677364026cd6b",
       "keys" : "A R A",
       "result" : "unverified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "b588fb5d695252d79318e8981aaf9be00f1f572407b620ee329a5d509f9bd15d",
+      "fingerprint" : "58b18211dd0691fe5d5cb0b844b9f33d8ca377b08f42f1d11a7819912b9871f0",
       "keys" : "A R R",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "3488d4761684029826519d1c3796c6387a8ea75688cfe34ef0c2ca3435bbd8b4",
+      "fingerprint" : "6c2445616d0030c7b89a87b660f1f8b94a11569d3a4b750607bc7b9b4084d1ea",
       "keys" : "A R S",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "5c500da23ea49fe14670d78b74a03fcd0865b96266d2d36f29ba2eb6003d5a81",
+      "fingerprint" : "ec8ae45e622fa3d93ec8cd075af0318b57291dd20974509e58290528e142447c",
       "keys" : "A R C",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "25f9a2bcdf1c48ea6fe12822f6b9411977f3b4226d99a302231c7424d36b79d7",
+      "fingerprint" : "096add5ea459f5cd6dfa237f7888b9d70b905269d4d3b07cf2342f74c199cca7",
       "keys" : "A R O",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Queries & Connections\" found exactly once on the Data tab; not pressed",
-      "fingerprint" : "ce2de319dcc010f700e91185993d809876051927782801d1d9997c2593ce49b2",
+      "fingerprint" : "1b460292c09da8913bfcd02a691285904f71f50d1d3bedab8df93a3d85c830d4",
       "keys" : "A O",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Workbook Links\" found exactly once on the Data tab; not pressed",
-      "fingerprint" : "737cf7b05ce6112d0cfa302baa1d7f6ddf7bcdef1162f94aa71750f5b0fd8a90",
+      "fingerprint" : "60253cde43444e2f9db24123c616c1db2a90a80dc5a9067909cb15bbf4f8cf8e",
       "keys" : "A K",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Reapply\" found exactly once on the Data tab; not pressed",
-      "fingerprint" : "9aaefd6b88a10fa860a44d4e882e19af0cbf9e8ed339e081fefe0b40d399c778",
+      "fingerprint" : "68ddb8d6fe6dadcfbb39816a7e5b2c65a2771236945658fa5b023e5342282581",
       "keys" : "A Y 3",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Advanced\" found exactly once on the Data tab; not pressed",
-      "fingerprint" : "fb1ee585b7f5dcf78c6101a5c53085c282f3724062bcf7551bd5c9d1a41c5efc",
+      "fingerprint" : "27b7cb273be7217fd883461ce0ed2cf68d1f380e4122bb9e06a7a9bf001eda3c",
       "keys" : "A Q",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Flash Fill\" found exactly once on the Data tab; not pressed",
-      "fingerprint" : "392123ad37260f1a8845a9b853da6772963de41a797c7be0c903ac32f1b51fde",
+      "fingerprint" : "cb734027e0f96d08d90240d4310d4e0e31956473b0f31da9681a6beff5d2dccd",
       "keys" : "A F F",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 3c3518f129a3d8c5",
       "detail" : "ran without an error; validation circles cannot be read back from Excel (no AppleScript property or shape shows them); read back \"true\" (before: \"true\")",
-      "fingerprint" : "cb91b2037369b348502487e15bbf0d0144df05f3de78353516e3d686407d8685",
+      "fingerprint" : "12181d10b11c5e40b092ecba55b498ed5c6f504f79f53e4c7d690c1a392f0fc0",
       "keys" : "A V I",
       "result" : "unverified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 3bc6bd8c565ba8b1",
       "detail" : "ran without an error; validation circles cannot be read back from Excel (no AppleScript property or shape shows them); read back \"true\" (before: \"true\")",
-      "fingerprint" : "d27b9843cfb3711cb981bd8998cc949f15bbfa2767996eb298e505e20f054e8e",
+      "fingerprint" : "bffe30de84519716482c10fa984bc02064654315c0e5233a815cbd6e776434da",
       "keys" : "A V R",
       "result" : "unverified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Consolidate\" found exactly once on the Data tab; not pressed",
-      "fingerprint" : "c7703f91d6e6f29de822cee6862d7c202a29a60b5c675079efaade0bf0cafd6e",
+      "fingerprint" : "b38bf637a19f8acd0e3a15c52eed53fa962436f251d13254387470569ce7ba7e",
       "keys" : "A N",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -2085,26 +2083,26 @@
     {
       "check" : "procedure 2, 1 check 0b176250dba25d21",
       "detail" : "\"Scenario Manager\" opened",
-      "fingerprint" : "3c5296dba38624097dea2b4ca2733ab857141bf4f870307514ed2b933cae7e49",
+      "fingerprint" : "b38ec64aa88a696f195dbb4564b1430d98a43dbcabd92afa709fd138861463ac",
       "keys" : "A W S",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 49513a463f5ce184",
       "detail" : "\"Goal Seek\" opened",
-      "fingerprint" : "3559a08db3f7e7141dae8529e8b2a35c8d1b3b2bb730c9ae6af9a850c6a45b8f",
+      "fingerprint" : "2e32f90703a85446b047c07e9df3aba85b31e07dd5822a707a554c3746388fed",
       "keys" : "A W G",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check dddc93084f43e6eb",
       "detail" : "\"Data Table\" opened",
-      "fingerprint" : "9453fbf5ec416f795fcd9e58738ade1bae5388b751452983ad483ace752933a1",
+      "fingerprint" : "aaf3bb611b4bcca7d950f4278ea4412e803fc1e15d1cacb2e06b4296a8737c87",
       "keys" : "A W T",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -2133,10 +2131,10 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Subtotal\" found exactly once on the Data tab; not pressed",
-      "fingerprint" : "ec27f93784d44c637bb965de2611eb90597ebf1846c4b1086cb33a533e76e501",
+      "fingerprint" : "9d9de8f27388def9362b3c62a0a9ab1344854742d7df1d03683b6b88de20c431",
       "keys" : "A B",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -2149,122 +2147,122 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Data Analysis\" found exactly once on the Data tab; not pressed",
-      "fingerprint" : "73e873b085b59a92a9d43b4d20add74d3870600267240e75a14303489e350ad8",
+      "fingerprint" : "c4b0872bd3d634698e714876f80ae4ef2e2072e93ed2438c6c6e5a3a04a52fc5",
       "keys" : "A Y 2",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Spelling\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "9fbdb3b4278e0b03c0f723ed72d30529d8fcf11ea12ab7b5e190094e0a44db9a",
+      "fingerprint" : "f2a26edfb09eb8adeba77b80eb7e298a1eb2e8fdb1546694a97b1b6b6500a05b",
       "keys" : "R S",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Thesaurus\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "747684a7e9bae7ba5819bed7924df62e499c929a7639e95b76619ac5a00ff424",
+      "fingerprint" : "4352ede3dab73a1cd8516e578b3a97c91b37259e8b189a6620416bcc86b385ef",
       "keys" : "R E",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Workbook Statistics\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "94bf911d3d24321f0ee10e19ac9bb63e161c0793aa9e5d25c3443c3e829c1a2b",
+      "fingerprint" : "0d5293a29811c834a1a70f3ce2e0fabb8b572b7df276f841bc568c13f356ab71",
       "keys" : "R W",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Check Accessibility\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "8e3cc1ae6075c5900618f9beedafdf9b419320e4d95df71165ddde099b771e78",
+      "fingerprint" : "7efb7ca15a5ca95cb0e874d872e11c503571b474f89dc594522b1445fc7c792d",
       "keys" : "R A",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Translate\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "0a13e84459132d54fd715823a2c0244f10f3738aed410f7b9b7d26fa4c5af725",
+      "fingerprint" : "a89dadbb82b0531a2fe5dc1fadca39c24c15102beadf4ccdde2f4aa1628f64bc",
       "keys" : "R L",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Show Changes\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "c1869845bfa2c9def768cd025ab1af8c746b851bbac5d6507cb6d5529d6fca28",
+      "fingerprint" : "3b6620bdbfae67990e261f8be2349d18b99a124cbb46b34874904baa32fd9665",
       "keys" : "R G",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"New Comment\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "f68e5b01a4ddfe06ac789bcf5ca9bd570b0ef4b6d4a49bc4e5f3f91a2f08ee6b",
+      "fingerprint" : "f189552b7fc4e37dfa86e2d54c4f84cf706170f221285d529d8418acc6eafe5b",
       "keys" : "R C",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Delete\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "59784925f1f304b0655f733b573318dddffcdc6b054422e7fa9cde361fd1270d",
+      "fingerprint" : "89103801921ba34c9a1654ccb6c426a3c5cd2362688ead83dcf21ca4aa24d3b4",
       "keys" : "R D",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Previous Comment\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "ff67984c40cb3b090f81ce06db66e71d09410f23fce84fa918b21807358a858a",
+      "fingerprint" : "cdeee96cce997fe176e3137d8a57d132f8fc2197f2cc18842d6cc206a3a8fce7",
       "keys" : "R V",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Next Comment\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "60e224721c10291ae51bd0447cee0558a50ab78d43321183ca73512b88b88c2f",
+      "fingerprint" : "9e9cc2676353f4d7fa68f25db1d711eb5237838a2e1ac7bb67a3fbe85c747a04",
       "keys" : "R N",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Show Comments\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "26993c3ea2eb080cb5cf0588b278b5ba9f26fd297b393aa4307825fe5b1fc111",
+      "fingerprint" : "e0abc91c41dbb95b74c40d8b897b20c48b7a7357f4a526906a86be0ebd3836b5",
       "keys" : "R H",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Notes\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "d35d784db543216a8a7ff962d8dd4ae316ef549ca6951d4ff63a5b2074f61587",
+      "fingerprint" : "68dce52cef3655aae08fee5827af16a4d10c0f0e83e13eecfb36b31edb5e0a71",
       "keys" : "R T",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Protect Sheet\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "37c8826c8447b366663948fe10f5b3f53fdd58d338046bd4fad648637b5a91ed",
+      "fingerprint" : "442340df2521307627cf6b45a381cae61e5002ce17027e5eb60282d98b9e82fa",
       "keys" : "R P S",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Protect Workbook\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "ce01cb194cd1fdc9dcf65eb0864ac8249ffec671b82bcb919e81c65040606a1a",
+      "fingerprint" : "fd0a7eaf55fa1263f4858a0b874f9c85a21bc39da36d13c3c36fde9806b8b8d9",
       "keys" : "R P W",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -2277,130 +2275,130 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Hide Ink\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "e9cf9628dedeea8897a7d38bccaa06576ea99dd650001641f9d5cfb6c625a916",
+      "fingerprint" : "c4c3888a25734f915c6efb674648d308813d02071d763bf3d286a9efe88c0149",
       "keys" : "R I",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Recommended PivotTables\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "91a8b4794b1591d5800fdb277e2bbce003334f79dc8b9a63df1e3c5a6adcf592",
+      "fingerprint" : "6feee77e5a95f647bb9617b22275c44d9340daea4d43d15bbd73c186812713db",
       "keys" : "N S P",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Table\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "bf9790c7a388e83439e0dfb706eb6dd555d4a5afcec0aa5e4169e2be32d5be92",
+      "fingerprint" : "127ed671233d8a269875f962d89ad96dba7f507471a5957f0428f4a892f096dc",
       "keys" : "N T",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Pictures\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "5d65ebc12ca9f0b8817a4358d9b1bf7ff6672758a59bfae979a52c0864374d32",
+      "fingerprint" : "7d6df256d64819788137b21a9ca77360ba2a75d2e1e84a2fef79f234897cde57",
       "keys" : "N P",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Shapes\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "03e48aaa194f4ef7c86caa2fbbbaf3ccea11dbdbfe86761f9a834d4a29b8208d",
+      "fingerprint" : "70be7cfac739a422afd0303cd1f991d848ea8e7635e0622726f68fb8f14db964",
       "keys" : "N S H",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"3D Models\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "f126368b63dd93fc7bec4dea333c47ece6215f545264c08eeb1d839a3cb2225e",
+      "fingerprint" : "8c0b1adbfa51d832ea3eb0b5a1afb2f3f944c6d99f22380d27c74182eca16013",
       "keys" : "N S 3",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"SmartArt\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "01dc0818afa421ea28dbc5c025d93966dc79739b9aade7d159e2df693bc2fb4c",
+      "fingerprint" : "dd6d5ef405995ffb02e6280e3cccbb5ad36dbc358d70c95a7f119b18e61823d6",
       "keys" : "N M",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Screenshot\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "7eaee4bbd3226741b06bc0c84682ec6d2d2f4c68ef742416d45fdcc940df6ccf",
+      "fingerprint" : "67cc2a59a55d6b63faa54a032bfec71e6c349727e473b7ee8b1068a320a99377",
       "keys" : "N S C",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Checkbox\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "bb2770dc477166c636145af6f2055f26b7fda63443695a0464715481da6f2b65",
+      "fingerprint" : "f144ce704c7d6c913dd855925fa2abc139c08ac3737490466313016fe52353fa",
       "keys" : "N C B",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Recommended Charts\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "3f5d36a4c64c6812e09d57e35f970347beaf478132851e8273323cf6667c1022",
+      "fingerprint" : "9d2ce73f5db8f9e35965151afd5ddb437327422ed59f45368d836413c11ce0ce",
       "keys" : "N R",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Hierarchy\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "c01ad60acf2dca95e6829a7e6260abe8e4fdd5a0248c7ef5562ba9f845d68f80",
+      "fingerprint" : "9ebb89734a18fe301511ffdecbbd90aadb9f6b7262cd40a99bab5784ad04b19b",
       "keys" : "N H I",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Statistical\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "f82fd619312b7819e4610bd8ebfd165fd3e110b3d240e33f57b5e951746ad5e8",
+      "fingerprint" : "e93405bf3226639732f6f8760645f8fab067e6e5b02ba1370756f9267f359fbd",
       "keys" : "N S A",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"X Y (Scatter)\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "72820cbeed27170b256c70b8f1cf00e31b8c41381f3d128fa9ca61121b17d937",
+      "fingerprint" : "616522e0911dd868927fbf8cd4053ce4350854bff15ab148ed60549c3ee51835",
       "keys" : "N D",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Waterfall\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "233ba45abae291466363e991f11613077af59dbba14ae9426e27fc0d4ac2af05",
+      "fingerprint" : "15422d17c739d700bb8b508af5e964502fcba077694cea4edf99d05053eae8e7",
       "keys" : "N I 1",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Combo\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "39c46da5b0425f51aadb9b1396668eb145a9a70c056556778a27c9e427588870",
+      "fingerprint" : "b2294ed938f9f4995e76592d2d2315e1064ec703645ca4b7bbecc8a9897ac754",
       "keys" : "N S D",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"PivotChart\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "196909224d30e88a81030cceed40a36fec7d11a35d91d0c1f27077f8fdfa90ff",
+      "fingerprint" : "a6b6e9327abb9ecf644cd8196d7dbd08883ede65ecc009a5b04a08344088e759",
       "keys" : "N S Z",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -2413,74 +2411,74 @@
     {
       "check" : "procedure 2, 1 check 2f7ebb23b75a3eb5",
       "detail" : "\"Create Sparklines\" opened",
-      "fingerprint" : "69d820b5fabb4b4666bb1c338edb1a313e9618b188f6c8210f02db09564bffa5",
+      "fingerprint" : "b3cc61fb9e401d1f58dc5d9fdad36beedc70c75eff1f704fc0200963d21a843a",
       "keys" : "N S L",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 52716f287a8deb02",
       "detail" : "\"Create Sparklines\" opened",
-      "fingerprint" : "1c67971cb3c38a7d23120e19ab85d5da525f2d764b9d3b94ac0ffa377c47d8bb",
+      "fingerprint" : "c71fa527d7c4271b29e79a869d742ce7e0e1b93baf82f7db972ed2426a9896fc",
       "keys" : "N S O",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 4dea39a9bc08c353",
       "detail" : "\"Create Sparklines\" opened",
-      "fingerprint" : "9baa4a6520a9dbe9df6f133584f53b1f37b9c9052291846fd0cb81367add9979",
+      "fingerprint" : "5326dd7a6780d8c568b5947c98d2771b853cdd23fc734180cb1017cef57676da",
       "keys" : "N S W",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Slicer\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "08402373f885a1b0f6824a17cf4b60d61656c4f501a8aaf0991b1559abe77391",
+      "fingerprint" : "f20b65bdfe5f9de9f73c1bbb03baca40fce651034847ccc3a7a1ef029ee6b27a",
       "keys" : "N S F",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Timeline\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "b13fbf1ef104027ec3cc4b9eee4894c8389306884debd02c301b2c75e1bd272d",
+      "fingerprint" : "0a9d6e10e0ee7c769c3723fd61f43c7803d6a6fe1cb975a6602056a5eadd6f87",
       "keys" : "N S T",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Link\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "3be8c22e53dcb55c201f5e0f655bfda68a89426f7f498fbf0e0b4fdddb89e835",
+      "fingerprint" : "e32ba4c0dfe4fb14f4b645508ace02ce3ad6a669ab2f5926dfde3f1f4e4c4645",
       "keys" : "N I 2",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Text Box\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "78da71fbeded53540e1ed890ee27734f05fede0848374731c28e13f65b75007c",
+      "fingerprint" : "277522bd8a2707f6f63e762ad1f3e772378231443d509ac802605e24d7598680",
       "keys" : "N X",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Header & Footer\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "17d79b2f525d9bcfa664598c27e4d1b03be2ada524e35a3ed033b9fd7c8c201b",
+      "fingerprint" : "32dfad782e6db96802ad5448a972e53ac3f3ccbf3f4092f1d7d885470fa262ca",
       "keys" : "N H 1",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"WordArt\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "c71619e95e7273f5e5220fc480c314f6d486b9a1d2a7cfce1de0b9e01dd08c3d",
+      "fingerprint" : "5d508a447cc5fcde2d5c4389062d28cf73f36d6b966dc801e6c4982128168e01",
       "keys" : "N W",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -2493,218 +2491,218 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Object\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "d6da8ed22d40e386ea0daa4a5f2894af0602f1d7071fb20bd52542b0fe7aa11b",
+      "fingerprint" : "919e0f927c5b320cebc3b8d29ffeb5da294da343065c0e0f6ee96f3af1858fb6",
       "keys" : "N J",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Equation\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "9e939dd274c66dacc16adbf1525aa9560420ca9d3fb9640ab61c61cd0a9b4ae2",
+      "fingerprint" : "e479c1c9abf5ef65afeb1f678fb70ab0aee0dbd13c9f1933a7e97986e2174eab",
       "keys" : "N E",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Symbol\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "1c2f937d381d67c998a30bcd485961fa5be0103a889f7f368a5b16ddde88e387",
+      "fingerprint" : "4c5a153dc6e6de22cf8e9b5f5f0e561252376d4af300024b95ae358f88f4c608",
       "keys" : "N U",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Normal\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "ebb49dc5a2e5d1a70c979fe4195f7a1c9b18657ae8ddd23b9a3691fc10a266cd",
+      "fingerprint" : "28276a338c4c5d3ae8dbad77f556e72f0120e8fdfd90422ff34ab81f1571c000",
       "keys" : "W L",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Page Break Preview\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "9b9b90fa9e23e6c8e8f53e975bb7f5277038cf713a3d648b1cd46fd289a3b3b5",
+      "fingerprint" : "3fe000e14953c320cd21fe2a4a6ead245b97ab2a01b366be7030ce385925ac95",
       "keys" : "W I",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Page Layout\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "a96ea3c2305b75faa6c5cf62bc7263e606985b54fb7c25b040de151630eb36b5",
+      "fingerprint" : "7190376d76f74a7e5e956d060e1fa109966752054cbe63008176647c45b3beff",
       "keys" : "W P",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Custom Views\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "cb588ce7f3c95d66349d42e809432eb64361fe22d27c4740910bc112c873bc47",
+      "fingerprint" : "e6340827840f5926a359857168eb2f8aea265712b7cf2b3b83333c831871f255",
       "keys" : "W C",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Navigation\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "69c0591e42c512834771e6d3c73a51801f4ad9d2be4f8a7a1752bf93ed51b7f1",
+      "fingerprint" : "9a2919153255fef99caa460f8c6fb571614483a17c55e2652a7836f651f1afcc",
       "keys" : "W K",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Ruler\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "9fa2e6f962d0e8bcbf66676c2b112ddc42075f858fbc9ded834b0bab8b2e0a6c",
+      "fingerprint" : "2e6a065dcf4f4dc13eab3f2a06e835bf2c47bde484f02339d82e64ea617b600d",
       "keys" : "W R",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Formula Bar\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "2d11d7ec2f98daeefd4192d1c4a9e9e0144270d8c0ac646ed98433ccb471f6dd",
+      "fingerprint" : "d51f8728bd1a1d70585f8dd2c8e410e798f7dfb18c17429417fef26727744c79",
       "keys" : "W V F",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Headings\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "ff3f185a255bcb90a7574b03bcfd780c77ac2bdd210336a132e6ce032c62a75a",
+      "fingerprint" : "3441c00c41d074eeb3b7526cd0e4897455d737e42ffaab991ad97842967aa2fc",
       "keys" : "W V H",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "32679c8fd4a4f15dd1bd25ef51f96ccf80ada296e76d28d370cee6de89151171",
+      "fingerprint" : "886d2ce2cc8710460aa14acb95df3b28babf09b6d60e95cb388b087882fc9ed5",
       "keys" : "W E F",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"New Window\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "d7aa44b834e8c89bf1187246fc7193e2e75e734c269a7c1fc5affe6d872e2d35",
+      "fingerprint" : "23cd732ec397b65a8555ddeb81e79d21197a36f460e6f828a75d1848e9392e7c",
       "keys" : "W N",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Arrange All\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "bb765c5cc9b46df47abea5a77958be026a41571d8073c7b941a1ebd54d76bbc9",
+      "fingerprint" : "5e6ee2dfedced7dd051284caf6652ffcc17189bb5624d229039b4a5a2c49699c",
       "keys" : "W A",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Split\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "4c83878b228b898e41f69986584bd094e77135f9c0d66d4b1adc78e092c36df7",
+      "fingerprint" : "5fe4be3aa2d887a1855d6ee161da763425b15d5e5460d94a6f82ff665d7ab019",
       "keys" : "W S",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Hide\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "daa70200cf32b420344c175c06870ddcf5f76062edef22e6119abcc372d52b17",
+      "fingerprint" : "eedebac4a8662b1a857d7a21933ea828d7b02ef3a95b62a59862ddb3cb9d8c7c",
       "keys" : "W H",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Unhide\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "b8f9c0446c80cf19b4ec5f15a8f994b0953992da6c090dfda8820d2da0d50e28",
+      "fingerprint" : "fe51958ea43407447553bd9290760b3dcd18a151d8a84739f9053d04ac0930a7",
       "keys" : "W U",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"View Side by Side\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "c23b2e7cd399c3040f965216b5fb68ca4df1e0fe226ebd34e4e72780553294fe",
+      "fingerprint" : "c81878776d89c841ccfc02988f6dd7e0fb610f628dc03ad1364beeb9a93a3ef1",
       "keys" : "W B",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Synchronous Scrolling\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "70940f5b2dd56c34196a1c93e0afe17af170b11a1b872ae77436a3e54caa8856",
+      "fingerprint" : "14e71f4676b7b265b632e549aa55b872fba8b7d2d6f262e0c4d293edb6e526a2",
       "keys" : "W Y",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Reset Window Position\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "45cbc9f41346cd3747c356b456df2b23031ef1af5c9c837e7a6cacb66816740e",
+      "fingerprint" : "50c73ffef3d41fe575327f970f2fb175e9edc7bd17582b9768ccf465665649c3",
       "keys" : "W T",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Switch Windows\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "d613e52c08df2a4390220cff05ea5d8f44b6f847fccbcd763574f6639b5ff610",
+      "fingerprint" : "9d87b31b2f1e25637d482431a11c643e650211e12b87f5933aff34d2355b9c20",
       "keys" : "W W",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"View Macros\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "a31247056c7fde56cb6b08988f8bef7ff3c82389535068713d78da26df2a5451",
+      "fingerprint" : "cce01fd52453c78e0d819c512d39691dd8b8ce1e898fb880a0510ac9b357d647",
       "keys" : "W M V",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Record Macro\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "67f766668c391cfdb4434390871cdeff4d7083d46a6176dda71293820def05e6",
+      "fingerprint" : "ada97c1eae4ccdf57c17d34aefcefad96cebbd966182af03accec4388d2e4c6a",
       "keys" : "W M R",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Use Relative References\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "5cb8fb28ebf38940b3f7ecfce462ecf2f70a551c1426052326215b332e4e4f9f",
+      "fingerprint" : "0b4cece8eb8a7887708326106b205a10a91de4aa7a2dd18ee024493c10767e12",
       "keys" : "W M U",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Cut\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "602dadc616a56c373844a0dbacdddeefd3fc30a439110a6a01047b56443118c2",
+      "fingerprint" : "35298c32082201e03fb28b473a5474e40dbcc634de4dbc1e5f8cbe8a4c63dd82",
       "keys" : "H X",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 90af7eda2dc4381d",
       "detail" : "read back \"copy mode\" (before: \"«constant ****\u00021\u0000\u0000»\"); no undo: copying is not an edit: Excel puts nothing on its undo list (nor does it on Windows) (the Edit menu shows \"Can't Undo\")",
-      "fingerprint" : "c9f8c9bb6afad8435ede8ba54019bbd03002d5d20ba788d7cc743b7a771bf70f",
+      "fingerprint" : "53b8e39a9c85b3baa8def41b9a0eccf453a91ab3e4fa7d6c788fc1ed957f4fe6",
       "keys" : "H C C",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check b41ffac89f08d2ae",
       "detail" : "\"Copy Picture\" opened",
-      "fingerprint" : "aeac6770507f3e5288ccdc9c539f9aa85e23d35bd92362bf4916a55fa68b89c0",
+      "fingerprint" : "d750be2b6cfe722e8aa9eb52add4b87ab8910039ade38265420ffa37dc3a9677",
       "keys" : "H C P",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -2724,7 +2722,7 @@
     },
     {
       "check" : "procedure 2, 1 check e1243e7a05a6df63",
-      "detail" : "First try: The action reported: Edit > Paste Special... is greyed out right now. Second try: The action reported: No dialog with \"Formulas and number formats\" appeared; the dialog it had opened was cancelled",
+      "detail" : "First try: The action reported: No dialog with \"Formulas and number formats\" appeared; the dialog it had opened was cancelled. Second try: The action reported: No dialog with \"Formulas and number formats\" appeared; the dialog it had opened was cancelled",
       "fingerprint" : "41f8ae7e9bfec89768e2522907c642baf4cf39061c376f9bd08d1f9c870ad7cd",
       "keys" : "H V O",
       "result" : "FAIL",
@@ -2797,42 +2795,42 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Font:\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "cae4943462ae703d0e7051d9117dc9baa99c23f40ae9982e50116a8aec23a55a",
+      "fingerprint" : "9bdf895b524589ae772612026a385d8f9d9d5d158fb9699b42140961964cd866",
       "keys" : "H F F",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Font Size:\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "7e21ac6112ae978aba96315f68b6f62080e63838a729e53fa47588386d0b8f1b",
+      "fingerprint" : "8eafdcf7c1d374382943d5b8821d8ab02f3ea219f03c4ff476dc8e6fd6154cda",
       "keys" : "H F S",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Increase Font Size\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "af90a26900dac89520e19ad11c960d44776fe0cab802aa62068f3f6b78466d1f",
+      "fingerprint" : "1b5a75aa448521899107ec447d1cc77d66a6f34df06c327d5d450dcda750858c",
       "keys" : "H F G",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Decrease Font Size\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "7dbf73d529e58cefc9a75f45a4162fe679d41a6e1ab121400eff6fb684437d79",
+      "fingerprint" : "4a310c6bff72578ff6d7a0cfafbd38b1acc28c983dbb31dc7cd34b04361c3a7d",
       "keys" : "H F K",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 42d649c79313beb6",
       "detail" : "read back \"false|false|underline style double\" (before: \"false|false|underline style none\"); \"Undo Double Underline\" put the sheet back",
-      "fingerprint" : "da3acd1f5c80b46551d004ecaf54fb3e33fa447de6991c979415715c1183cd64",
+      "fingerprint" : "98041c9596d4fd516bac2d9f7723f3ea1556b2830ec45f7d11058866b9857649",
       "keys" : "H 3 D",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check de4634c921fe1c10",
@@ -2845,170 +2843,170 @@
     {
       "check" : "procedure 2, 1 check 3a91bb82aa1c83e4",
       "detail" : "read back \"double|double|line style none|line style none\" (before: \"line style none|line style none|line style none|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "d15cfd45c60eabfe253f4520a9d54e8cc27e2218791d1c6bbc6adb70d583a6d2",
+      "fingerprint" : "2cd3ee8e1b04535f7941ff104ff3a3aa06e05ac530e98bb6665cbfad71b78841",
       "keys" : "H B B",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 75dd9cc241c7350a",
       "detail" : "read back \"continuous|border weight medium|border weight medium|line style none\" (before: \"line style none|border weight thin|border weight thin|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "e31c3d9566464f3b9a020ba5a9c1a4fec0919cfdc0517b9fe69fd6a1b00fcf8d",
+      "fingerprint" : "851f4090098f0a4d1f78997197d18b6ad79d8f68f24dc066508e3da91a6831fa",
       "keys" : "H B H",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check b10540a68227079a",
       "detail" : "read back \"continuous|border weight thin|continuous|border weight thin|line style none|line style none\" (before: \"line style none|border weight thin|line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "63840cfe4b76f283f300ff6cf766be255fe2ade93107c66a96b66d354cfe1bed",
+      "fingerprint" : "6e141f8cfe0fd9324e73fea71d605d5764cf20e9360931022f8a2f4b60efc7b1",
       "keys" : "H B D",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check bac5c836f4bc7022",
       "detail" : "read back \"continuous|border weight thin|continuous|border weight medium|line style none\" (before: \"line style none|border weight thin|line style none|border weight thin|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "50b63f1912e3e5a3394fc8464167d1aae0a1cb373a9067856a067d7c2341a3f8",
+      "fingerprint" : "7dc2acd889bfa2c4d205b7f910a1046d1ea0f64e3066bd20c116c782efe7a4fb",
       "keys" : "H B C",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 06a80cb0c427d19b",
       "detail" : "read back \"continuous|border weight thin|double|line style none\" (before: \"line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "0d067fa9dc5c0f2c984f306f6ded2e4d5068f72dcfc5eda3fa6cb207b3488cb3",
+      "fingerprint" : "3db81827e68b1c3dfc7c01809b21faf27efbe8982a44f17cbdfe8b82abff6003",
       "keys" : "H B U",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "d447a5040f7d0b9e9753e4999e7e8390ea9199509d3cafb3c7b16917712b3f6a",
+      "fingerprint" : "147c12e76c452e5242e50a42c16f4529cd534bb179829fa1fbf2d0410120603b",
       "keys" : "H B W",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "8451577c862f440b9f038e70a98fef6ca874a23f9d1a5818d86b312bd7bf8f22",
+      "fingerprint" : "abf4e2965e838fe737c7b7a2444ae77d2b429720db4043523c03ca6826eca66d",
       "keys" : "H B G",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "88eda13fb8c17c41466f8436678ace7c037fd027ea5a8b8ee2650d242fd0ed30",
+      "fingerprint" : "00884463053d6eb58fe1e2bf56946319ca2df9f86c529f6a69ae0699314f1fc1",
       "keys" : "H B E",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "119d4c3ac91b50c404926e301b0b17c69ac9d6de8ed5a82e426980af1e4679c4",
+      "fingerprint" : "856ae0bd1159c9ff1f0711fb06b942e40fb5853268d2fadb4583a1b27597c645",
       "keys" : "H B I",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "7f105a721f97f314ffc95097994fbd9d47b0951a1204090232b6a3009eb59723",
+      "fingerprint" : "a8356cc511c4d4c0a8ba2f32adaed2ee743c566995e0b8ae70e414a1b8135432",
       "keys" : "H B Y",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check eaf47d940c73d4bb",
       "detail" : "\"Format Cells\" opened with \"Border\" selected",
-      "fingerprint" : "eb3ed13707f8ad93004048ee6f7781d1d57a08094e84a8165db0dd0e8dcd370e",
+      "fingerprint" : "25e8bc7e4a019321b1db83e170ea0f55c8054f17edf36da7d17abc8c74429053",
       "keys" : "H B M",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 1fdc1231c2d825d6",
       "detail" : "First try: Read back \"missing value\", expected \"45\" (before the action: \"missing value\"). Second try: Read back \"missing value\", expected \"45\" (before the action: \"missing value\")",
-      "fingerprint" : "826baa63a26257a7cc0f11fdfb41f5fa5b56b0a412a87215d7c288921eb3840e",
+      "fingerprint" : "b8eda49b64b0ad2e9181f807b5ccbad02bb076a9d97c796ea273198e1f527f56",
       "keys" : "H F Q O",
       "result" : "FAIL",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 09ace0bd8906550c",
       "detail" : "First try: Read back \"missing value\", expected \"-45\" (before the action: \"missing value\"). Second try: Read back \"missing value\", expected \"-45\" (before the action: \"missing value\")",
-      "fingerprint" : "d1f1d620ebe0f669f0b7fbf39a4d8dbd63363586f5c9412608be9ab8ec2c6892",
+      "fingerprint" : "c72a58f30bfdc691a8e56c18557c6deaeb16224598c82b97f48a323e690615f8",
       "keys" : "H F Q L",
       "result" : "FAIL",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 1aa3a99dedf4928a",
       "detail" : "First try: Read back \"missing value\", expected \"orientation vertical\" (before the action: \"missing value\"). Second try: Read back \"missing value\", expected \"orientation vertical\" (before the action: \"missing value\")",
-      "fingerprint" : "ffd4bb3644899620afc6ccdd2a2bd681905315aa5ce63fa62bc4266a6c8badf8",
+      "fingerprint" : "6ce7e38c067b502eb220777297ad3f3b8372148b03e0399aff24b35c0793b461",
       "keys" : "H F Q V",
       "result" : "FAIL",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check e3fdbcf127a3ac00",
       "detail" : "First try: Read back \"missing value\", expected \"orientation upward\" (before the action: \"missing value\"). Second try: Read back \"missing value\", expected \"orientation upward\" (before the action: \"missing value\")",
-      "fingerprint" : "890f7a28332ec6bda44e42170c0a9d7d7857acc3dce78858143e0518ba54c53f",
+      "fingerprint" : "57c30de96103d41e85d25078a18f7ee05da63ab161e6845912fcc9c12687292b",
       "keys" : "H F Q U",
       "result" : "FAIL",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 432720a5a33de202",
       "detail" : "First try: Read back \"missing value\", expected \"orientation downward\" (before the action: \"missing value\"). Second try: Read back \"missing value\", expected \"orientation downward\" (before the action: \"missing value\")",
-      "fingerprint" : "52c22364aec643e6e6995f0ec0c4a74e70c8a05ed6eed8454336eb7bc037a435",
+      "fingerprint" : "3d732729e112a34ffc24581a94bea20044659bb695c1436140e32fefb581d902",
       "keys" : "H F Q D",
       "result" : "FAIL",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check d352de75906e9cbc",
       "detail" : "\"Format Cells\" opened with \"Alignment\" selected",
-      "fingerprint" : "f175ad7ee739796e74af5275bfe6adb2505382a4c19b53b379b29451bc59a616",
+      "fingerprint" : "317dcfaa927cbdf998d92132aa2016fef695c76955abfa7b42bec8b62586980c",
       "keys" : "H F Q M",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Decrease Indent\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "e79dbe9ba9c31d024b427b19a24d35d27bc3c0c56d7922464b943d6a31c1bc84",
+      "fingerprint" : "b26f653598aad47caef7b98244f67ba832870873b2f330348278550d1a3a185d",
       "keys" : "H 5",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Increase Indent\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "98b1bc90ea8b8d3fff11bd1853b383bbe05cb1fdf1ada92f219f428742ce14d6",
+      "fingerprint" : "e72a4e57486f3c8ac9e7f0304458bd807fa0e96d63892024c4f809162c375152",
       "keys" : "H 6",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 46feba0a0287c6ce",
       "detail" : "read back \"$B$2:$C$2|$B$3:$C$3|horizontal align general\" (before: \"$B$2|$B$3|horizontal align general\"); \"Undo Merge Cells\" put the sheet back",
-      "fingerprint" : "02f41c59606f6b795283b232a558262ad04709958f339aa0e5c6aefcaae73954",
+      "fingerprint" : "e543a2e7a42b153b9a0f8b025d38caf968a5c58df682287b0dbef5fc6f9fb307",
       "keys" : "H M A",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 6e99db775f82d42a",
       "detail" : "read back \"$B$2:$C$3|$B$2:$C$3|horizontal align general\" (before: \"$B$2|$B$3|horizontal align general\"); \"Undo Merge Cells\" put the sheet back",
-      "fingerprint" : "a00de901c21859877b07f2815ede2bb863979027be19ccbf023ff95befc1631c",
+      "fingerprint" : "76baf101d43a5cb4f44292be3ef5d3839d48febc18e4f0bce7e1498b9c7c49aa",
       "keys" : "H M M",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check eeff265bf287e0db",
@@ -3021,10 +3019,10 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Number Format\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "e7257f8ad9652a07fafb55d5199c90bfa5fa4ac9b48250d3c8bea31b5e32562b",
+      "fingerprint" : "6d4c1a160b37b30aff4c635fd2ccb23205eca5d4ce6f7a6596eb507878b9d4c5",
       "keys" : "H N",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 36923d2085ca45c4",
@@ -3053,10 +3051,10 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "ffe45e921042645aa48f26008bf5741506d74a2215ca4a097b3aaf7dd3d31c77",
+      "fingerprint" : "e2a49e5bc69afe210ef1bb066ff9bb3fb039d9b4c79b0977f59f621026bdb970",
       "keys" : "H O T",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 24d20dcbd94bde32",
@@ -3069,10 +3067,10 @@
     {
       "check" : "procedure 2, 1 check 8628eb2a74cc96e4",
       "detail" : "read back \"false\" (before: \"true\"); \"Undo Format Cells\" put the sheet back",
-      "fingerprint" : "0b946fb2472bcad8a7ac3f01b478ac1778d04a6649a168e20f98f9bc06146963",
+      "fingerprint" : "5b9870678dc62f7cdc2a9b6993e03d892064d6ba2b637d3fa9022a961201f6d3",
       "keys" : "H O L",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check f8c04b72e47dfd70",
@@ -3093,50 +3091,50 @@
     {
       "check" : "procedure 2, 1 check 24559591d5dc5c1f",
       "detail" : "read back \"=SUM(B2:B4)\" (before: \"\"); \"Undo Typing 'Entry' in B2:B5\" put the sheet back",
-      "fingerprint" : "634526c930c6390b4a2758a0273b6a329e2f715187473cb357c3273f8b4b1349",
+      "fingerprint" : "e9d0fe2584e202b5c13fc655f291b518a4374947ece88ca126b6f91043a963c5",
       "keys" : "H U S",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 2aa2cf5930df9758",
       "detail" : "read back \"=AVERAGE(B2:B4)\" (before: \"\"); \"Undo Typing 'Entry' in B2:B5\" put the sheet back",
-      "fingerprint" : "490271143ba0218b62f08f2d292aa74d1e85c53035b1193556e81d741d528569",
+      "fingerprint" : "3f38346410375eabaff8c2e001d6cd214f8d6b752274f978ffe6844610c65716",
       "keys" : "H U A",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 2020b4a0a5a605a2",
       "detail" : "read back \"=COUNT(B2:B4)\" (before: \"\"); \"Undo Typing 'Entry' in B2:B5\" put the sheet back",
-      "fingerprint" : "5602824e72d4a5d3e100b49e1cc75bc7324af8068f669a119adae4d9a8dc419f",
+      "fingerprint" : "31a6d6970525ef1051254c9a56f344a7dc5251c7fa7d69205610e1fc993fd954",
       "keys" : "H U C",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 008c083831640013",
       "detail" : "read back \"=MAX(B2:B4)\" (before: \"\"); \"Undo Typing 'Entry' in B2:B5\" put the sheet back",
-      "fingerprint" : "e1158a302c5094675a264921a6749f87f3c4a3c87e7a339f91a5ef99aa6eac6b",
+      "fingerprint" : "2202e59db0da158e14496683d53be919a8638047e86ae80b8e0cce35bc318f58",
       "keys" : "H U M",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 61496fe15eb72a26",
       "detail" : "read back \"=MIN(B2:B4)\" (before: \"\"); \"Undo Typing 'Entry' in B2:B5\" put the sheet back",
-      "fingerprint" : "4895ad8e45d90875de294511952d31cc817cfce3b56e0b1f48ff610005d2418c",
+      "fingerprint" : "b8bfb7c2a20332ade9d25ce0e0407f416b355d5d468e5976d6dc410ec5912b41",
       "keys" : "H U I",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "4175d21cd91f0b023d62f8580632004a9ee82319419e646094b6b1a335caf04a",
+      "fingerprint" : "8a8cac9ffb9aaa37cad85fb5ad80ace0582667751b7a21113f8b324b38d6fc93",
       "keys" : "H U F",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 9e5b13ff7c765bcf",
@@ -3221,66 +3219,66 @@
     {
       "check" : "procedure 2, 1 check d4adae751e55eeb6",
       "detail" : "read back \"0|link\" (before: \"1|link\"); \"Undo Remove Hyperlinks\" put the sheet back",
-      "fingerprint" : "059e7c12b11a69a4462f32d0eb9de9192fb182ae85d0b85e9b704c70fa883dcd",
+      "fingerprint" : "3ea1bb5d0526827dc8db5d14bd4d718dbab0aa2b0b2214e87ff168e1fb29892e",
       "keys" : "H E R",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check d38e7d87c4878041",
       "detail" : "read back \"falsetruetrue\" (before: \"truefalsetrue\"); \"Undo Reapply\" put the sheet back",
-      "fingerprint" : "4af6ffda15c7d54afee9c62c7518efd747b60549042930815910d2467de0294f",
+      "fingerprint" : "f62da5bb2686558e161070d2ead9b2ce985ccd7413aca8f5572afa79bc3da7b2",
       "keys" : "H S Y",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check c5dc8dd276d9aaa2",
       "detail" : "read back \"$D$1\" (before: \"$A$1\"); no undo: selecting cells is not an edit: Excel puts nothing on its undo list (nor does it on Windows) (the Edit menu shows \"Can't Undo\")",
-      "fingerprint" : "f2b96f2c22be17e9a4b38a375f36177f715f4a6442287c52ca8d3095cbeed36c",
+      "fingerprint" : "c87b21a7b300b85c3dc8e94afa139c5060147d4cb62bd07bf70efb9e977c27cc",
       "keys" : "H F D U",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 9c30492959c99187",
       "detail" : "read back \"$C$3\" (before: \"$A$1\"); no undo: selecting cells is not an edit: Excel puts nothing on its undo list (nor does it on Windows) (the Edit menu shows \"Undo New Note\")",
-      "fingerprint" : "5c1c505e7fe0031f2591ee664e82f1ae30a8a60ee00abee6eae2b64ef0eaa6a5",
+      "fingerprint" : "3c25958a40197d1b439804ebc675180d5b8afa900a854196ed14cdf1e67a78d9",
       "keys" : "H F D M",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check eeb4d1d66586de05",
       "detail" : "read back \"$C$3\" (before: \"$A$1\"); no undo: selecting cells is not an edit: Excel puts nothing on its undo list (nor does it on Windows) (the Edit menu shows \"Can't Undo\")",
-      "fingerprint" : "636856f1f6e72d6b6ebd6c5765efaa2a9ff6106068528684557b5d6e6ab64590",
+      "fingerprint" : "5a503b52b7bfaa900e5a8c58589d1d6b2fd21bb5c4eedbf2f2552854525b8daf",
       "keys" : "H F D C",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check d422557e3d37c04a",
       "detail" : "read back \"$A$1:$B$1\" (before: \"$A$1\"); no undo: selecting cells is not an edit: Excel puts nothing on its undo list (nor does it on Windows) (the Edit menu shows \"Can't Undo\")",
-      "fingerprint" : "f5cebf2d4a52b2b0950fe37e9ef73c9aebd8d36752e76c71a54358a1cb6da35f",
+      "fingerprint" : "d716a75f5db65aa17416cebc45d4212e86904a0b073abe63274d5ca30fd4286a",
       "keys" : "H F D N",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 24b03bbc9128f8a6",
       "detail" : "read back \"$C$3\" (before: \"$A$1\"); no undo: selecting cells is not an edit: Excel puts nothing on its undo list (nor does it on Windows) (the Edit menu shows \"Undo Validation\")",
-      "fingerprint" : "baa0a088061f329aebd58227c1063dec105bff5134fc18f93143cfd322e6102b",
+      "fingerprint" : "d0a302642664ae9d90268aac470c59dbac54dcd9f8eb7cdbddedc937fc08ad5e",
       "keys" : "H F D V",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "81c53835ea256a2218c4c0975769e0123ddce3de3113c9e937d3ccf809a4d431",
+      "fingerprint" : "0e8a6f111d59716b80cff5dc4e66a836daf0c4885791baa24807de18eb6ece20",
       "keys" : "H F D O",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -3293,290 +3291,290 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "35ec8e6ca49807487c631b6cd6fedff9ac0a7a3759ef6c1bd4b1ff92aa01faa6",
+      "fingerprint" : "7b7332951ddd749d7ee8633b9b869eecb03fdf3ace24c02058891bcc844e1be5",
       "keys" : "M Q P",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Lasso Select\" found exactly once on the Draw tab; not pressed",
-      "fingerprint" : "a10072385883b880f0c15ea5f2650ba87c0293c6abb4fea4fa443bc7fc100229",
+      "fingerprint" : "ac7713d8e52116f47274176da3ffc24b0b126fd318923e19a77a9dedd832dd8e",
       "keys" : "J I L",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Eraser\" found exactly once on the Draw tab; not pressed",
-      "fingerprint" : "a17eb6738ad02c3a10fd6f94f48037d906dbca568c59869e4db594abc6873457",
+      "fingerprint" : "8b1cb52183cd2d85c3474d6cbbd070dec655685054d4f544e0c998c52c5ba4d1",
       "keys" : "J I E",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Draw\" found exactly once on the Draw tab; not pressed",
-      "fingerprint" : "2eab8f29d0fe7595f0443cf1d715755dc46fcf9d53b51f959aba1a9feea2028e",
+      "fingerprint" : "e22fa2ef05c2f11769036699732418dfd7390bad432e84df0293e8f513012006",
       "keys" : "J I D",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Add\" found exactly once on the Draw tab; not pressed",
-      "fingerprint" : "d8964ab26418b28a8310f6de4b014113fe689c04fbae8f31413992b743d3f233",
+      "fingerprint" : "ec06c4daf940c4d5b90fbb46d4ddfdbbf4971dae7caec177f96e89b2bd805820",
       "keys" : "J I A",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Draw with\nTrackpad\" found exactly once on the Draw tab; not pressed",
-      "fingerprint" : "cc85b928c4663a221e752498ad9fdcaf195bbc10b157d7b38f274688a38cc8fa",
+      "fingerprint" : "e6bf9125daa34244f0386238fcb2e56b2b577e2ed7951deb48e271c42a9ccd61",
       "keys" : "J I T",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 1f9bda4860d8fb50",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "3cec7b34fb504fdc78cc81ff7e346c2d594978c952beb5e825d7ed9260f6160a",
+      "fingerprint" : "ecb2c4afe924e4be26b582817b328f9b7cd693a550364eba5b04d61810020381",
       "keys" : "H L H G",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 91fdf64ee1fa3fe5",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "d0a347835f41c30db4b3b71199301c8f20e5e8a4781f2894c93a5ae6daa7da00",
+      "fingerprint" : "1627b968af6e908bc1cc0e7d1ba27e42f35e9a91c8eada258ffa888dfc6c8dc6",
       "keys" : "H L H L",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check a69d2eee5fee1092",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "b35cf034796e753c1bfbc337dc0577d1ed185d150f29bfeda2385979f2a30a8d",
+      "fingerprint" : "d5a660754da4b2ebc32092ec98256c1337bdac2a9e9612f9826e7ed9a0ef3e7f",
       "keys" : "H L H B",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check d751397e02c2359e",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "d8a6e37e4a1ff2ffe8b80fd1ea63527744d5e34753c74510e1c9578a69b6e2c5",
+      "fingerprint" : "c998c3c968fcbcfe1699232bc173527271fb107c876b438d270a1c8d063de9bf",
       "keys" : "H L H E",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 2ba36b013e60228c",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "a9cddc97016beba011d92a3a8263e0dab2889fdaf3b8266366a9dceef88e4fbc",
+      "fingerprint" : "146e4bb4ac5f81e6619f120db25c9b073559d88bdb7c911ddbc6ce7e5667de33",
       "keys" : "H L H T",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 6de95896c4239475",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "8e8b8e21cce6cd90c01c67f8f7eb1311751f80535f310ec9a49cca81c9bca536",
+      "fingerprint" : "224700aaef8d860e1340db31105d2f3be817cc81e9155176d2c8d6f025ae04af",
       "keys" : "H L H A",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 42ca1cd9838eeafb",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "de6df9efaeb71bb875031cfd06c9698d120810556289b82c71d193bc0da065a1",
+      "fingerprint" : "0e358b116a3ba3ab09868f823b0300af1c1baeefe2c4b9458b680495df0ec1b0",
       "keys" : "H L H D",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check a17deddf116e09bc",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "278795f252f3bcc6ac5e4518f417636c39c844c09885b3e68178fa02386ab6e0",
+      "fingerprint" : "b8541c015fd38e7107b52eb308ac4542bf85b5de0383ab9a2dbca38b46e4e49f",
       "keys" : "H L H M",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check b1d03631d15ff1f3",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "dc0666bc14d15a84608e8457c38bbab427e273189feede18d3e5efefc525559c",
+      "fingerprint" : "32aaf682696902cb729f5448fc675c257fa2f89e3debfd1fa1ba846b318c8fd3",
       "keys" : "H L T T",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 7b5786a63ad4b760",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "16f0dff4109d2e61da54d5df0571fad0de0ad4ff1775f31eabc757ac4ecef9b2",
+      "fingerprint" : "8281a352105c30eae1b4d58a88e4ed2e6058bccda6d897f27018ea31832ec359",
       "keys" : "H L T P",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check d4a108c7f1339a51",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "beb5cd932136ca4198639a971c6e16a76fb5cab092a3ec37d7cbc78680087952",
+      "fingerprint" : "449c2ee8a97b1aab64a20a7694608883deb981d4fe49e291a99f10f1531bb2a5",
       "keys" : "H L T B",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check dc5e029cc5999cb4",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "5fbf484e7c03b89d3b13ac136306ad1cda55223b88466cc732384db4bac75e81",
+      "fingerprint" : "538e90e91e6761fd51a76c059f4641aea56657029060635d17e157fb7771291a",
       "keys" : "H L T O",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 75a5643bdb2a54f4",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "ba08cff83e95fa20846fb1e31f854eeab7b8de400bd224182cc30a240f918feb",
+      "fingerprint" : "f8ba070b2d33362f42028536593dc0db88d8f1d740f76215d3be4c953843ee53",
       "keys" : "H L T A",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 598b18c4594dac48",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "87498fad13f37111f36710cee94c2e15acdfbd6f66f038a6cc1d295bac3a2751",
+      "fingerprint" : "6f5dd878e31175b6dd6ab3f8a74d43f0f478b0618ae3b0015dbf023ee59637ae",
       "keys" : "H L T V",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check a17deddf116e09bc",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "6969b09147b1f6820180b27d82103139ae266a10a0e78d4db60294d16856d405",
+      "fingerprint" : "59ba1be18ea01034a543d9119bb26601104e22eac688172c93c9126d7e967532",
       "keys" : "H L T M",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check a17deddf116e09bc",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "c162e5587827c4bee5a20d6633559f36d3e1e32d781b242072faad82967e9d07",
+      "fingerprint" : "4fe132cae1c97cd2b5ecc41e25c885abedd8347ae0f1a27da9ce21c71e3156d0",
       "keys" : "H L D M",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check a17deddf116e09bc",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "c2de1ccd996f6e88351a2d993e5995248261d3f5b695c194857aa495176e0fcd",
+      "fingerprint" : "673e7af5bf148556233a956c4a2b3eae1e44e80f356980c30610cc34922dcc67",
       "keys" : "H L S M",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check a17deddf116e09bc",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "64bf874be81ca66c237867c04a269ddbcd7af5484d434e5cf08d63e6e605f297",
+      "fingerprint" : "6b97b0e8ace40f57acf61ae645a9cad7e0df7da44b90a774683460e600225e6f",
       "keys" : "H L I M",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check cf647245bee01168",
       "detail" : "read back \"0\" (before: \"1\"); \"Undo Conditional Formatting\" put the sheet back",
-      "fingerprint" : "3420ad62f4cea9dacd003e97891dc87ebf44ce9fd53ef939c893d42b86fbd5cb",
+      "fingerprint" : "8f483d5ddb168a2301da8c3668e1e4b14a88ae846575c2afb1b15e4006694bbe",
       "keys" : "H L C S",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 15d4b6153a97f127",
       "detail" : "read back \"0\" (before: \"1\"); \"Undo Conditional Formatting\" put the sheet back",
-      "fingerprint" : "325cdd918b2ffcb6131eb6ae1be012caa8a9c4e669e206daf3ca1baa2609eafc",
+      "fingerprint" : "d1b8fed0552351bb53042630ffc7f444d9413e5ea8167fcb3a3557e60b808b38",
       "keys" : "H L C E",
       "result" : "pass",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "10f8782e50c2552639308c9a7d53720281656a818d2809f8ec564f0134188629",
+      "fingerprint" : "f2e01740d6f73c89fc81cc324c4f77e54cfea55d09db6aa3c61d8eb23905c11e",
       "keys" : "H L C T",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "a796c980597d8952c82055e0d7672616d50f8d9ffda8c57ae6bd175bc3971a00",
+      "fingerprint" : "6527f3c5366bd37643072f52f078d7e1074fd1baa78dfe8d0c06bd5c92c2c11f",
       "keys" : "H L C P",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 835aa646f6ad7dab",
       "detail" : "\"New Formatting Rule\" opened",
-      "fingerprint" : "86d1bee44d2ac44d632279270d3faeb86caa45856c3860ac439135431c0cfd09",
+      "fingerprint" : "43db6145dfea83af9172ab9ac9cf707a6200039789c592cd4bd4aca1a0a505b7",
       "keys" : "H L N",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check d973b245c7d8971d",
       "detail" : "\"Manage Rules\" opened",
-      "fingerprint" : "8f0b81f4300bccfb4e4e7528d49e9b067ecc20726ee281c1a634fb1f852fc4c0",
+      "fingerprint" : "c2a29cb5251138de869d160ef9de840d728617213a680b1b33d157477ca42a92",
       "keys" : "H L R",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 0bec5d0a54a54d5e",
       "detail" : "\"New Table Style\" opened",
-      "fingerprint" : "f0b06bb85600b22ee6898f6e1c6ad3a81ef456f69f99851bd49c51dd00b54151",
+      "fingerprint" : "d30131573706de8a42b0f1c7bc89f3ffcb6068b4d2c33210792bd7e88fdc7679",
       "keys" : "H T N",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 2c01716ad558fe89",
       "detail" : "\"New PivotTable Quick Style\" opened",
-      "fingerprint" : "2ff9ada198d726a769c8ff28a4466950430de6e4878e0a61133285d3d6a60c09",
+      "fingerprint" : "36df28c6b00d039a2a135f8a71cb6ac6aca652529f2454ed896bc5c6b86fcbd0",
       "keys" : "H T P",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check 0d2ec15ad9a0f246",
       "detail" : "\"New Cell Style\" opened",
-      "fingerprint" : "dd5b71a2417a14ea3dd72d79eeaf47ccd0c558f1558400f2df328fb665e4b97e",
+      "fingerprint" : "6ae792f152148629b1cb64c538996d07b0b04f695daa1851402392cd95745faf",
       "keys" : "H J N",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 1 check cfb4ad7ad3f14eb0",
       "detail" : "\"Import Cell Styles\" opened",
-      "fingerprint" : "c01ac6e1e6de84da81b2b9bc37873f4a2095ee1ec3c7f7208673aea71e4fc805",
+      "fingerprint" : "421474be8a0724c01bc3397ec60dea570363859576140dadd859c9cd0f3a24ad",
       "keys" : "H J M",
       "result" : "dialog verified",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "5ac550971ad74f969a705d96390d6bdc309fadb326d0a645017ccf785e1ea440",
+      "fingerprint" : "dc372cd8725200e18134314946fb0c758f88d686e0df07cacc6a4fc952acd5d6",
       "keys" : "H D L",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "fe451a4624dcc89437bec18c5f2239440868c9706dcfa4fe672889fdcd1cd298",
+      "fingerprint" : "a63b9ba12307328b45fcdd4b2b40b5eeb524a48478709b31ba23d3b82174c322",
       "keys" : "H D M",
       "result" : "not run",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
@@ -3597,50 +3595,50 @@
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Icons\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "9f4fc777b10c1f22417df62f6a7c6dfd9cd7486579b73f5dec402a53a8f1ac81",
+      "fingerprint" : "c3f913a85e7a6477ffc51f0cf5277d3b22803f0b1206a30335d79d7cb7e44731",
       "keys" : "N N S",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Forms\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "70fa9b294b236efa8bd8ea08009b5a24ec12d0f632c4104fd6e437a03eede00b",
+      "fingerprint" : "f231d6e49ec518c56d361f75b9f30c87ae3576a3f16be1eaf8587915a00736cf",
       "keys" : "N F R",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Page Setup\" found exactly once on the Page Layout tab; not pressed",
-      "fingerprint" : "3d03070db9f15206b9a1f537d21cbed5b971918392840fe5c677a920771def77",
+      "fingerprint" : "2c941215aafc9c25b088cd45f24e98919a256ceedc836d8ea6892be389545d2d",
       "keys" : "P S C",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Column\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "50bcada674a2f44fdedc71ccc0cd6ca1b793bfe0241a93d860b4cb3185f34903",
+      "fingerprint" : "6ead24b73cf3fa69cc1ad5dfbf3f7658861e52bda05020f96ee243266522b03d",
       "keys" : "N C 1",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Line\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "00a41fcd4a65b3de89ea6356cdecb0d84558384475a03e20511e626a36116331",
+      "fingerprint" : "93818f33fa61ed1557f21d1d10ead4b1e017caecc7b4a10ca70b371dcba0315e",
       "keys" : "N N 1",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "\"Pie\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "eac28a2f6d9456b084e982bf7bce5b23866c14558ff34932ad4ebd21420dde79",
+      "fingerprint" : "af0fcbb01518cee131e08487474db0726d2939f29add34cd5c87e6cbd9a3c4d1",
       "keys" : "N Q",
       "result" : "located",
-      "runner" : "3"
+      "runner" : "4"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
