@@ -243,17 +243,12 @@ public struct AltModeEngine: Sendable {
             return .pass
 
         case .mouseDown:
-            // A click is a clear "I'm done": no cooldown, unless Option is still held from cancelling.
-            switch state {
-            case .altMode:
-                state = .idle
-                return Result(swallow: false, event: .cancelled(.mouseClick))
-            case .cooldown(_, optionHeld: true):
-                return .pass
-            default:
-                state = .idle
-                return .pass
-            }
+            // A click is a clear "I'm done": straight to idle from any state, cooldown included.
+            // If Option is still down, what follows is plain Option+key, and its release is
+            // not a tap because arming needs an Option press.
+            let wasInAltMode = isInAltMode
+            state = .idle
+            return Result(swallow: false, event: wasInAltMode ? .cancelled(.mouseClick) : nil)
 
         case .otherActivity:
             switch state {
@@ -303,9 +298,10 @@ public struct AltModeEngine: Sendable {
             // that follow are still sequence keys and still swallowed.
             return nil
 
-        case .cooldown(let until, optionHeld: true):
+        case .cooldown(_, optionHeld: true):
+            // Released within the hold cap: a full cooldown runs from the release.
             if !modifiers.contains(.option) {
-                state = .cooldown(until: min(until, now + cooldown), optionHeld: false)
+                state = .cooldown(until: now + cooldown, optionHeld: false)
             }
             return nil
         }
@@ -341,12 +337,15 @@ public struct AltModeEngine: Sendable {
             return .pass
 
         case .cooldown:
-            if keyCode == KeyCode.escape || isShortcut {
+            if isShortcut {
                 state = .idle
                 return .pass
             }
             if KeyCode.nonTyping.contains(keyCode) { return .pass }
             swallowedKeys[keyCode] = now
+            // Esc ends the cooldown, and like Esc in Alt mode it is not passed on: Excel
+            // would act on it (e.g. drop a pending copy).
+            if keyCode == KeyCode.escape { state = .idle }
             return .swallowed
 
         case .altMode(let typed, _):

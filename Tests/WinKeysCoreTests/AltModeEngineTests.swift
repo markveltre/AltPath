@@ -358,7 +358,6 @@ extension AltModeEngine {
         // Option+H would type a symbol into the cell.
         #expect(engine.type("H", at: 0.4) == AltModeEngine.Result(swallow: true, event: nil))
         #expect(engine.release("H", at: 0.45).swallow)
-        #expect(engine.handle(.mouseDown, at: 0.5) == .pass)
         #expect(engine.type("O", at: 0.6).swallow)
         #expect(engine.optionUp(at: 0.7) == .pass)
         #expect(!engine.isInAltMode)
@@ -543,7 +542,7 @@ extension AltModeEngine {
         }
     }
 
-    @Test func cooldownNeverSwallowsModifiersEscShortcutsOrHeldKeys() throws {
+    @Test func cooldownNeverSwallowsModifiersShortcutsOrHeldKeys() throws {
         for (name, exit) in Self.unintendedExits {
             var engine = try engineInAltMode()
             // V is held from before the exit; its key-down already reached Excel.
@@ -560,11 +559,67 @@ extension AltModeEngine {
         }
     }
 
-    @Test func escEndsTheCooldownAndPasses() throws {
+    @Test func escEndsTheCooldownAndIsNotPassedToExcel() throws {
+        // Excel must not see this Esc: it would, for example, drop a pending copy.
+        for (name, exit) in Self.unintendedExits {
+            var engine = try engineInAltMode()
+            _ = exit(&engine)
+            #expect(engine.press(KeyCode.escape, "\u{1B}", at: 0.6) == swallowed, "\(name)")
+            #expect(engine.handle(.keyDown(keyCode: KeyCode.escape, characters: "\u{1B}", isRepeat: true, modifiers: []), at: 0.62) == swallowed, "\(name)")
+            #expect(engine.handle(.keyUp(keyCode: KeyCode.escape), at: 0.63).swallow, "\(name)")
+            #expect(engine.type("O", at: 0.65) == .pass, "\(name)")
+        }
+    }
+
+    @Test func escWhileOptionIsStillHeldIsSwallowedAndEndsTheCooldown() throws {
         var engine = try engineInAltMode()
-        _ = engine.type("X", at: 0.5)
-        #expect(engine.press(KeyCode.escape, "\u{1B}", at: 0.6) == .pass)
-        #expect(engine.type("O", at: 0.65) == .pass)
+        _ = engine.optionDown(at: 0.5)
+        #expect(engine.handle(.keyDown(keyCode: KeyCode.escape, characters: "\u{1B}", isRepeat: false, modifiers: [.option]), at: 0.6) == swallowed)
+        #expect(engine.optionUp(at: 0.7) == .pass)
+        #expect(!engine.isInAltMode)
+        #expect(engine.type("O", at: 0.75) == .pass)
+    }
+
+    @Test func clickWhileOptionIsStillHeldEndsTheCooldown() throws {
+        var engine = try engineInAltMode()
+        #expect(engine.optionDown(at: 0.5).event == .cancelled(.optionTap))
+        #expect(engine.type("O", at: 0.55, modifiers: [.option]) == swallowed)
+        _ = engine.release("O", at: 0.58)
+        #expect(engine.handle(.mouseDown, at: 0.6) == .pass)
+        // Option is still down: this is now ordinary Option+key.
+        #expect(engine.type("V", at: 0.65, modifiers: [.option]) == .pass)
+        // Releasing that Option is not a lone tap, and typing is normal at once.
+        #expect(engine.optionUp(at: 0.7) == .pass)
+        #expect(!engine.isInAltMode)
+        #expect(engine.type("O", at: 0.72) == .pass)
+    }
+
+    @Test func clickThenQuickOptionReleaseIsNotATap() throws {
+        var engine = try engineInAltMode()
+        _ = engine.optionDown(at: 0.5)
+        _ = engine.handle(.mouseDown, at: 0.55)
+        #expect(engine.optionUp(at: 0.6) == .pass)
+        #expect(!engine.isInAltMode)
+        #expect(engine.type("H", at: 0.65) == .pass)
+    }
+
+    @Test func releasingOptionLateStillGivesAFullCooldown() throws {
+        var engine = try engineInAltMode()
+        _ = engine.optionDown(at: 0.5) // hold cap runs to 3.5
+        #expect(engine.optionUp(at: 3.4) == .pass)
+        #expect(engine.type("O", at: 3.6) == swallowed)
+        _ = engine.release("O", at: 3.65)
+        #expect(engine.type("O", at: 4.1) == swallowed)
+        _ = engine.release("O", at: 4.12)
+        #expect(engine.type("O", at: 4.2) == .pass)
+    }
+
+    @Test func releasingOptionAfterTheHoldCapLeavesTypingNormal() throws {
+        var engine = try engineInAltMode()
+        _ = engine.optionDown(at: 0.5)
+        #expect(engine.optionUp(at: 3.6) == .pass)
+        #expect(!engine.isInAltMode)
+        #expect(engine.type("O", at: 3.65) == .pass)
     }
 
     @Test func mouseClickEndsTheCooldown() throws {
