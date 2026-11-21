@@ -158,8 +158,17 @@ public struct AltModeEngine: Sendable {
         return reset(.appSwitch)
     }
 
+    /// The system switched the tap off and it is being switched back on; events may have
+    /// been missed. The user did not ask to leave Alt mode, so if it was open the keys that
+    /// follow get the cooldown. Any tap or cooldown already in flight is simply dropped.
+    public mutating func tapInterrupted(at now: TimeInterval) -> AltEvent? {
+        let event = reset(.tapInterrupted)
+        if event != nil { state = .cooldown(until: now + cooldown, optionHeld: false) }
+        return event
+    }
+
     /// Forget any tap, sequence or cooldown in flight. Returns a cancellation if Alt mode was open.
-    public mutating func reset(_ reason: CancelReason) -> AltEvent? {
+    private mutating func reset(_ reason: CancelReason) -> AltEvent? {
         let wasInAltMode = isInAltMode
         state = .idle
         return wasInAltMode ? .cancelled(reason) : nil

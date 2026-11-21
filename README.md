@@ -81,6 +81,7 @@ with **-** and repeat the steps above.
 | A letter that fits no sequence, or a non-letter key (Return, arrows, Delete, ...) | ends; that key is not typed | **not typed** for the next 0.75 s |
 | Scroll, a volume/brightness/play key | ends; the scroll or key works as usual | **not typed** for the next 0.75 s |
 | A key that was already held down before the Option tap starts repeating | ends; that held key carries on as before | **not typed** for the next 0.75 s |
+| macOS briefly switches the key watching off (it can do this if the Mac is very busy) | ends | **not typed** for the next 0.75 s |
 | Press Option again | ends | **not typed** while Option is held (up to 3 s) and for 0.75 s after letting go |
 
 "Not typed" covers every fresh key press except Esc and Cmd/Ctrl shortcuts, which always

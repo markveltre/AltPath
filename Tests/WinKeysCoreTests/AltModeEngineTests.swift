@@ -455,10 +455,10 @@ extension AltModeEngine {
         _ = engine.tapOption(at: 0)
         _ = engine.type("H", at: 0.3)
         // The system disabled and re-enabled the tap while H is still held.
-        #expect(engine.reset(.tapInterrupted) == .cancelled(.tapInterrupted))
+        #expect(engine.tapInterrupted(at: 0.5) == .cancelled(.tapInterrupted))
         #expect(engine.type("H", at: 0.9, isRepeat: true) == AltModeEngine.Result(swallow: true, event: nil))
         #expect(engine.release("H", at: 1.0).swallow)
-        #expect(engine.type("H", at: 1.1) == .pass)
+        #expect(engine.type("H", at: 1.3) == .pass)
     }
 
     @Test func appSwitchCancels() throws {
@@ -480,10 +480,18 @@ extension AltModeEngine {
         #expect(!engine.isInAltMode)
     }
 
-    @Test func resetCancels() throws {
+    @Test func tapInterruptionCancelsAndTheNextLetterStaysOutOfTheCell() throws {
         var engine = try makeEngine()
         _ = engine.tapOption(at: 0)
-        #expect(engine.reset(.tapInterrupted) == .cancelled(.tapInterrupted))
+        #expect(engine.tapInterrupted(at: 0.2) == .cancelled(.tapInterrupted))
+        #expect(!engine.isInAltMode)
+        #expect(engine.type("H", at: 0.3) == swallowed)
+        #expect(engine.type("H", at: 1.0) == .pass)
+    }
+
+    @Test func tapInterruptionOutsideAltModeLeavesTypingAlone() throws {
+        var engine = try makeEngine()
+        #expect(engine.tapInterrupted(at: 0.2) == nil)
         #expect(engine.type("H", at: 0.3) == .pass)
     }
 }
@@ -496,6 +504,7 @@ extension AltModeEngine {
         ("non-letter key", { $0.press(returnKey, "\r", at: 0.5).event }),
         ("scroll / mouse-up / media key", { $0.handle(.otherActivity, at: 0.5).event }),
         ("held-key repeat", { $0.type("A", at: 0.5, isRepeat: true).event }),
+        ("tap switched off by the system", { $0.tapInterrupted(at: 0.5) }),
         ("Option pressed and released", { engine in
             let event = engine.optionDown(at: 0.45).event
             _ = engine.optionUp(at: 0.5)
@@ -569,7 +578,7 @@ extension AltModeEngine {
         var afterReset = try engineInAltMode()
         _ = afterReset.type("X", at: 0.5)
         _ = afterReset.release("X", at: 0.52)
-        #expect(afterReset.reset(.tapInterrupted) == nil)
+        #expect(afterReset.tapInterrupted(at: 0.55) == nil)
         #expect(afterReset.type("O", at: 0.6) == .pass)
 
         var afterPause = try engineInAltMode()
@@ -786,7 +795,7 @@ extension AltModeEngine {
         var engine = try makeEngine()
         _ = engine.optionDown(KeyCode.leftOption, at: 0)
         _ = engine.optionDown(KeyCode.rightOption, at: 0.1)
-        _ = engine.reset(.tapInterrupted)
+        _ = engine.tapInterrupted(at: 0.5)
         #expect(engine.optionUp(KeyCode.leftOption, otherOptionHeld: true, at: 1.0) == .pass)
         #expect(engine.optionUp(KeyCode.rightOption, at: 1.1) == .pass)
         #expect(!engine.isInAltMode)
@@ -796,7 +805,7 @@ extension AltModeEngine {
     @Test func oneOptionHeldAcrossATapReEnableIsNotATap() throws {
         var engine = try makeEngine()
         _ = engine.optionDown(at: 0)
-        _ = engine.reset(.tapInterrupted)
+        _ = engine.tapInterrupted(at: 0.05)
         #expect(engine.optionUp(at: 0.1) == .pass)
         #expect(!engine.isInAltMode)
     }

@@ -54,7 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         tap.onInput = { [unowned self] input, time in self.handle(input, at: time) }
         tap.onInterrupted = { [unowned self] in
             self.log.notice("Event tap was disabled by the system; re-enabling")
-            self.report(self.engine.reset(.tapInterrupted))
+            self.report(self.engine.tapInterrupted(at: ProcessInfo.processInfo.systemUptime))
         }
 
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else if !trusted && tap.isInstalled {
             // Leaving a live tap behind after the permission is revoked can stall input.
             tap.remove()
-            report(engine.reset(.tapInterrupted))
+            report(engine.tapInterrupted(at: ProcessInfo.processInfo.systemUptime))
             log.notice("Permission revoked; event tap removed")
         }
 
