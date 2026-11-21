@@ -16,30 +16,89 @@ enum SelfTest {
 
     static let passed = "pass", dialogVerified = "dialog verified", unverified = "unverified", failed = "FAIL", notRun = "not run"
 
+    /// The project folder this binary was built in: the nearest folder above it that
+    /// holds Package.swift and Resources/sequences.json. Everything the self-test reads
+    /// or writes on disk is inside it.
+    private static func projectRoot() -> URL? {
+        guard var folder = Bundle.main.executableURL?.resolvingSymlinksInPath() else { return nil }
+        for _ in 0..<8 {
+            folder.deleteLastPathComponent()
+            let fm = FileManager.default
+            if fm.fileExists(atPath: folder.appendingPathComponent("Package.swift").path),
+               fm.fileExists(atPath: folder.appendingPathComponent("Resources/sequences.json").path) {
+                return folder
+            }
+        }
+        return nil
+    }
+
+    /// Seconds since a real key press or mouse click (events the test posts itself do not
+    /// count). Zero while the screen is locked or asleep: Excel does nothing then.
+    private static func secondsSinceUserInput() -> TimeInterval {
+        let session = CGSessionCopyCurrentDictionary() as? [String: Any]
+        if session?["CGSSessionScreenIsLocked"] != nil || CGDisplayIsAsleep(CGMainDisplayID()) != 0 { return 0 }
+        return [CGEventType.keyDown, .leftMouseDown, .rightMouseDown, .scrollWheel]
+            .map { CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: $0) }.min() ?? 0
+    }
+
+    /// The test brings Excel to the front, so anything typed meanwhile lands in the scratch
+    /// workbook and spoils the row being tried. It therefore only starts, and only carries
+    /// on after an interruption, once the keyboard and mouse have been left alone for
+    /// `quiet` seconds. False: that did not happen within `patience` seconds.
+    private static func waitUntilMacIsLeftAlone(quiet: TimeInterval = 30, patience: TimeInterval = 900) -> Bool {
+        guard secondsSinceUserInput() < quiet else { return true }
+        print("The keyboard or mouse is in use, or the screen is locked. Waiting until the Mac is unlocked and has been left alone for \(Int(quiet)) seconds...")
+        let deadline = Date().addingTimeInterval(patience)
+        while secondsSinceUserInput() < quiet {
+            guard Date() < deadline else { return false }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        return true
+    }
+
     /// `onlyKeys`: run only these sequences (a prefix such as "H V" matches all below it).
-    /// `onlyFailed`: run only those SELFTEST.md does not show as passed. Either way the rows
-    /// that were not rerun are kept as they are in SELFTEST.md. `keyTipsOnly`: run no
-    /// sequence at all, only the hint and KeyTip checks.
-    static func run(onlyKeys: [String], onlyFailed: Bool, keyTipsOnly: Bool) -> Int32 {
+    /// `onlyFailed`: run only those without a result for the entry as it is now, or whose
+    /// result is a failure. Either way the results of the rows not rerun are kept, as long
+    /// as their entry has not changed since. `keyTipsOnly`: run no sequence at all, only
+    /// the hint, KeyTip and locator checks.
+    /// `reportOnly`: touch nothing, just write SELFTEST.md again from the results file.
+    static func run(onlyKeys: [String], onlyFailed: Bool, keyTipsOnly: Bool, reportOnly: Bool = false) -> Int32 {
+        guard let root = projectRoot() else {
+            print("The self-test only runs from inside the project folder (dist/ or .build/), where it keeps its results. Nothing was run.")
+            return 2
+        }
+        let resultsURL = root.appendingPathComponent("Resources/selftest-results.json")
         let table: SequenceTable
         do {
-            let url = Bundle.main.url(forResource: "sequences", withExtension: "json")
-                ?? URL(fileURLWithPath: "Resources/sequences.json")
-            table = try SequenceTable(jsonData: Data(contentsOf: url))
+            let data = try Data(contentsOf: root.appendingPathComponent("Resources/sequences.json"))
+            if let bundled = Bundle.main.url(forResource: "sequences", withExtension: "json"), (try? Data(contentsOf: bundled)) != data {
+                print("This app was built from a different Resources/sequences.json. Run ./build.sh, then the self-test again. Nothing was run.")
+                return 2
+            }
+            table = try SequenceTable(jsonData: data)
         } catch {
             print("The sequence file could not be loaded: \(error)")
             return 2
+        }
+        if reportOnly {
+            guard let data = try? Data(contentsOf: resultsURL), let results = try? JSONDecoder().decode(SelfTestResults.self, from: data),
+                  (try? markdown(results, table: table).write(to: root.appendingPathComponent("SELFTEST.md"), atomically: true, encoding: .utf8)) != nil else {
+                print("Resources/selftest-results.json could not be read, or SELFTEST.md could not be written.")
+                return 1
+            }
+            print("Wrote SELFTEST.md from Resources/selftest-results.json.")
+            return 0
         }
         guard let excel = NSRunningApplication.runningApplications(withBundleIdentifier: "com.microsoft.Excel").first else {
             print("Excel is not running. Open Excel and run the self-test again.")
             return 2
         }
-        let earlier = earlierResults()
+        let earlier = (try? Data(contentsOf: resultsURL)).flatMap { try? JSONDecoder().decode(SelfTestResults.self, from: $0) } ?? SelfTestResults()
         let filters = onlyKeys.map { $0.uppercased() }
         let sequences = table.sequences.filter { sequence in
             let keys = sequence.keys.joined(separator: " ")
             if keyTipsOnly { return false }
-            if onlyFailed, let old = earlier[keys], old.result != failed, old.result != notRun { return false }
+            if onlyFailed, let old = earlier.record(for: sequence), old.result != failed, old.result != notRun { return false }
             return filters.isEmpty || filters.contains { keys == $0 || keys.hasPrefix($0 + " ") }
         }
         guard !sequences.isEmpty || keyTipsOnly else {
@@ -47,6 +106,11 @@ enum SelfTest {
             return 0
         }
 
+        guard waitUntilMacIsLeftAlone() else {
+            print("The Mac stayed in use. Nothing was run; try again when you can leave it alone for a few minutes.")
+            return 2
+        }
+        let appInFront = NSWorkspace.shared.frontmostApplication
         guard case .success(let before) = workbookNames() else {
             print("Excel did not answer the question \"which workbooks are open?\". Nothing was run.")
             return 2
@@ -59,15 +123,37 @@ enum SelfTest {
 
         let hintCheck = session.checkHintPanel(table: table)
         print("Hint panel: \(hintCheck)")
-        let keyTips = session.keyTipReport(table: table)
+        let snapshots = session.ribbonSnapshots(table: table)
+        let keyTips = session.keyTipReport(table: table, snapshots: snapshots)
         print(keyTips.summary)
+        let locators = session.locatorReport(table: table, snapshots: snapshots)
+        print(locators.summary)
 
         var rows: [Row] = []
+        var stoppedEarly = false
+        /// One undisturbed try. A row during which the user typed or clicked proves nothing
+        /// either way, so it is tried again once the Mac has been left alone. Nil: it never was.
+        func attempt(_ sequence: KeySequence) -> Row? {
+            for _ in 0..<4 {
+                guard waitUntilMacIsLeftAlone(quiet: secondsSinceUserInput() < 20 ? 30 : 0) else { return nil }
+                let started = Date()
+                let row = session.test(sequence)
+                if session.excelIsBusy { return nil }
+                if secondsSinceUserInput() > Date().timeIntervalSince(started) || session.aborted { return row }
+            }
+            return nil
+        }
         for sequence in sequences {
-            var row = session.test(sequence)
+            guard var row = attempt(sequence) else {
+                stoppedEarly = true
+                break
+            }
             if row.result == failed, !session.aborted {
-                // One retry: a failure is often the user's Mac doing something else at that moment.
-                let second = session.test(sequence)
+                // One retry: a failure is often the Mac doing something else at that moment.
+                guard let second = attempt(sequence) else {
+                    stoppedEarly = true
+                    break
+                }
                 row = second.result == failed
                     ? Row(sequence: sequence, result: failed, detail: "First try: \(row.detail). Second try: \(second.detail)")
                     : second
@@ -76,44 +162,59 @@ enum SelfTest {
             rows.append(row)
         }
 
+        if stoppedEarly {
+            print(session.excelIsBusy
+                ? "Excel is in the middle of something else (a cell being edited, or a dialog open?), so the test stopped early. The rows not reached keep whatever result they had."
+                : "The Mac stayed in use, so the test stopped early. The rows not reached keep whatever result they had.")
+        }
         let closed = session.closeScratchWorkbook()
+        // Hand the screen back the way it was found.
+        if let appInFront, appInFront.bundleIdentifier != "com.microsoft.Excel" { appInFront.activate() }
         let after = (try? workbookNames().get()) ?? "(Excel did not answer)"
         print("Open workbooks after:  \(after)")
         let untouched = closed && after == before
         print(untouched ? "The scratch workbook is closed (not saved); the list of open workbooks is as before."
             : "ATTENTION: the list of open workbooks is not as before. Look at Excel: \(session.workbook) may still be open; close it without saving.")
 
-        // Rows not run this time keep their earlier result, as long as the sequence still exists.
+        // A row not run this time keeps its earlier result only if its entry is still exactly the same.
         let rerun = Dictionary(uniqueKeysWithValues: rows.map { ($0.sequence.keys, $0) })
-        let allRows = table.sequences.compactMap { sequence in
-            rerun[sequence.keys] ?? earlier[sequence.keys.joined(separator: " ")].map {
-                Row(sequence: sequence, result: $0.result, detail: $0.detail)
+        let records = table.sequences.map { sequence in
+            let keys = sequence.keys.joined(separator: " ")
+            if let row = rerun[sequence.keys] {
+                return SelfTestResults.Record(keys: keys, fingerprint: sequence.fingerprint, result: row.result, detail: row.detail)
             }
+            return earlier.record(for: sequence) ?? SelfTestResults.Record(
+                keys: keys, fingerprint: sequence.fingerprint, result: notRun, detail: "Not tested since this entry was last changed")
         }
-        let report = markdown(rows: allRows, before: before, after: after, scratch: session.workbook, hintCheck: hintCheck, untouched: untouched)
-            + "\n" + keyTips.lines.joined(separator: "\n") + "\n"
+        let version = (try? ActionRunner.runAppleScript(ExcelScript.source(lines: ["return version"])).get()) ?? "unknown"
+        let results = SelfTestResults(records: records, notes: [
+            "run": [
+                "Last written by `WinKeysForExcel --self-test` on \(Date().formatted(date: .abbreviated, time: .shortened)), Excel \(version). " +
+                    "A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
+                "- Open workbooks before: \(before)",
+                "- Scratch workbook created by the test: \(session.workbook)",
+                "- Open workbooks after: \(after)",
+                "- \(untouched ? "The scratch workbook was closed without saving and the list of open workbooks is unchanged." : "ATTENTION: the list of open workbooks changed. Check Excel.")",
+                "- Hint panel and KeyTip overlay: \(hintCheck)",
+            ],
+            "keytips": keyTips.lines,
+            "locators": locators.lines,
+        ])
         do {
-            try report.write(toFile: "SELFTEST.md", atomically: true, encoding: .utf8)
-            print("Wrote SELFTEST.md")
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            try encoder.encode(results).write(to: resultsURL, options: .atomic)
+            try markdown(results, table: table).write(to: root.appendingPathComponent("SELFTEST.md"), atomically: true, encoding: .utf8)
+            print("Wrote Resources/selftest-results.json and SELFTEST.md in \(root.path). Run ./build.sh so the app picks the results up.")
         } catch {
-            print("SELFTEST.md could not be written: \(error.localizedDescription)")
+            print("The results could not be written: \(error.localizedDescription)")
+            return 1
         }
         let counts = Dictionary(grouping: rows, by: \.result).mapValues(\.count)
         if !rows.isEmpty {
             print("Summary: " + counts.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "))
         }
         return untouched ? 0 : 1
-    }
-
-    /// Results by keys from the SELFTEST.md of an earlier run, if there is one.
-    private static func earlierResults() -> [String: (result: String, detail: String)] {
-        guard let report = try? String(contentsOfFile: "SELFTEST.md", encoding: .utf8) else { return [:] }
-        var results: [String: (String, String)] = [:]
-        for line in report.split(separator: "\n") where line.hasPrefix("| ") {
-            let cells = line.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
-            if cells.count >= 6, cells[1] != "Keys" { results[cells[1]] = (cells[4], cells[5]) }
-        }
-        return results
     }
 
     static func workbookNames() -> Result<String, ActionRunner.ScriptFailure> {
@@ -123,37 +224,33 @@ enum SelfTest {
         ]))
     }
 
-    private static func markdown(rows: [Row], before: String, after: String, scratch: String, hintCheck: String, untouched: Bool) -> String {
+    /// SELFTEST.md is nothing but selftest-results.json made readable.
+    private static func markdown(_ results: SelfTestResults, table: SequenceTable) -> String {
         func cell(_ text: String) -> String { text.replacingOccurrences(of: "|", with: "/").replacingOccurrences(of: "\n", with: " ") }
-        let version = (try? ActionRunner.runAppleScript(ExcelScript.source(lines: ["return version"])).get()) ?? "unknown"
-        let counts = Dictionary(grouping: rows, by: \.result).mapValues(\.count)
-        var lines = [
-            "# Self-test results",
+        let counts = Dictionary(grouping: results.records, by: \.result).mapValues(\.count)
+        let run = results.notes["run"] ?? []
+        var lines = ["# Self-test results", ""] + run.prefix(1) + [
+            "Every action was run through the same code the keyboard uses, on a scratch workbook the test created itself. " +
+                "This page is written from `Resources/selftest-results.json`, the file the app itself consults: " +
+                "a sequence is only switched on if that file holds a pass for the entry exactly as it is written in `sequences.json`.",
             "",
-            "Last written by `WinKeysForExcel --self-test` on \(Date().formatted(date: .abbreviated, time: .shortened)), Excel \(version). " +
-                "A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
-            "Every action was run through the same code the keyboard uses, on a scratch workbook the test created itself.",
-            "",
-            "- Open workbooks before: \(before)",
-            "- Scratch workbook created by the test: \(scratch)",
-            "- Open workbooks after: \(after)",
-            "- \(untouched ? "The scratch workbook was closed without saving and the list of open workbooks is unchanged." : "ATTENTION: the list of open workbooks changed. Check Excel.")",
-            "- Hint panel and KeyTip overlay: \(hintCheck)",
+        ] + run.dropFirst() + [
             "- Totals: " + counts.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "),
             "",
-            "What the results mean: **pass** = the effect was read back from the scratch workbook and was right. " +
+            "What the results mean: **pass** = the effect was read back from the scratch workbook, was right, was not there before the action, " +
+                "and (for everything Excel can undo) Edit > Undo put the sheet back as it was. " +
                 "**dialog verified** = the expected dialog, menu or edit box opened and was closed again without changing anything. " +
                 "**unverified** = the action ran without an error and changed no cell, but Excel offers no way to read its effect back. " +
-                "**FAIL**, **unverified** and **not run** = the sequence must stay switched off.",
+                "**FAIL**, **unverified** and **not run** = the sequence stays switched off.",
             "",
             "| Keys | What it does | Route | Result | Detail |",
             "|------|--------------|-------|--------|--------|",
         ]
-        for row in rows {
-            let route = row.sequence.action.route?.summary ?? "?"
-            lines.append("| \(row.sequence.keys.joined(separator: " ")) | \(cell(row.sequence.name)) | \(route) | \(row.result) | \(cell(row.detail)) |")
+        for sequence in table.sequences {
+            guard let record = results.record(for: sequence) else { continue }
+            lines.append("| \(record.keys) | \(cell(sequence.name)) | \(sequence.action.route?.summary ?? "?") | \(record.result) | \(cell(record.detail)) |")
         }
-        return lines.joined(separator: "\n") + "\n"
+        return (lines + [""] + (results.notes["locators"] ?? []) + [""] + (results.notes["keytips"] ?? [])).joined(separator: "\n") + "\n"
     }
 }
 
@@ -162,8 +259,10 @@ struct Session {
     let excelPID: pid_t
     private(set) var workbook = ""
     private(set) var aborted = false
+    /// Excel refused to add a sheet to the scratch workbook: it is in the middle of something else.
+    private(set) var excelIsBusy = false
     private var sheetNumber = 0
-    /// Text in the title of the ordinary (non-dialog) window the current check expects to open.
+    /// The exact title of the ordinary (non-dialog) window the current check expects to open.
     private var expectedWindowTitle: String?
     /// An action ran and failed while Excel was not in front, so a dialog it opened could
     /// not be looked for. It is looked for again before anything else is done.
@@ -246,9 +345,13 @@ struct Session {
         let wb = ExcelScript.quoted(workbook)
         // The sheet may be gone by the time the result is read (Delete sheet), hence the try.
         let bind = ["set wb to workbook \(wb)", "try", "set ws to worksheet \"\(sheet)\" of wb", "end try"]
+        let expected = check.expect.replacingOccurrences(of: "$SHEET", with: sheet)
+        // An effect is only claimed when something is read back after the action went through.
+        let effectChecked = !check.read.isEmpty && (check.opens == nil || check.opens?.confirm != nil) && check.unverifiable == nil
 
         // Prepare: bring the scratch workbook to the front, refuse to go on if it is not,
         // and seed a fresh sheet. Everything is addressed to the scratch workbook by name.
+        // The script ends by reading the sheet the way the result will be read.
         let setup = excel([
             "activate",
             "activate object window 1 of workbook \(wb)",
@@ -256,23 +359,35 @@ struct Session {
             "set wb to workbook \(wb)",
             "set ws to make new worksheet at end of wb",
             "set name of ws to \"\(sheet)\"",
-        ] + check.setup)
-        if case .failure(let failure) = setup {
+            // `ws` still points at the sheet by its old name; point it at the new one.
+            "set ws to worksheet \"\(sheet)\" of wb",
+        ] + check.setup + (check.read.isEmpty ? ["return \"\""] : check.read))
+        let before: String
+        switch setup {
+        case .success(let read):
+            before = read
+        case .failure(let failure):
             // Excel refuses scripts while a cell of the scratch sheet is being edited or a
             // dialog is open (a stray key press or click can cause either). Clear that for the next try.
             if scratchOrItsDialogHasFocus(), !dismissAnything(preferring: nil) { mayHaveLeftDialogOpen = true }
+            // Excel answers "Parameter error" to everything while a cell is being edited
+            // anywhere in it: somebody is working in Excel, and the test has to get out of the way.
+            if failure.message.contains("(-50)") { excelIsBusy = true }
             return row(SelfTest.failed, "Setting up the test sheet failed: \(failure.message)")
+        }
+        if effectChecked, before == expected {
+            return row(SelfTest.failed, "This check proves nothing: the sheet already read \"\(before)\" before the action")
         }
         guard waitUntilScratchHasFocus() else {
             return row(SelfTest.failed, "The scratch workbook was not the window in front, so the action was not run")
         }
 
-        if case .ribbon(let tab, _, _) = route {
+        if case .ribbon(let tab, _, _, _) = route {
             // Start from another tab, so the action has to find its own way to the right one.
             _ = try? ExcelAX.selectRibbonTab(excelPID, tab: tab == "Data" ? "Home" : "Data")
             Thread.sleep(forTimeInterval: 0.3)
         }
-        expectedWindowTitle = check.opens?.kind == .dialog ? check.opens?.expectedWindowTitle : nil
+        expectedWindowTitle = check.opens?.standardWindow == true ? check.opens?.showing : nil
         defer { expectedWindowTitle = nil }
         let outcome = ActionRunner.perform(route, excelPID: excelPID, requireWorkbook: workbook)
         if case .failed(let why) = outcome {
@@ -308,33 +423,52 @@ struct Session {
             guard focus == "AXLayoutArea" else {
                 return row(SelfTest.failed, "The keyboard focus left the worksheet (it is on \(focus))")
             }
-            // Excel updates the Edit menu a moment after the change; give it that moment.
-            var undo = ExcelAX.undoMenuTitle(excelPID)
-            let deadline = Date().addingTimeInterval(0.8)
-            while undo?.hasPrefix("Undo") != true, Date() < deadline {
-                Thread.sleep(forTimeInterval: 0.1)
-                undo = ExcelAX.undoMenuTitle(excelPID)
-            }
-            if let undo { notes.append("Edit menu then offers \"\(undo)\"") }
         }
 
         if !check.read.isEmpty {
-            let expected = check.expect.replacingOccurrences(of: "$SHEET", with: sheet)
             switch excel(bind + check.read) {
             case .failure(let failure):
                 return row(SelfTest.failed, "Reading the result back failed: \(failure.message)")
             case .success(let actual) where actual != expected:
-                return row(SelfTest.failed, "Read back \"\(actual)\", expected \"\(expected)\"")
+                return row(SelfTest.failed, "Read back \"\(actual)\", expected \"\(expected)\" (before the action: \"\(before)\")")
             case .success(let actual):
-                notes.append("read back \"\(actual)\"")
+                notes.append("read back \"\(actual)\" (before: \"\(before)\")")
             }
         }
         if let unverifiable = check.unverifiable {
             return row(SelfTest.unverified, (["ran without an error", unverifiable] + notes).joined(separator: "; "))
         }
-        // A dialog that was only opened and cancelled has no effect to read back.
-        let effectChecked = !check.read.isEmpty && (check.opens == nil || check.opens?.confirm != nil)
-        return row(effectChecked ? SelfTest.passed : SelfTest.dialogVerified, notes.joined(separator: "; "))
+        guard effectChecked else { return row(SelfTest.dialogVerified, notes.joined(separator: "; ")) }
+
+        // What goes through the menu bar or the ribbon must be undoable like a command typed by hand.
+        if case .builtIn = route {
+            notes.append("a view setting: not on Excel's undo list (nor is it on Windows)")
+        } else if let why = check.cannotUndo {
+            notes.append("no undo: \(why) (the Edit menu shows \"\(ExcelAX.undoMenuTitle(excelPID) ?? "?")\")")
+        } else {
+            // Undo is pressed in the scratch workbook or not at all.
+            guard waitUntilScratchHasFocus() else {
+                let window = ExcelAX.focusedWindow(excelPID)
+                let front = "Excel in front: \(ExcelAX.isFrontmost(excelPID)), focused window: \(window.flatMap { ExcelAX.string($0, "AXTitle") } ?? "none")"
+                return row(SelfTest.failed, "It worked, but the scratch workbook was then not plainly in front, so undo was not tried (\(front), open: \(describeOpen() ?? "nothing"))")
+            }
+            let undone: String
+            do {
+                undone = try ExcelAX.pressUndo(excelPID)
+            } catch {
+                return row(SelfTest.failed, "It worked, but cannot be undone: \((error as? AXFailure)?.message ?? "\(error)")")
+            }
+            Thread.sleep(forTimeInterval: 0.3)
+            switch excel(bind + check.read) {
+            case .success(before):
+                notes.append("\"\(undone)\" put the sheet back")
+            case .success(let afterUndo):
+                return row(SelfTest.failed, "It worked, but \"\(undone)\" did not put the sheet back: it reads \"\(afterUndo)\", before the action \"\(before)\"")
+            case .failure(let failure):
+                return row(SelfTest.failed, "It worked, but reading the sheet after \"\(undone)\" failed: \(failure.message)")
+            }
+        }
+        return row(SelfTest.passed, notes.joined(separator: "; "))
     }
 
     private func waitUntilScratchHasFocus() -> Bool {
@@ -364,7 +498,7 @@ struct Session {
         if ExcelAX.string(window, "AXSubrole") != "AXStandardWindow" { return window }
         let title = ExcelAX.string(window, "AXTitle") ?? ""
         if title == workbook { return ExcelAX.children(window).first { ExcelAX.string($0, "AXRole") == "AXSheet" } }
-        if let expectedWindowTitle, title.localizedCaseInsensitiveContains(expectedWindowTitle) { return window }
+        if let expectedWindowTitle, title == expectedWindowTitle { return window }
         return nil
     }
 
@@ -376,15 +510,43 @@ struct Session {
         ExcelAX.element(ExcelAX.attribute(ExcelAX.application(excelPID), "AXFocusedUIElement"))
     }
 
-    /// A drop-down opened from the ribbon shows up as a menu holding the keyboard focus.
+    /// A drop-down opened from the ribbon: either a menu or popover holding the keyboard
+    /// focus (the colour pickers), or a plain menu inside its ribbon button, which does not
+    /// take the focus (Borders, Accounting). Only the scratch window's ribbon is searched.
     private func openPopup() -> AXUIElement? {
         var element = focusedElement()
         for _ in 0..<6 {
-            guard let current = element else { return nil }
+            guard let current = element else { break }
             if ["AXMenu", "AXPopover"].contains(ExcelAX.string(current, "AXRole") ?? "") { return current }
             element = ExcelAX.element(ExcelAX.attribute(current, "AXParent"))
         }
+        guard let window = ExcelAX.focusedWindow(excelPID), ExcelAX.string(window, "AXTitle") == workbook,
+              let ribbon = ExcelAX.children(window).first(where: { ExcelAX.string($0, "AXRole") == "AXTabGroup" }) else { return nil }
+        var level = [ribbon]
+        for _ in 0..<5 {
+            level = level.flatMap(ExcelAX.children)
+            if let menu = level.first(where: { ExcelAX.string($0, "AXRole") == "AXMenu" && isOnScreen($0) }) { return menu }
+        }
         return nil
+    }
+
+    /// Excel keeps a closed drop-down's menu in its ribbon button, items and all. It is
+    /// open only if its first item is really what is on screen at that item's position.
+    private func isOnScreen(_ menu: AXUIElement) -> Bool {
+        guard let item = ExcelAX.children(menu).first, let value = ExcelAX.attribute(item, "AXFrame"),
+              CFGetTypeID(value as CFTypeRef) == AXValueGetTypeID() else { return false }
+        var frame = CGRect.zero
+        AXValueGetValue(value as! AXValue, .cgRect, &frame)
+        guard frame.width > 2, frame.height > 2 else { return false }
+        var hit: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(ExcelAX.application(excelPID), Float(frame.midX), Float(frame.midY), &hit) == .success,
+              var current = hit else { return false }
+        for _ in 0..<4 {
+            if CFEqual(current, menu) || CFEqual(current, item) { return true }
+            guard let parent = ExcelAX.element(ExcelAX.attribute(current, "AXParent")) else { return false }
+            current = parent
+        }
+        return false
     }
 
     /// Only ever true for the scratch window: an edit box in any other window is the user's.
@@ -415,10 +577,10 @@ struct Session {
         if let dialog = openWindow() {
             let title = ExcelAX.string(dialog, "AXTitle") ?? ""
             let role = ExcelAX.string(dialog, "AXSubrole") ?? ExcelAX.string(dialog, "AXRole") ?? "window"
-            return "\(role) \"\(title)\" showing: \(texts(in: dialog).prefix(12).joined(separator: ", "))"
+            return "\(role) \"\(title)\" showing: \(texts(in: dialog).prefix(30).joined(separator: ", "))"
         }
         if let popup = openPopup() {
-            return "drop-down showing: \(texts(in: popup).prefix(8).joined(separator: ", "))"
+            return "drop-down showing: \(texts(in: popup).prefix(30).joined(separator: ", "))"
         }
         if isEditingText() { return "an edit box has the keyboard" }
         return nil
@@ -442,24 +604,26 @@ struct Session {
                 if let dialog = openWindow() {
                     // Let the dialog finish drawing its contents before reading them.
                     Thread.sleep(forTimeInterval: 0.25)
-                    let shown = [ExcelAX.string(dialog, "AXTitle") ?? ""] + texts(in: dialog)
-                    guard shown.contains(where: { $0.localizedCaseInsensitiveContains(opens.showing) }) else {
+                    // The title must be exactly the expected one: "Go To" is not "Go To Special".
+                    let title = ExcelAX.string(dialog, "AXTitle") ?? ""
+                    guard title == opens.showing else {
                         return fail("A dialog opened but not the expected one (\"\(opens.showing)\"): \(describeOpen() ?? "")")
                     }
                     if let selected = opens.selected {
-                        let control = ExcelAX.find(title: selected, roles: ExcelAX.pressableRoles, under: dialog)
-                        guard let control, (ExcelAX.attribute(control, "AXValue") as? NSNumber)?.intValue == 1 else {
-                            return fail("The dialog opened but \"\(selected)\" was not selected in it")
+                        // Options and tabs only: a button may carry the same word ("Replace").
+                        let controls = ExcelAX.matches(title: selected, roles: ["AXRadioButton", "AXCheckBox"], under: dialog)
+                        guard controls.count == 1, (ExcelAX.attribute(controls[0], "AXValue") as? NSNumber)?.intValue == 1 else {
+                            return fail("\"\(title)\" opened but \"\(selected)\" was not the one thing selected in it: \(describeOpen() ?? "")")
                         }
-                        return .success("\"\(shown[0])\" opened with \"\(selected)\" selected")
+                        return .success("\"\(title)\" opened with \"\(selected)\" selected")
                     }
-                    return .success("\"\(shown[0].isEmpty ? opens.showing : shown[0])\" opened")
+                    return .success("\"\(title)\" opened")
                 }
             case .popup:
                 if let popup = openPopup() {
                     let shown = texts(in: popup)
-                    guard shown.contains(where: { $0.localizedCaseInsensitiveContains(opens.showing) }) else {
-                        return fail("A drop-down opened but without \"\(opens.showing)\": \(shown.prefix(8).joined(separator: ", "))")
+                    guard shown.contains(opens.showing) else {
+                        return fail("A drop-down opened but without \"\(opens.showing)\": \(shown.prefix(30).joined(separator: ", "))")
                     }
                     return .success("drop-down with \"\(opens.showing)\" opened")
                 }
@@ -526,10 +690,23 @@ struct Session {
 
     // MARK: - KeyTips
 
-    /// Reads the real ribbon, tab by tab, and reports for every key that has a ribbon home
-    /// whether its control was found and where. Keys not found are the ones the floating
-    /// panel has to show.
-    func keyTipReport(table: SequenceTable) -> (summary: String, lines: [String]) {
+    /// Reads the real ribbon once per tab that any badge or ribbon action uses.
+    func ribbonSnapshots(table: SequenceTable) -> [String: ExcelAX.RibbonSnapshot] {
+        guard waitUntilScratchHasFocus() else { return [:] }
+        var tabs: [String] = []
+        for sequence in table.sequences {
+            if let tab = sequence.tips.first, !tab.isEmpty, !tabs.contains(tab) { tabs.append(tab) }
+            if case .ribbon(let tab, _, _, _)? = sequence.action.route, !tabs.contains(tab) { tabs.append(tab) }
+        }
+        var snapshots: [String: ExcelAX.RibbonSnapshot] = [:]
+        for tab in tabs { snapshots[tab] = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: 2) }
+        _ = ExcelAX.ribbonSnapshot(excelPID, showing: "Home", within: 2)
+        return snapshots
+    }
+
+    /// Reports for every key that has a ribbon home whether its control was found and
+    /// where. Keys not found are the ones the floating panel has to show.
+    func keyTipReport(table: SequenceTable, snapshots: [String: ExcelAX.RibbonSnapshot]) -> (summary: String, lines: [String]) {
         var paths: [[String]] = []
         for sequence in table.sequences where sequence.enabled {
             for length in 1...sequence.keys.count {
@@ -548,39 +725,73 @@ struct Session {
             "| Keys so far | Badge goes on | Result |",
             "|-------------|---------------|--------|",
         ]
-        guard waitUntilScratchHasFocus() else {
-            return ("KeyTips: not checked (Excel was not in front)", lines + ["| - | - | not checked: Excel was not in front |"])
-        }
         var found = 0
-        var tabs: [String] = []
-        for path in paths { if let tab = table.tipAnchor(for: path)?.tab, !tabs.contains(tab) { tabs.append(tab) } }
-        for tab in tabs {
-            let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: 2)
-            for path in paths {
-                guard let anchor = table.tipAnchor(for: path), anchor.tab == tab else { continue }
-                let item = HintItem(key: path.last!, label: "", kind: .command)
-                let placed = snapshot.map {
-                    KeyTipLayout.place(items: [item], after: Array(path.dropLast()), table: table, elements: $0.elements, visible: $0.ribbon)
-                }
-                let target: String = switch anchor {
-                case .tab(let name): "the \(name) tab"
-                case .control(let tab, let title, _): "\(title) (\(tab) tab)"
-                }
-                let result: String
-                if let badge = placed?.badges.first, let snapshot,
-                   let element = snapshot.elements.first(where: { CGPoint(x: $0.frame.midX, y: $0.frame.maxY) == badge.anchor }) {
-                    found += 1
-                    let f = element.frame
-                    result = "found at \(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))"
-                } else {
-                    result = snapshot == nil ? "NOT FOUND: the ribbon could not be read" : "NOT FOUND on the ribbon"
-                }
-                lines.append("| \(path.joined(separator: " ")) | \(target) | \(result) |")
+        for path in paths {
+            guard let anchor = table.tipAnchor(for: path) else { continue }
+            let snapshot = snapshots[anchor.tab]
+            let item = HintItem(key: path.last!, label: "", kind: .command)
+            let placed = snapshot.map {
+                KeyTipLayout.place(items: [item], after: Array(path.dropLast()), table: table, elements: $0.elements, visible: $0.ribbon)
             }
+            let target: String = switch anchor {
+            case .tab(let name): "the \(name) tab"
+            case .control(let tab, let title, _): "\(title) (\(tab) tab)"
+            }
+            let result: String
+            if let badge = placed?.badges.first, let snapshot,
+               let element = snapshot.elements.first(where: { CGPoint(x: $0.frame.midX, y: $0.frame.maxY) == badge.anchor }) {
+                found += 1
+                let f = element.frame
+                result = "found at \(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))"
+            } else {
+                result = snapshot == nil ? "NOT FOUND: the ribbon could not be read" : "NOT FOUND (or not exactly one match) on the ribbon"
+            }
+            lines.append("| \(path.joined(separator: " ")) | \(target) | \(result) |")
         }
-        _ = ExcelAX.ribbonSnapshot(excelPID, showing: "Home", within: 2)
         let summary = "KeyTips: \(found) of \(paths.count) badge positions found on the ribbon; the other \(paths.count - found) fall back to the floating panel"
         return (summary, lines + ["", summary + "."])
+    }
+
+    /// Checks, without pressing anything, that every menu path and ribbon control named in
+    /// the sequence file matches exactly one thing in Excel as it is now.
+    func locatorReport(table: SequenceTable, snapshots: [String: ExcelAX.RibbonSnapshot]) -> (summary: String, lines: [String]) {
+        var problems: [String] = []
+        var checked = 0
+        for sequence in table.sequences {
+            let keys = sequence.keys.joined(separator: " ")
+            switch sequence.action.route {
+            case .menu(let path, _)?:
+                checked += 1
+                do {
+                    _ = try ExcelAX.menuItem(excelPID, path: path)
+                } catch {
+                    problems.append("| \(keys) | \(path.joined(separator: " > ")) | \((error as? AXFailure)?.message ?? "\(error)") |")
+                }
+            case .ribbon(let tab, let control, let role, _)?:
+                checked += 1
+                let roles: Set<String> = role.map { [$0] } ?? ExcelAX.pressableRoles.union(["AXMenuButton"])
+                let count = snapshots[tab]?.elements.count { !$0.isTab && $0.tab == tab && $0.title == control && roles.contains($0.role) }
+                if count != 1 {
+                    problems.append("| \(keys) | \(control) (\(tab) tab) | \(count.map { "\($0) matches" } ?? "the tab could not be read") |")
+                }
+            default:
+                break
+            }
+        }
+        let summary = "Locators: \(checked - problems.count) of \(checked) menu paths and ribbon controls match exactly one thing in Excel"
+        var lines = [
+            "## Locators",
+            "",
+            "Every menu path and ribbon control named in `sequences.json`, looked up in Excel without pressing anything. " +
+                "An action is only ever sent to something that matches exactly once; with no match or several, nothing is pressed. " +
+                "(Options inside dialogs and items inside drop-downs are held to the same rule when the action runs.)",
+            "",
+            summary + ".",
+        ]
+        if !problems.isEmpty {
+            lines += ["", "| Keys | Looks for | Problem |", "|------|-----------|---------|"] + problems
+        }
+        return (summary, lines)
     }
 
     // MARK: - Hint panel

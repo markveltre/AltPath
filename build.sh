@@ -12,6 +12,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/WinKeysForExcel"
 cp Support/Info.plist "$APP/Contents/Info.plist"
 cp Resources/sequences.json "$APP/Contents/Resources/sequences.json"
+# The app switches a sequence on only if this file holds a passing self-test for it.
+cp Resources/selftest-results.json "$APP/Contents/Resources/selftest-results.json"
 
 # A real signing identity keeps the app "the same app" across rebuilds, so macOS keeps its
 # keyboard permission. Used only when this Mac has exactly one; otherwise ad-hoc ("-").

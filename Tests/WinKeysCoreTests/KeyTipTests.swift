@@ -12,12 +12,12 @@ private func sequence(_ keys: String, tips: [String] = [], enabled: Bool = true)
     private let elements = [
         RibbonElement(title: "Home", role: "AXRadioButton", frame: CGRect(x: 7, y: 73, width: 62, height: 26), isTab: true),
         RibbonElement(title: "Data", role: "AXRadioButton", frame: CGRect(x: 362, y: 73, width: 54, height: 26), isTab: true),
-        RibbonElement(title: "Format", role: "AXCheckBox", frame: CGRect(x: 67, y: 151, width: 69, height: 22)),
-        RibbonElement(title: "Borders", role: "AXMenuButton", frame: CGRect(x: 260, y: 143, width: 38, height: 26)),
-        RibbonElement(title: "Format", role: "AXMenuButton", frame: CGRect(x: 884, y: 108, width: 50, height: 66)),
-        RibbonElement(title: "", description: "Zoom", role: "AXComboBox", frame: CGRect(x: 811, y: 111, width: 101, height: 26)),
-        RibbonElement(title: "Comma Style", role: "AXButton", frame: .zero),
-        RibbonElement(title: "Clear", role: "AXMenuButton", frame: CGRect(x: 1400, y: 108, width: 50, height: 66)),
+        RibbonElement(title: "Format", role: "AXCheckBox", frame: CGRect(x: 67, y: 151, width: 69, height: 22), tab: "Home"),
+        RibbonElement(title: "Borders", role: "AXMenuButton", frame: CGRect(x: 260, y: 143, width: 38, height: 26), tab: "Home"),
+        RibbonElement(title: "Format", role: "AXMenuButton", frame: CGRect(x: 884, y: 108, width: 50, height: 66), tab: "Home"),
+        RibbonElement(title: "", description: "Zoom", role: "AXComboBox", frame: CGRect(x: 811, y: 111, width: 101, height: 26), tab: "View"),
+        RibbonElement(title: "Comma Style", role: "AXButton", frame: .zero, tab: "Home"),
+        RibbonElement(title: "Clear", role: "AXMenuButton", frame: CGRect(x: 1400, y: 108, width: 50, height: 66), tab: "Home"),
     ]
 
     private func table() throws -> SequenceTable {
@@ -81,9 +81,28 @@ private func sequence(_ keys: String, tips: [String] = [], enabled: Bool = true)
     @Test func aSwitchedOffSequenceKeepsItsBadgeButGreyed() throws {
         let table = try table()
         var shown = elements
-        shown[6] = RibbonElement(title: "Comma Style", role: "AXButton", frame: CGRect(x: 600, y: 143, width: 26, height: 26))
+        shown[6] = RibbonElement(title: "Comma Style", role: "AXButton", frame: CGRect(x: 600, y: 143, width: 26, height: 26), tab: "Home")
         let placed = KeyTipLayout.place(items: table.hints(after: ["H"]), after: ["H"], table: table, elements: shown, visible: ribbon)
         #expect(placed.badges.first { $0.key == "K" }?.isOff == true)
+    }
+
+    @Test func aControlIsOnlyMatchedOnItsOwnTab() throws {
+        let table = try SequenceTable(sequences: [sequence("P S P", tips: ["Page Layout", "Margins"]), sequence("H B A", tips: ["Home", "Borders"])])
+        // The ribbon is still showing Home: a Home control called "Margins" must not get Page Layout's badge.
+        let home = [RibbonElement(title: "Margins", role: "AXButton", frame: CGRect(x: 100, y: 110, width: 40, height: 40), tab: "Home")]
+        let wrongTab = KeyTipLayout.place(items: table.hints(after: ["P"]), after: ["P"], table: table, elements: home, visible: ribbon)
+        #expect(wrongTab.badges.isEmpty)
+        #expect(wrongTab.panel.map(\.key) == ["S"])
+        let pageLayout = [RibbonElement(title: "Margins", role: "AXButton", frame: CGRect(x: 100, y: 110, width: 40, height: 40), tab: "Page Layout")]
+        let rightTab = KeyTipLayout.place(items: table.hints(after: ["P"]), after: ["P"], table: table, elements: pageLayout, visible: ribbon)
+        #expect(rightTab.badges.map(\.key) == ["S"])
+    }
+
+    @Test func aKeyWhoseControlMatchesTwiceGoesToThePanel() throws {
+        let table = try SequenceTable(sequences: [sequence("H O I", tips: ["Home", "Format"])])
+        let placed = KeyTipLayout.place(items: table.hints(after: ["H"]), after: ["H"], table: table, elements: elements, visible: ribbon)
+        #expect(placed.badges.isEmpty)
+        #expect(placed.panel.map(\.key) == ["O"])
     }
 
     @Test func withNoRibbonEveryKeyStaysInThePanel() throws {

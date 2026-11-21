@@ -36,12 +36,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var idleTimer: Timer?
     private let hints = HintPanel()
     private let keyTips = KeyTipOverlay()
-    /// Reading the ribbon waits on Excel, so it happens here, never on the main thread.
-    private let hintQueue = DispatchQueue(label: "local.WinKeysForExcel.hints")
-    /// Counts hint changes, so a ribbon reading that arrives late is dropped.
-    private var hintGeneration = 0
-    /// One action at a time, off the main thread: AppleScript and Accessibility calls wait on Excel.
-    private let actionQueue = DispatchQueue(label: "local.WinKeysForExcel.actions")
+    /// Everything that waits on Excel (reading the ribbon for the badges, running an
+    /// action) happens here, one thing at a time, never on the main thread. One queue for
+    /// both, so a ribbon reading can never switch tabs in the middle of an action.
+    private let excelQueue = DispatchQueue(label: "local.WinKeysForExcel.excel")
+    /// Counts hint changes. A ribbon reading asked for under an older count is no longer
+    /// wanted: it must not switch a tab and its answer is dropped. Read off the main thread.
+    private let hintTicket = OSAllocatedUnfairLock(initialState: 0)
     private var actionRunning = false
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -102,6 +103,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let frontmost = NSWorkspace.shared.frontmostApplication
         excelPID = frontmost?.bundleIdentifier == Self.excelBundleID ? frontmost?.processIdentifier : nil
         report(engine.setExcelFrontmost(excelPID != nil))
+        if excelPID == nil || userPaused {
+            // Nothing of ours stays on screen over another app, not even a result message.
+            hints.hide()
+            hideKeyTips()
+        }
         updateTapEnabled()
         pauseItem.title = userPaused ? "Resume" : "Pause"
 
@@ -207,15 +213,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hideKeyTips()
         let items = table.hints(after: typed)
         hints.show(typed: typed, items: items, excelPID: excelPID)
-        guard let excelPID, items.contains(where: { table.tipAnchor(for: typed + [$0.key]) != nil }) else { return }
+        // After a tab's letter Excel shows that tab, as on Windows, whether or not any of
+        // its next keys has a badge; deeper keys are only matched against that same tab.
+        let tab = typed.first.flatMap { table.tipAnchor(for: [$0])?.tab }
+        guard let excelPID, tab != nil || items.contains(where: { table.tipAnchor(for: typed + [$0.key]) != nil }) else { return }
 
-        let generation = hintGeneration
-        // Typing a tab's letter shows that tab, as on Windows, so its controls can be badged.
-        let tab: String? = if typed.count == 1, case .tab(let name)? = table.tipAnchor(for: typed) { name } else { nil }
-        hintQueue.async {
-            let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: 0.7)
+        let ticket = hintTicket, generation = hintTicket.withLock { $0 }
+        excelQueue.async {
+            let stillWanted = { ticket.withLock { $0 } == generation }
+            let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: 0.7, stillWanted: stillWanted)
             DispatchQueue.main.async {
-                guard generation == self.hintGeneration, let snapshot else { return }
+                guard stillWanted(), let snapshot else { return }
                 let placed = KeyTipLayout.place(
                     items: items, after: typed, table: table, elements: snapshot.elements, visible: snapshot.ribbon)
                 guard !placed.badges.isEmpty else { return }
@@ -229,8 +237,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// Also cancels any ribbon reading still waiting or under way.
     private func hideKeyTips() {
-        hintGeneration += 1
+        hintTicket.withLock { $0 += 1 }
         keyTips.hide()
     }
 
@@ -238,37 +247,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         report(engine.expireIfIdle(at: ProcessInfo.processInfo.systemUptime))
     }
 
+    /// The engine swallows fresh key presses from the moment an enabled sequence fires
+    /// until `engine.actionFinished()`; every way out of here has to call it.
     private func run(_ sequence: KeySequence) {
         let keys = sequence.keys.joined(separator: " ")
         guard sequence.enabled, let route = sequence.action.route else {
+            engine.actionFinished()
             log.notice("Matched Alt \(keys, privacy: .public) (\(sequence.name, privacy: .public)): disabled, nothing done")
             return
         }
         guard let excelPID else {
+            engine.actionFinished()
             log.notice("Alt \(keys, privacy: .public): Excel is no longer in front, nothing done")
             return
         }
         // Never queue a second action behind a slow one: it would run late, on whatever
         // is selected by then.
         guard !actionRunning else {
+            engine.actionFinished()
             log.notice("Alt \(keys, privacy: .public): the previous action is still running, nothing done")
             hints.flash("Excel is still busy: not run", for: 1.5, excelPID: excelPID)
             return
         }
         actionRunning = true
         let name = sequence.name
-        actionQueue.async {
+        excelQueue.async {
             let started = Date()
             let outcome = ActionRunner.perform(route, excelPID: excelPID)
             DispatchQueue.main.async {
                 self.actionRunning = false
+                self.engine.actionFinished()
                 let took = String(format: "%.2f", Date().timeIntervalSince(started))
                 switch outcome {
                 case .done:
                     self.log.notice("Alt \(keys, privacy: .public) (\(name, privacy: .public)) ran via \(route.summary, privacy: .public) in \(took, privacy: .public) s")
                 case .failed(let why):
                     self.log.error("Alt \(keys, privacy: .public) (\(name, privacy: .public)) failed after \(took, privacy: .public) s: \(why, privacy: .public)")
-                    self.hints.flash("Did not work: \(name)", for: 2, excelPID: self.excelPID)
+                    // Not over the hints of an Alt mode started since, and not over another app.
+                    if !self.engine.isInAltMode, self.excelPID == excelPID {
+                        self.hints.flash("Did not work: \(name)", for: 2, excelPID: excelPID)
+                    }
                 }
             }
         }
@@ -279,8 +297,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let url = Bundle.main.url(forResource: "sequences", withExtension: "json") else {
                 throw SequenceFileError.unreadable("sequences.json is missing from the app")
             }
-            engine.table = try SequenceTable(jsonData: Data(contentsOf: url))
-            log.notice("Loaded \(self.engine.table.sequences.count) sequences")
+            // Only what the self-test passed, exactly as written now, is switched on.
+            let results = Bundle.main.url(forResource: "selftest-results", withExtension: "json")
+                .flatMap { try? Data(contentsOf: $0) }
+                .flatMap { try? JSONDecoder().decode(SelfTestResults.self, from: $0) }
+            let table = try SequenceTable(jsonData: Data(contentsOf: url)).gated(by: results)
+            engine.table = table
+            let on = table.sequences.count(where: \.enabled)
+            let untested = table.sequences.count { $0.reason == SequenceTable.untestedReason }
+            log.notice("Loaded \(table.sequences.count) sequences: \(on) on, \(untested) off for want of a matching self-test pass")
         } catch {
             log.error("Sequences not loaded: \(String(describing: error), privacy: .public)")
         }

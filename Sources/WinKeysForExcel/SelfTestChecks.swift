@@ -5,16 +5,15 @@ struct Opens {
     }
 
     var kind = Kind.dialog
-    /// Text that must appear in the dialog's title or contents (or the ribbon button's title).
+    /// A dialog: its exact title. A drop-down: the exact title of an item that only this
+    /// drop-down has. A ribbon toggle: the checkbox's title.
     var showing: String
     /// A radio button or checkbox that must be switched on in the dialog.
     var selected: String?
     /// Button to press instead of Cancel, when the effect is then read back.
     var confirm: String?
-    /// Set when what opens is an ordinary window, not a dialog: text in its title.
-    var windowTitle: String?
-
-    var expectedWindowTitle: String { windowTitle ?? showing }
+    /// Set when what opens is an ordinary window, not a dialog (Find & Replace is one).
+    var standardWindow = false
 }
 
 /// How one action is tried out: AppleScript lines that seed a fresh sheet `ws` of the
@@ -30,25 +29,59 @@ struct Check {
     /// Set when Excel offers no way to read the effect back: why. Such a check can show
     /// that nothing broke, never that the action worked.
     var unverifiable: String?
+    /// Set when Excel itself cannot undo this command: why. Every other command that goes
+    /// through the menu bar or the ribbon must be undone by Edit > Undo to pass.
+    var cannotUndo: String?
 
     private static let numbers = [
         #"set value of range "A1:B1" of ws to {{1, 2}}"#,
         #"set formula of range "D1" of ws to "=A1+B1""#,
     ]
-    private static let copyFormula = numbers + [#"copy range (range "D1" of ws)"#, #"select range "F1" of ws"#]
+    /// A bold formula cell with a number format on the clipboard: tells "values",
+    /// "formulas" and a plain paste apart.
+    private static let copyFormula = numbers + [
+        #"set bold of font object of range "D1" of ws to true"#, #"set number format of range "D1" of ws to "0.00""#,
+        #"copy range (range "D1" of ws)"#, #"select range "F1" of ws"#,
+    ]
+    private static let pasted = #"return "" & (formula of range "F1" of ws) & "|" & (number format of range "F1" of ws) & "|" & (bold of font object of range "F1" of ws)"#
+    private static let copyFormat = numbers + [#"set number format of range "A1" of ws to "0.00""#, #"copy range (range "A1" of ws)"#, #"select range "B1" of ws"#]
+    private static let pastedFormat = #"return "" & (number format of range "B1" of ws) & "|" & ((value of range "B1" of ws) = 2)"#
+    private static let copyColumn = [#"set value of range "A1:A3" of ws to {{1}, {2}, {3}}"#, #"copy range (range "A1:A3" of ws)"#, #"select range "C1" of ws"#]
+    private static let transposed = #"return "" & ((value of range "E1" of ws) = 3) & "|" & (value of range "C2" of ws)"#
     private static let table = [#"set value of range "A1:B4" of ws to {{"name", "amt"}, {"c", 3}, {"a", 1}, {"b", 2}}"#]
-    private static let pastedValue = [#"return "" & (formula of range "F1" of ws) & "|" & (has formula of range "F1" of ws)"#]
+    /// Neighbours on every side of B2: tells "entire row/column" from "shift cells".
+    private static let block = [
+        #"set value of range "A1:C3" of ws to {{"a1", "b1", "c1"}, {"a2", "b2", "c2"}, {"a3", "b3", "c3"}}"#, #"select range "B2" of ws"#,
+    ]
+    private static let rows2and3 = #"return "" & (value of range "A2" of ws) & (value of range "B2" of ws) & (value of range "C2" of ws) & "|" & (value of range "A3" of ws) & (value of range "B3" of ws) & (value of range "C3" of ws)"#
+    private static let columnsBandC = #"return "" & (value of range "B1" of ws) & (value of range "B2" of ws) & (value of range "B3" of ws) & "|" & (value of range "C1" of ws) & (value of range "C2" of ws) & (value of range "C3" of ws)"#
     private static let square = [#"select range "B2:C3" of ws"#]
     private static let outlined = [#"border around (range "B2:C3" of ws) line style continuous weight border weight thin"#] + square
     private static let arrows = "tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac)"
     private static let grouped = [#"group (rows 2 thru 3 of ws)"#]
+    private static let font = #"return "" & (bold of font object of range "C3" of ws) & "|" & (italic of font object of range "C3" of ws) & "|" & (underline of font object of range "C3" of ws)"#
+    private static let horizontal = #"return "" & (horizontal alignment of range "C3" of ws) & "|" & (merge cells of range "C3" of ws)"#
+    private static let numberFormat = #"return "" & (number format of range "C3" of ws)"#
+    private static let hiddenRowAndColumn = [#"set hidden of row 2 of ws to true"#, #"set hidden of column 2 of ws to true"#, #"select range "A1:C3" of ws"#]
+    private static let chart = [
+        // Excel reports an error, not zero, when a sheet has no chart at all.
+        "try", "set chartCount to count of chart objects of ws", "on error", #"return "no chart""#, "end try",
+        #"if chartCount is 0 then return "no chart""#,
+        #"return "" & chartCount & " chart: " & (chart type of chart of chart object 1 of ws)"#,
+    ]
+    private static let sheetGone = "Excel cannot undo deleting a sheet (nor can it on Windows)"
 
     private static func border(_ cell: String, _ side: String, _ property: String = "line style") -> String {
         "(\(property) of (get border (range \"\(cell)\" of ws) which border \(side)))"
     }
 
-    private static func dialog(_ keys: [String], _ showing: String, setup: [String] = [#"select range "B2" of ws"#]) -> Check {
-        Check(keys: keys, setup: setup, opens: Opens(showing: showing))
+    private static func borders(_ keys: String, setup: [String] = square, _ parts: [String], expect: String) -> Check {
+        Check(keys: [keys], setup: setup, read: ["return \"\" & " + parts.joined(separator: " & \"|\" & ")], expect: expect)
+    }
+
+    /// `title`: the dialog's exact title.
+    private static func dialog(_ keys: [String], _ title: String, setup: [String] = [#"select range "B2" of ws"#]) -> Check {
+        Check(keys: keys, setup: setup, opens: Opens(showing: title))
     }
 
     private static func pasteSpecial(_ key: String, option: String, setup: [String], read: String, expect: String) -> Check {
@@ -57,108 +90,87 @@ struct Check {
 
     static let all: [Check] = [
         // Paste
-        Check(keys: ["H V V"], setup: copyFormula, read: pastedValue, expect: "3|false"),
-        Check(keys: ["H V F"], setup: copyFormula, read: [#"return "" & (formula of range "F1" of ws)"#], expect: "=C1+D1"),
-        Check(keys: ["H V R"],
-              setup: numbers + [#"set number format of range "A1" of ws to "0.00""#, #"copy range (range "A1" of ws)"#, #"select range "B1" of ws"#],
-              read: [#"return "" & (number format of range "B1" of ws) & "|" & ((value of range "B1" of ws) = 2)"#], expect: "0.00|true"),
-        Check(keys: ["H V T"],
-              setup: [#"set value of range "A1:A3" of ws to {{1}, {2}, {3}}"#, #"copy range (range "A1:A3" of ws)"#, #"select range "C1" of ws"#],
-              read: [#"return "" & ((value of range "E1" of ws) = 3) & "|" & (value of range "C2" of ws)"#], expect: "true|"),
+        Check(keys: ["H V V"], setup: copyFormula, read: [pasted], expect: "3|General|false"),
+        Check(keys: ["H V F"], setup: copyFormula, read: [pasted], expect: "=C1+D1|General|false"),
+        Check(keys: ["H V R"], setup: copyFormat, read: [pastedFormat], expect: "0.00|true"),
+        Check(keys: ["H V T"], setup: copyColumn, read: [transposed], expect: "true|"),
         Check(keys: ["H V S"], setup: copyFormula, opens: Opens(showing: "Paste Special"),
               read: [#"return "" & (formula of range "F1" of ws)"#], expect: ""),
-        pasteSpecial("E S V", option: "Values", setup: copyFormula, read: pastedValue[0], expect: "3|false"),
-        pasteSpecial("E S F", option: "Formulas", setup: copyFormula, read: #"return "" & (formula of range "F1" of ws)"#, expect: "=C1+D1"),
-        pasteSpecial("E S T", option: "Formats",
-                     setup: numbers + [#"set number format of range "A1" of ws to "0.00""#, #"copy range (range "A1" of ws)"#, #"select range "B1" of ws"#],
-                     read: #"return "" & (number format of range "B1" of ws) & "|" & ((value of range "B1" of ws) = 2)"#, expect: "0.00|true"),
+        pasteSpecial("E S V", option: "Values", setup: copyFormula, read: pasted, expect: "3|General|false"),
+        pasteSpecial("E S F", option: "Formulas", setup: copyFormula, read: pasted, expect: "=C1+D1|General|false"),
+        pasteSpecial("E S T", option: "Formats", setup: copyFormat, read: pastedFormat, expect: "0.00|true"),
         pasteSpecial("E S W", option: "Column widths",
                      setup: [#"set value of range "A1" of ws to 7"#, #"set column width of column 1 of ws to 20"#, #"copy range (range "A1" of ws)"#, #"select range "D1" of ws"#],
                      read: #"return "" & ((column width of column 4 of ws) = 20) & "|" & (value of range "D1" of ws)"#, expect: "true|"),
-        pasteSpecial("E S E", option: "Transpose",
-                     setup: [#"set value of range "A1:A3" of ws to {{1}, {2}, {3}}"#, #"copy range (range "A1:A3" of ws)"#, #"select range "C1" of ws"#],
-                     read: #"return "" & ((value of range "E1" of ws) = 3) & "|" & (value of range "C2" of ws)"#, expect: "true|"),
+        pasteSpecial("E S E", option: "Transpose", setup: copyColumn, read: transposed, expect: "true|"),
 
         // Rows, columns, sheets
         Check(keys: ["H O I", "O C A"], setup: [#"set value of range "B5" of ws to "a very long piece of text indeed, far wider than a column""#, #"select range "B5" of ws"#],
-              read: [#"return "" & ((column width of column 2 of ws) > 25)"#], expect: "true"),
+              read: [#"return "" & ((column width of column 2 of ws) > 25) & "|" & ((row height of row 5 of ws) < 40)"#], expect: "true|true"),
         Check(keys: ["H O A", "O R A"], setup: [#"set value of range "B5" of ws to "x""#, #"set row height of row 5 of ws to 60"#, #"select range "B5" of ws"#],
-              read: [#"return "" & ((row height of row 5 of ws) < 40)"#], expect: "true"),
+              read: [#"return "" & ((row height of row 5 of ws) < 40) & "|" & ((column width of column 2 of ws) < 25)"#], expect: "true|true"),
         dialog(["H O W", "O C W"], "Column Width"),
         dialog(["H O H", "O R E"], "Row Height"),
         Check(keys: ["H O R", "O H R"], setup: [#"select range "B2" of ws"#], opens: Opens(kind: .textEdit, showing: "sheet name"),
               read: [#"return "" & (name of ws)"#], expect: "$SHEET"),
         dialog(["H O E", "O E"], "Format Cells"),
         Check(keys: ["H O U R", "O R H"], setup: [#"select range "A2:A3" of ws"#],
-              read: [#"return "" & (hidden of row 2 of ws) & (hidden of row 3 of ws) & (hidden of row 4 of ws)"#], expect: "truetruefalse"),
+              read: [#"return "" & (hidden of row 2 of ws) & (hidden of row 3 of ws) & (hidden of row 4 of ws) & (hidden of column 1 of ws)"#], expect: "truetruefalsefalse"),
         Check(keys: ["H O U C", "O C H"], setup: [#"select range "B1" of ws"#],
-              read: [#"return "" & (hidden of column 2 of ws) & (hidden of column 3 of ws)"#], expect: "truefalse"),
-        Check(keys: ["H O U O", "O R U"], setup: [#"set hidden of row 2 of ws to true"#, #"select range "A1:A3" of ws"#],
-              read: [#"return "" & (hidden of row 2 of ws)"#], expect: "false"),
-        Check(keys: ["H O U L", "O C U"], setup: [#"set hidden of column 2 of ws to true"#, #"select range "A1:C1" of ws"#],
-              read: [#"return "" & (hidden of column 2 of ws)"#], expect: "false"),
-        Check(keys: ["H I R", "I R"], setup: [#"set value of range "A2" of ws to "x""#, #"select range "A2" of ws"#],
-              read: [#"return "" & (value of range "A3" of ws) & "|" & (value of range "A2" of ws)"#], expect: "x|"),
-        Check(keys: ["H I C", "I C"], setup: [#"set value of range "B1" of ws to "x""#, #"select range "B1" of ws"#],
-              read: [#"return "" & (value of range "C1" of ws) & "|" & (value of range "B1" of ws)"#], expect: "x|"),
+              read: [#"return "" & (hidden of column 2 of ws) & (hidden of column 3 of ws) & (hidden of row 1 of ws)"#], expect: "truefalsefalse"),
+        Check(keys: ["H O U O", "O R U"], setup: hiddenRowAndColumn,
+              read: [#"return "" & (hidden of row 2 of ws) & (hidden of column 2 of ws)"#], expect: "falsetrue"),
+        Check(keys: ["H O U L", "O C U"], setup: hiddenRowAndColumn,
+              read: [#"return "" & (hidden of row 2 of ws) & (hidden of column 2 of ws)"#], expect: "truefalse"),
+        Check(keys: ["H I R", "I R"], setup: block, read: [rows2and3], expect: "|a2b2c2"),
+        Check(keys: ["H I C", "I C"], setup: block, read: [columnsBandC], expect: "|b1b2b3"),
         dialog(["H I I", "I E"], "Insert"),
         Check(keys: ["H I S", "I W"], setup: [#"set value of range "A1" of ws to (count of sheets of wb)"#, #"select range "A1" of ws"#],
               read: [#"return "" & ((count of sheets of wb) - ((value of range "A1" of ws) as integer))"#], expect: "1"),
-        Check(keys: ["H D R"], setup: [#"set value of range "A2:A3" of ws to {{"x"}, {"y"}}"#, #"select range "A2" of ws"#],
-              read: [#"return "" & (value of range "A2" of ws) & "|" & (value of range "A3" of ws)"#], expect: "y|"),
-        Check(keys: ["H D C"], setup: [#"set value of range "B1:C1" of ws to {{"x", "y"}}"#, #"select range "B1" of ws"#],
-              read: [#"return "" & (value of range "B1" of ws) & "|" & (value of range "C1" of ws)"#], expect: "y|"),
+        Check(keys: ["H D R"], setup: block, read: [rows2and3], expect: "a3b3c3|"),
+        Check(keys: ["H D C"], setup: block, read: [columnsBandC], expect: "c1c2c3|"),
         dialog(["H D D", "E D"], "Delete"),
         Check(keys: ["H D S", "E L"], setup: [#"select range "A1" of ws"#],
-              read: ["try", "get name of ws", #"return "still there""#, "on error", #"return "deleted, " & ((count of sheets of wb) > 0)"#, "end try"], expect: "deleted, true"),
+              read: ["try", "get name of ws", #"return "still there""#, "on error", #"return "deleted, " & ((count of sheets of wb) > 0)"#, "end try"],
+              expect: "deleted, true", cannotUndo: sheetGone),
         dialog(["E M"], "Move or Copy"),
 
-        // Borders
-        Check(keys: ["H B A"], setup: square,
-              read: ["return \"\" & \(border("B2", "edge right")) & \"|\" & \(border("C3", "edge bottom")) & \"|\" & \(border("B2", "edge top", "weight"))"],
-              expect: "continuous|continuous|border weight thin"),
-        Check(keys: ["H B S"], setup: square,
-              read: ["return \"\" & \(border("B2", "edge left")) & \"|\" & \(border("C3", "edge bottom")) & \"|\" & \(border("B2", "edge right"))"],
-              expect: "continuous|continuous|line style none"),
-        Check(keys: ["H B T"], setup: square,
-              read: ["return \"\" & \(border("B2", "edge left", "weight")) & \"|\" & \(border("B2", "edge right"))"],
-              expect: "border weight medium|line style none"),
-        Check(keys: ["H B P"], setup: square,
-              read: ["return \"\" & \(border("B2", "edge top")) & \"|\" & \(border("C2", "edge top")) & \"|\" & \(border("B2", "edge left")) & \"|\" & \(border("B3", "edge bottom"))"],
-              expect: "continuous|continuous|line style none|line style none"),
-        Check(keys: ["H B O"], setup: square,
-              read: ["return \"\" & \(border("B3", "edge bottom")) & \"|\" & \(border("C3", "edge bottom")) & \"|\" & \(border("B2", "edge top"))"],
-              expect: "continuous|continuous|line style none"),
-        Check(keys: ["H B L"], setup: square,
-              read: ["return \"\" & \(border("B2", "edge left")) & \"|\" & \(border("B3", "edge left")) & \"|\" & \(border("C2", "edge right"))"],
-              expect: "continuous|continuous|line style none"),
-        Check(keys: ["H B R"], setup: square,
-              read: ["return \"\" & \(border("C2", "edge right")) & \"|\" & \(border("C3", "edge right")) & \"|\" & \(border("B2", "edge left"))"],
-              expect: "continuous|continuous|line style none"),
-        Check(keys: ["H B N"], setup: outlined,
-              read: ["return \"\" & \(border("B2", "edge left")) & \"|\" & \(border("C3", "edge bottom"))"],
-              expect: "line style none|line style none"),
+        // Borders: line style and weight edge by edge, so a thick or a wider variant cannot pass.
+        borders("H B A", [border("B2", "edge right"), border("C3", "edge bottom"), border("B2", "edge top", "weight"), border("B2", "edge right", "weight")],
+                expect: "continuous|continuous|border weight thin|border weight thin"),
+        borders("H B S", [border("B2", "edge left"), border("B2", "edge left", "weight"), border("C3", "edge bottom"), border("C3", "edge bottom", "weight"), border("B2", "edge right")],
+                expect: "continuous|border weight thin|continuous|border weight thin|line style none"),
+        borders("H B T", [border("B2", "edge left"), border("B2", "edge left", "weight"), border("C3", "edge bottom", "weight"), border("B2", "edge right")],
+                expect: "continuous|border weight medium|border weight medium|line style none"),
+        borders("H B P", [border("B2", "edge top"), border("C2", "edge top"), border("B2", "edge top", "weight"), border("B2", "edge left"), border("B3", "edge bottom")],
+                expect: "continuous|continuous|border weight thin|line style none|line style none"),
+        borders("H B O", [border("B3", "edge bottom"), border("C3", "edge bottom"), border("B3", "edge bottom", "weight"), border("B2", "edge top"), border("B2", "edge left")],
+                expect: "continuous|continuous|border weight thin|line style none|line style none"),
+        borders("H B L", [border("B2", "edge left"), border("B3", "edge left"), border("B2", "edge left", "weight"), border("C2", "edge right"), border("B2", "edge top")],
+                expect: "continuous|continuous|border weight thin|line style none|line style none"),
+        borders("H B R", [border("C2", "edge right"), border("C3", "edge right"), border("C2", "edge right", "weight"), border("B2", "edge left"), border("B2", "edge top")],
+                expect: "continuous|continuous|border weight thin|line style none|line style none"),
+        borders("H B N", setup: outlined, [border("B2", "edge left"), border("C3", "edge bottom"), border("B2", "edge top"), border("C2", "edge right")],
+                expect: "line style none|line style none|line style none|line style none"),
 
         // Font, number format, alignment
         Check(keys: ["H H"], setup: square, opens: Opens(kind: .popup, showing: "No Fill")),
         Check(keys: ["H F C"], setup: square, opens: Opens(kind: .popup, showing: "Automatic")),
         Check(keys: ["H F P"], setup: square, opens: Opens(kind: .ribbonToggle, showing: "Format")),
-        Check(keys: ["H 1"], setup: square, read: [#"return "" & (bold of font object of range "C3" of ws)"#], expect: "true"),
-        Check(keys: ["H 2"], setup: square, read: [#"return "" & (italic of font object of range "C3" of ws)"#], expect: "true"),
-        Check(keys: ["H 3"], setup: square, read: [#"return "" & (underline of font object of range "C3" of ws)"#], expect: "underline style single"),
-        Check(keys: ["H K"], setup: [#"set value of range "B2" of ws to 1234.5"#] + square,
-              read: [##"return "" & ((number format of range "C3" of ws) contains "#,##0.00")"##], expect: "true"),
-        Check(keys: ["H P"], setup: [#"set value of range "B2" of ws to 0.5"#] + square,
-              read: [#"return "" & (number format of range "C3" of ws)"#], expect: "0%"),
-        Check(keys: ["H A N"], setup: [#"set value of range "B2" of ws to 1234.5"#] + square,
-              read: [##"return "" & ((number format of range "C3" of ws) contains "#,##0.00") & "|" & ((number format of range "C3" of ws) contains "_(")"##], expect: "true|true"),
+        Check(keys: ["H 1"], setup: square, read: [font], expect: "true|false|underline style none"),
+        Check(keys: ["H 2"], setup: square, read: [font], expect: "false|true|underline style none"),
+        Check(keys: ["H 3 U"], setup: square, read: [font], expect: "false|false|underline style single"),
+        Check(keys: ["H K"], setup: [#"set value of range "B2" of ws to 1234.5"#] + square, read: [numberFormat],
+              expect: ##"_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)"##),
+        Check(keys: ["H P"], setup: [#"set value of range "B2" of ws to 0.5"#] + square, read: [numberFormat], expect: "0%"),
+        Check(keys: ["H A N"], setup: square, opens: Opens(kind: .popup, showing: "More Accounting Formats...")),
         Check(keys: ["H 0"], setup: [#"set value of range "B2" of ws to 1.5"#, #"set number format of range "B2:C3" of ws to "0.0""#] + square,
-              read: [#"return "" & (number format of range "C3" of ws)"#], expect: "0.00"),
+              read: [numberFormat], expect: "0.00"),
         Check(keys: ["H 9"], setup: [#"set value of range "B2" of ws to 1.5"#, #"set number format of range "B2:C3" of ws to "0.0""#] + square,
-              read: [#"return "" & (number format of range "C3" of ws)"#], expect: "0"),
-        Check(keys: ["H A L"], setup: square, read: [#"return "" & (horizontal alignment of range "C3" of ws)"#], expect: "horizontal align left"),
-        Check(keys: ["H A C"], setup: square, read: [#"return "" & (horizontal alignment of range "C3" of ws)"#], expect: "horizontal align center"),
-        Check(keys: ["H A R"], setup: square, read: [#"return "" & (horizontal alignment of range "C3" of ws)"#], expect: "horizontal align right"),
+              read: [numberFormat], expect: "0"),
+        Check(keys: ["H A L"], setup: square, read: [horizontal], expect: "horizontal align left|false"),
+        Check(keys: ["H A C"], setup: square, read: [horizontal], expect: "horizontal align center|false"),
+        Check(keys: ["H A R"], setup: square, read: [horizontal], expect: "horizontal align right|false"),
         Check(keys: ["H A T"], setup: square, read: [#"return "" & (vertical alignment of range "C3" of ws)"#], expect: "vertical alignment top"),
         Check(keys: ["H A M"], setup: square, read: [#"return "" & (vertical alignment of range "C3" of ws)"#], expect: "vertical alignment center"),
         Check(keys: ["H A B"], setup: [#"set vertical alignment of range "B2:C3" of ws to vertical alignment top"#] + square,
@@ -168,7 +180,7 @@ struct Check {
               expect: "true|horizontal align center|t"),
         Check(keys: ["H M U"], setup: [#"merge (range "B2:C2" of ws)"#, #"select range "B2" of ws"#],
               read: [#"return "" & (merge cells of range "B2" of ws)"#], expect: "false"),
-        Check(keys: ["H W"], setup: square, read: [#"return "" & (wrap text of range "C3" of ws)"#], expect: "true"),
+        Check(keys: ["H W"], setup: square, read: [#"return "" & (wrap text of range "C3" of ws) & "|" & (merge cells of range "C3" of ws)"#], expect: "true|false"),
         Check(keys: ["H E A", "E A A"], setup: [#"set value of range "B2" of ws to 5"#, #"set number format of range "B2" of ws to "0.00""#, #"select range "B2" of ws"#],
               read: [#"return "" & (value of range "B2" of ws) & "|" & (number format of range "B2" of ws)"#], expect: "|General"),
         Check(keys: ["H E F", "E A F"], setup: [#"set value of range "B2" of ws to 5"#, #"set number format of range "B2" of ws to "0.00""#, #"select range "B2" of ws"#],
@@ -176,13 +188,13 @@ struct Check {
         Check(keys: ["H E C", "E A C"], setup: [#"set value of range "B2" of ws to 5"#, #"set number format of range "B2" of ws to "0.00""#, #"select range "B2" of ws"#],
               read: [#"return "" & (value of range "B2" of ws) & "|" & (number format of range "B2" of ws)"#], expect: "|0.00"),
         Check(keys: ["E I D"], setup: [#"set value of range "B2" of ws to 5"#, #"select range "B2:B4" of ws"#],
-              read: [#"return "" & ((value of range "B4" of ws) = 5) & "|" & (value of range "B5" of ws)"#], expect: "true|"),
+              read: [#"return "" & ((value of range "B4" of ws) = 5) & "|" & (value of range "B5" of ws) & "|" & (value of range "C2" of ws)"#], expect: "true||"),
         Check(keys: ["E I R"], setup: [#"set value of range "B2" of ws to 5"#, #"select range "B2:D2" of ws"#],
-              read: [#"return "" & ((value of range "D2" of ws) = 5) & "|" & (value of range "E2" of ws)"#], expect: "true|"),
+              read: [#"return "" & ((value of range "D2" of ws) = 5) & "|" & (value of range "E2" of ws) & "|" & (value of range "B3" of ws)"#], expect: "true||"),
 
-        // Find
-        Check(keys: ["H F D F", "E F"], setup: square, opens: Opens(showing: "Find what", windowTitle: "Find & Replace")),
-        Check(keys: ["H F D R", "E E"], setup: square, opens: Opens(showing: "Replace with", windowTitle: "Find & Replace")),
+        // Find: one window serves Find and Replace; which of the two is told by its selected tab.
+        Check(keys: ["H F D F", "E F"], setup: square, opens: Opens(showing: "Find & Replace", selected: "Find", standardWindow: true)),
+        Check(keys: ["H F D R", "E E"], setup: square, opens: Opens(showing: "Find & Replace", selected: "Replace", standardWindow: true)),
         dialog(["H F D G", "E G"], "Go To"),
         dialog(["H F D S"], "Go To Special"),
 
@@ -190,7 +202,7 @@ struct Check {
         Check(keys: ["H S S", "A S A"], setup: table + [#"select range "A3" of ws"#],
               read: [#"return "" & (value of range "A1" of ws) & (value of range "A2" of ws) & (value of range "A3" of ws) & (value of range "A4" of ws) & ((value of range "B2" of ws) = 1)"#],
               expect: "nameabctrue"),
-        Check(keys: ["H S O", "A S D"], setup: table + [#"select range "A3" of ws"#],
+        Check(keys: ["H S O", "A S D"], setup: [#"set value of range "A1:B4" of ws to {{"name", "amt"}, {"a", 1}, {"c", 3}, {"b", 2}}"#, #"select range "A3" of ws"#],
               read: [#"return "" & (value of range "A1" of ws) & (value of range "A2" of ws) & (value of range "A3" of ws) & (value of range "A4" of ws) & ((value of range "B2" of ws) = 3)"#],
               expect: "namecbatrue"),
         dialog(["H S U", "A S S", "D S"], "Sort", setup: table + [#"select range "A2" of ws"#]),
@@ -204,12 +216,13 @@ struct Check {
               read: [#"return "" & (hidden of row 2 of ws) & (hidden of row 3 of ws) & (hidden of row 4 of ws)"#], expect: "truetruefalse"),
         Check(keys: ["A J"], setup: table + grouped + [#"set hidden of (entire row of range "A2:A3" of ws) to true"#, #"select range "A4" of ws"#],
               read: [#"return "" & (hidden of row 2 of ws) & (hidden of row 3 of ws)"#], expect: "falsefalse"),
-        dialog(["A V V", "D L"], "Validation"),
-        dialog(["A E", "D E"], "Text", setup: [#"set value of range "B2" of ws to "a,b""#, #"select range "B2" of ws"#]),
-        dialog(["A M"], "Duplicates", setup: table + [#"select range "A2" of ws"#]),
-        dialog(["N V", "D P"], "PivotTable", setup: table + [#"select range "A2" of ws"#]),
-        Check(keys: ["N C", "N N", "N Q"], setup: table + [#"select range "A1:B4" of ws"#],
-              read: [#"return "" & (count of chart objects of ws)"#], expect: "1"),
+        dialog(["A V V", "D L"], "Data Validation"),
+        dialog(["A E", "D E"], "Convert Text to Columns Wizard - Step 1 of 3", setup: [#"set value of range "B2" of ws to "a,b""#, #"select range "B2" of ws"#]),
+        dialog(["A M"], "Remove Duplicates", setup: table + [#"select range "A2" of ws"#]),
+        dialog(["N V T", "D P"], "Create PivotTable", setup: table + [#"select range "A2" of ws"#]),
+        Check(keys: ["N C 1"], setup: table + [#"select range "A1:B4" of ws"#], read: chart, expect: "1 chart: column clustered"),
+        Check(keys: ["N N 1"], setup: table + [#"select range "A1:B4" of ws"#], read: chart, expect: "1 chart: line chart"),
+        Check(keys: ["N Q"], setup: table + [#"select range "A1:B4" of ws"#], read: chart, expect: "1 chart: pie chart"),
 
         // Formulas
         Check(keys: ["M P", "T U T"], setup: numbers + [#"select range "D1" of ws"#],
@@ -219,8 +232,8 @@ struct Check {
         Check(keys: ["M A A", "T U A"], setup: numbers + [#"show precedents (range "D1" of ws)"#, #"select range "F5" of ws"#],
               read: [#"return "" & (formula of range "D1" of ws) & (value of range "A1" of ws as integer)"#], expect: "=A1+B11", unverifiable: arrows),
         Check(keys: ["M H"], setup: numbers, read: [#"return "" & (display formulas of window 1 of wb)"#], expect: "true"),
-        dialog(["M N"], "Name"),
-        dialog(["M M D", "I N D"], "Name"),
+        dialog(["M N"], "Name Manager"),
+        dialog(["M M D", "I N D"], "New Name"),
 
         // View, page, print
         Check(keys: ["W F F"], setup: [#"select range "B3" of ws"#],
@@ -229,7 +242,7 @@ struct Check {
               read: [#"return "" & (freeze panes of window 1 of wb) & (split row of window 1 of wb) & (split column of window 1 of wb)"#], expect: "true10"),
         Check(keys: ["W F C"], setup: [#"select range "C5" of ws"#],
               read: [#"return "" & (freeze panes of window 1 of wb) & (split row of window 1 of wb) & (split column of window 1 of wb)"#], expect: "true01"),
-        Check(keys: ["W V G"], setup: square, read: [#"return "" & (display gridlines of window 1 of wb)"#], expect: "false"),
+        Check(keys: ["W V G"], setup: square, read: [#"return "" & (display gridlines of window 1 of wb) & (display headings of window 1 of wb)"#], expect: "falsetrue"),
         dialog(["W Q", "V Z"], "Zoom"),
         Check(keys: ["W J"], setup: [#"set zoom of window 1 of wb to 85"#] + square,
               read: [#"return "" & ((zoom of window 1 of wb) = 100)"#], expect: "true"),
@@ -246,13 +259,13 @@ struct Check {
         Check(keys: ["H S F", "A T", "D F F"], setup: table + [#"autofilter range (range "A1:B4" of ws)"#, #"select range "A1" of ws"#],
               read: [#"return "" & (autofilter mode of ws)"#], expect: "false"),
         Check(keys: ["H 1"], setup: [#"set bold of font object of range "B2:C3" of ws to true"#] + square,
-              read: [#"return "" & (bold of font object of range "C3" of ws)"#], expect: "false"),
-        Check(keys: ["H 3"], setup: [#"set underline of font object of range "B2:C3" of ws to underline style single"#] + square,
-              read: [#"return "" & (underline of font object of range "C3" of ws)"#], expect: "underline style none"),
+              read: [font], expect: "false|false|underline style none"),
+        Check(keys: ["H 3 U"], setup: [#"set underline of font object of range "B2:C3" of ws to underline style single"#] + square,
+              read: [font], expect: "false|false|underline style none"),
         Check(keys: ["H W"], setup: [#"set wrap text of range "B2:C3" of ws to true"#] + square,
               read: [#"return "" & (wrap text of range "C3" of ws)"#], expect: "false"),
         Check(keys: ["W V G"], setup: [#"set display gridlines of window 1 of wb to false"#] + square,
-              read: [#"return "" & (display gridlines of window 1 of wb)"#], expect: "true"),
+              read: [#"return "" & (display gridlines of window 1 of wb) & (display headings of window 1 of wb)"#], expect: "truetrue"),
         Check(keys: ["M H"], setup: numbers + [#"set display formulas of window 1 of wb to true"#],
               read: [#"return "" & (display formulas of window 1 of wb)"#], expect: "false"),
         Check(keys: ["H M C"], setup: [#"merge (range "B2:C2" of ws)"#, #"select range "B2" of ws"#],

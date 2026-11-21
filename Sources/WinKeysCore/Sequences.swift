@@ -1,28 +1,74 @@
+import CryptoKit
 import Foundation
 
 /// How a sequence reaches Excel. Decoded from a sequence's `action` in sequences.json.
 public enum ActionRoute: Equatable, Sendable {
     /// Writes a log line only (tests and placeholders).
     case log
-    /// AppleScript lines run inside `tell application "Microsoft Excel"`, acting on `selection`.
-    case appleScript(lines: [String])
+    /// One of the fixed view commands built into the app (see `BuiltInAction`).
+    case builtIn(BuiltInAction)
     /// An Excel menu bar item by its titles, e.g. ["Format", "Column", "Width..."]. `then`:
     /// buttons, radio buttons or checkboxes to press, in order, in the dialog the item opens.
     case menu(path: [String], then: [String])
-    /// A control on a ribbon tab, by the tab's and the control's titles.
-    case ribbon(tab: String, control: String, use: RibbonUse)
+    /// A control on a ribbon tab, by the tab's and the control's titles. `role`: the
+    /// control's Accessibility role, needed when two controls on the tab share the title.
+    case ribbon(tab: String, control: String, role: String?, use: RibbonUse)
     /// Mac Excel has no equivalent; the entry exists so its letters are still swallowed.
     case unavailable
 
     public var summary: String {
         switch self {
         case .log: "Log only"
-        case .appleScript: "AppleScript"
+        case .builtIn: "Built-in view command"
         case .menu(_, let then): then.isEmpty ? "Menu bar" : "Menu bar, then dialog options"
-        case .ribbon(_, _, .press): "Ribbon button"
-        case .ribbon(_, _, .openMenu): "Ribbon drop-down"
-        case .ribbon(_, _, .chooseItem): "Ribbon drop-down item"
+        case .ribbon(_, _, _, .press): "Ribbon button"
+        case .ribbon(_, _, _, .openMenu): "Ribbon drop-down"
+        case .ribbon(_, _, _, .chooseItem): "Ribbon drop-down item"
         case .unavailable: "None"
+        }
+    }
+
+    /// False for the routes that never touch Excel.
+    public var runsAction: Bool {
+        self != .log && self != .unavailable
+    }
+}
+
+/// The only AppleScript the app ever sends to Excel on a key press: view settings that have
+/// no undoable menu route worth pressing. The sequence file can name one of these; it
+/// cannot supply script text.
+public enum BuiltInAction: String, CaseIterable, Sendable {
+    case toggleFreezePanes, freezeTopRow, freezeFirstColumn, toggleGridlines
+    case zoomTo100, zoomToSelection, toggleShowFormulas
+    case tracePrecedents, traceDependents, removeArrows
+
+    /// Lines run inside `tell application "Microsoft Excel"`.
+    public var script: [String] {
+        switch self {
+        case .toggleFreezePanes:
+            ["set freeze panes of active window to not (freeze panes of active window)"]
+        case .freezeTopRow:
+            ["set freeze panes of active window to false", "set split of active window to false",
+             "set split column of active window to 0", "set split row of active window to 1",
+             "set freeze panes of active window to true"]
+        case .freezeFirstColumn:
+            ["set freeze panes of active window to false", "set split of active window to false",
+             "set split row of active window to 0", "set split column of active window to 1",
+             "set freeze panes of active window to true"]
+        case .toggleGridlines:
+            ["set display gridlines of active window to not (display gridlines of active window)"]
+        case .zoomTo100:
+            ["set zoom of active window to 100"]
+        case .zoomToSelection:
+            ["set zoom of active window to true"]
+        case .toggleShowFormulas:
+            ["set display formulas of active window to not (display formulas of active window)"]
+        case .tracePrecedents:
+            ["show precedents selection"]
+        case .traceDependents:
+            ["show dependents selection"]
+        case .removeArrows:
+            ["clear arrows active sheet"]
         }
     }
 }
@@ -37,20 +83,22 @@ public enum RibbonUse: Equatable, Sendable {
 
 public struct SequenceAction: Codable, Equatable, Sendable {
     public let type: String
-    public var script: [String]?
+    public var builtin: String?
     public var menu: [String]?
     public var then: [String]?
     public var tab: String?
     public var control: String?
+    public var role: String?
     public var item: String?
     public var opensMenu: Bool?
 
     public init(
-        type: String, script: [String]? = nil, menu: [String]? = nil, then: [String]? = nil,
-        tab: String? = nil, control: String? = nil, item: String? = nil, opensMenu: Bool? = nil
+        type: String, builtin: String? = nil, menu: [String]? = nil, then: [String]? = nil,
+        tab: String? = nil, control: String? = nil, role: String? = nil, item: String? = nil, opensMenu: Bool? = nil
     ) {
         self.type = type
-        self.script = script
+        self.builtin = builtin
+        self.role = role
         self.menu = menu
         self.then = then
         self.tab = tab
@@ -70,17 +118,17 @@ public struct SequenceAction: Codable, Equatable, Sendable {
             return .log
         case "none":
             return .unavailable
-        case "applescript":
-            return filled(script).map { .appleScript(lines: $0) }
+        case "builtin":
+            return builtin.flatMap(BuiltInAction.init(rawValue:)).map { .builtIn($0) }
         case "menu":
             if then != nil, filled(then) == nil { return nil }
             return filled(menu).map { .menu(path: $0, then: then ?? []) }
         case "ribbon":
-            guard let tab, let control, !tab.isEmpty, !control.isEmpty else { return nil }
+            guard let tab, let control, !tab.isEmpty, !control.isEmpty, role?.isEmpty != true else { return nil }
             switch (item, opensMenu ?? false) {
-            case (nil, false): return .ribbon(tab: tab, control: control, use: .press)
-            case (nil, true): return .ribbon(tab: tab, control: control, use: .openMenu)
-            case (let item?, false) where !item.isEmpty: return .ribbon(tab: tab, control: control, use: .chooseItem(item))
+            case (nil, false): return .ribbon(tab: tab, control: control, role: role, use: .press)
+            case (nil, true): return .ribbon(tab: tab, control: control, role: role, use: .openMenu)
+            case (let item?, false) where !item.isEmpty: return .ribbon(tab: tab, control: control, role: role, use: .chooseItem(item))
             default: return nil
             }
         default:
@@ -139,6 +187,71 @@ extension KeySequence {
     public var firedMessage: String {
         enabled ? name : "Not available: \(name)"
     }
+
+    /// True when typing this sequence makes the app do something in Excel.
+    public var runsAction: Bool {
+        enabled && action.route?.runsAction == true
+    }
+
+    /// Identifies exactly what this entry does: its keys and every field of its action
+    /// (for a built-in, the script behind the name too). A self-test result only counts
+    /// for the entry it was earned by, so any edit to the action changes this.
+    public var fingerprint: String {
+        var parts = ["keys=" + keys.joined(separator: " "), "type=" + action.type]
+        func add(_ field: String, _ values: [String]?) {
+            if let values { parts.append(field + "=" + values.joined(separator: "\u{1F}")) }
+        }
+        add("builtin", action.builtin.map { [$0] })
+        add("menu", action.menu)
+        add("then", action.then)
+        add("tab", action.tab.map { [$0] })
+        add("control", action.control.map { [$0] })
+        add("role", action.role.map { [$0] })
+        add("item", action.item.map { [$0] })
+        add("opensMenu", action.opensMenu.map { [String($0)] })
+        if case .builtIn(let builtIn)? = action.route { add("script", builtIn.script) }
+        return SHA256.hash(data: Data(parts.joined(separator: "\u{1E}").utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// What the self-test found, as written to Resources/selftest-results.json. The app runs
+/// a sequence only if this holds a passing record for the entry exactly as loaded.
+public struct SelfTestResults: Codable, Equatable, Sendable {
+    public struct Record: Codable, Equatable, Sendable {
+        public var keys: String
+        public var fingerprint: String
+        public var result: String
+        public var detail: String
+
+        public init(keys: String, fingerprint: String, result: String, detail: String) {
+            self.keys = keys
+            self.fingerprint = fingerprint
+            self.result = result
+            self.detail = detail
+        }
+    }
+
+    public static let passed = "pass", dialogVerified = "dialog verified"
+
+    public var records: [Record]
+    /// The parts of SELFTEST.md that are not per sequence (workbook lists, KeyTip table...), by heading.
+    public var notes: [String: [String]]
+
+    public init(records: [Record] = [], notes: [String: [String]] = [:]) {
+        self.records = records
+        self.notes = notes
+    }
+
+    /// The record earned by this entry as it is now, if there is one.
+    public func record(for sequence: KeySequence) -> Record? {
+        let keys = sequence.keys.joined(separator: " "), fingerprint = sequence.fingerprint
+        return records.first { $0.keys == keys && $0.fingerprint == fingerprint }
+    }
+
+    public func passes(_ sequence: KeySequence) -> Bool {
+        let result = record(for: sequence)?.result
+        return result == Self.passed || result == Self.dialogVerified
+    }
 }
 
 public enum SequenceFileError: Error, Equatable, CustomStringConvertible {
@@ -173,9 +286,22 @@ public struct SequenceTable: Sendable {
     /// ("H", "H O"). Only the hint panel uses them.
     public let groups: [String: String]
 
-    private init(unchecked sequences: [KeySequence]) {
+    private init(unchecked sequences: [KeySequence], groups: [String: String] = [:]) {
         self.sequences = sequences
-        groups = [:]
+        self.groups = groups
+    }
+
+    public static let untestedReason = "No passing self-test result for this action as it is now written"
+
+    /// The table the app actually uses: an entry stays on only if the self-test passed
+    /// exactly this entry. Everything else is recognised but never run.
+    public func gated(by results: SelfTestResults?) -> SequenceTable {
+        SequenceTable(unchecked: sequences.map { sequence in
+            guard sequence.enabled, results?.passes(sequence) != true else { return sequence }
+            return KeySequence(
+                keys: sequence.keys, name: sequence.name, action: sequence.action, enabled: false,
+                reason: Self.untestedReason, tips: sequence.tips)
+        }, groups: groups)
     }
 
     public init(sequences: [KeySequence], groups: [String: String] = [:]) throws {

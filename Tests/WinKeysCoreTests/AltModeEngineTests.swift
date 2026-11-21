@@ -791,6 +791,187 @@ extension AltModeEngine {
 }
 
 /// When interception stops while a swallowed key is still held, only that key is still handled.
+/// While a fired sequence's action is still running in Excel, fresh key presses must not get there first.
+@Suite struct ActionHold {
+    private let downArrow: UInt16 = 125
+
+    private func engine() throws -> AltModeEngine {
+        let menu = SequenceAction(type: "menu", menu: ["Edit", "Clear", "Contents"])
+        let table = try SequenceTable(sequences: [
+            KeySequence(keys: ["E", "A"], name: "runs", action: menu, enabled: true),
+            KeySequence(keys: ["E", "S"], name: "off", action: menu, enabled: false, reason: "untested"),
+            KeySequence(keys: ["E", "V"], name: "log only", action: SequenceAction(type: "log"), enabled: true),
+            KeySequence(keys: ["E", "X"], name: "no Mac equivalent", action: SequenceAction(type: "none"), enabled: false, reason: "none"),
+        ])
+        var engine = AltModeEngine(table: table)
+        _ = engine.setExcelFrontmost(true)
+        return engine
+    }
+
+    /// Fires "E A" with its last key at 0.3.
+    private func holding() throws -> AltModeEngine {
+        var engine = try engine()
+        _ = engine.tapOption(at: 0)
+        _ = engine.type("E", at: 0.2)
+        _ = engine.release("E", at: 0.25)
+        let fired = engine.type("A", at: 0.3)
+        #expect(fired == AltModeEngine.Result(swallow: true, event: .fired(engine.table.sequences[0])))
+        #expect(engine.isHoldingForAction)
+        _ = engine.release("A", at: 0.35)
+        return engine
+    }
+
+    @Test func keysTypedWhileTheActionRunsAreSwallowedNotKeptForLater() throws {
+        var engine = try holding()
+        #expect(engine.press(downArrow, at: 0.4) == swallowed)
+        #expect(engine.handle(.keyDown(keyCode: downArrow, characters: "", isRepeat: true, modifiers: []), at: 0.5) == swallowed)
+        #expect(engine.handle(.keyUp(keyCode: downArrow), at: 0.6) == swallowed)
+        #expect(engine.type("X", at: 0.7) == swallowed)
+        #expect(engine.isHoldingForAction)
+        engine.actionFinished()
+        // Nothing is replayed: the next key is simply ordinary typing again.
+        #expect(!engine.isHoldingForAction)
+        #expect(engine.press(downArrow, at: 0.8) == .pass)
+        #expect(engine.type("H", at: 0.9) == .pass)
+    }
+
+    @Test func theHoldEndsWhenTheAppReportsTheActionFinishedWhetherItWorkedOrNot() throws {
+        var engine = try holding()
+        engine.actionFinished()
+        #expect(engine.press(downArrow, at: 0.31) == .pass)
+    }
+
+    @Test func aKeyStillDownWhenTheActionFinishesStaysSwallowedUntilReleased() throws {
+        var engine = try holding()
+        #expect(engine.press(downArrow, at: 0.4) == swallowed)
+        engine.actionFinished()
+        #expect(engine.handle(.keyDown(keyCode: downArrow, characters: "", isRepeat: true, modifiers: []), at: 0.5) == swallowed)
+        #expect(engine.type("H", at: 0.55) == .pass)
+        #expect(engine.handle(.keyUp(keyCode: downArrow), at: 0.6) == swallowed)
+        #expect(engine.press(downArrow, at: 0.7) == .pass)
+    }
+
+    @Test func theHoldEndsByTimeEvenIfTheAppNeverReports() throws {
+        var engine = try holding()
+        #expect(engine.actionHoldLimit == 2)
+        #expect(engine.type("H", at: 2.29) == swallowed)
+        _ = engine.release("H", at: 2.295)
+        #expect(engine.type("H", at: 2.3) == .pass)
+        #expect(!engine.isHoldingForAction)
+    }
+
+    @Test func theHoldNeverOutlivesItsLimitWhateverIsTyped() throws {
+        var engine = try holding()
+        var time = 0.4
+        while time < 2.3 {
+            #expect(engine.type("X", at: time) == swallowed)
+            _ = engine.release("X", at: time + 0.01)
+            #expect(engine.handle(.otherActivity, at: time + 0.02) == .pass)
+            time += 0.1
+        }
+        #expect(engine.type("X", at: 2.31) == .pass)
+    }
+
+    @Test func modifierEventsAreNeverSwallowedAndAnOptionTapDoesNotStartAltMode() throws {
+        var engine = try holding()
+        let shift = engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: [.shift]), at: 0.4)
+        #expect(shift == .pass)
+        _ = engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: []), at: 0.45)
+        #expect(engine.optionDown(at: 0.5) == .pass)
+        #expect(engine.optionUp(at: 0.6) == .pass)
+        #expect(!engine.isInAltMode)
+        #expect(engine.isHoldingForAction)
+        #expect(engine.type("E", at: 0.7) == swallowed)
+        // Caps Lock, Fn and Globe type nothing, so they pass even as key-downs.
+        #expect(engine.press(57, at: 0.75) == .pass)
+        #expect(engine.isHoldingForAction)
+    }
+
+    @Test func optionHeldWhenTheHoldEndsIsNotATap() throws {
+        var engine = try holding()
+        _ = engine.optionDown(at: 0.5)
+        engine.actionFinished()
+        #expect(engine.optionUp(at: 0.6) == .pass)
+        #expect(!engine.isInAltMode)
+        // A whole tap after the hold works as always.
+        _ = engine.tapOption(at: 1)
+        #expect(engine.isInAltMode)
+    }
+
+    @Test func escEndsTheHoldAndIsNotPassedToExcel() throws {
+        var engine = try holding()
+        #expect(engine.press(KeyCode.escape, at: 0.4) == swallowed)
+        #expect(!engine.isHoldingForAction)
+        #expect(engine.handle(.keyUp(keyCode: KeyCode.escape), at: 0.45) == swallowed)
+        #expect(engine.type("H", at: 0.5) == .pass)
+    }
+
+    @Test func shortcutsAreHeldBackTooAndDoNotEndTheHold() throws {
+        var engine = try holding()
+        #expect(engine.type("V", at: 0.4, modifiers: [.command]) == swallowed)
+        #expect(engine.isHoldingForAction)
+        _ = engine.release("V", at: 0.45)
+        engine.actionFinished()
+        #expect(engine.type("V", at: 0.5, modifiers: [.command]) == .pass)
+    }
+
+    @Test func aClickPassesAndDoesNotEndTheHold() throws {
+        var engine = try holding()
+        #expect(engine.handle(.mouseDown, at: 0.4) == .pass)
+        #expect(engine.isHoldingForAction)
+        #expect(engine.type("H", at: 0.5) == swallowed)
+    }
+
+    @Test func pauseAppSwitchAndTapInterruptionClearTheHold() throws {
+        var paused = try holding()
+        #expect(paused.setPaused(true) == nil)
+        _ = paused.setPaused(false)
+        #expect(!paused.isHoldingForAction)
+        #expect(paused.type("H", at: 0.5) == .pass)
+
+        var switched = try holding()
+        #expect(switched.setExcelFrontmost(false) == nil)
+        _ = switched.setExcelFrontmost(true)
+        #expect(!switched.isHoldingForAction)
+        #expect(switched.type("H", at: 0.5) == .pass)
+
+        var interrupted = try holding()
+        #expect(interrupted.tapInterrupted(at: 0.4) == nil)
+        #expect(!interrupted.isHoldingForAction)
+        #expect(interrupted.type("H", at: 0.5) == .pass)
+    }
+
+    @Test func sequencesThatRunNothingDoNotHold() throws {
+        for (last, name) in [("S", "off"), ("V", "log only"), ("X", "no Mac equivalent")] {
+            var engine = try engine()
+            _ = engine.tapOption(at: 0)
+            _ = engine.type("E", at: 0.2)
+            let fired = engine.type(last, at: 0.3)
+            #expect(fired.swallow)
+            if case .fired(let sequence)? = fired.event { #expect(sequence.name == name) } else { Issue.record("\(name) did not fire") }
+            #expect(!engine.isHoldingForAction, "\(name) must not hold")
+            _ = engine.release(last, at: 0.35)
+            #expect(engine.type("H", at: 0.4) == .pass)
+        }
+    }
+
+    @Test func reportingAFinishedActionOutsideAHoldChangesNothing() throws {
+        var engine = try engine()
+        engine.actionFinished()
+        _ = engine.tapOption(at: 0)
+        engine.actionFinished()
+        #expect(engine.isInAltMode)
+        #expect(engine.type("E", at: 0.2).swallow)
+        #expect(engine.isInAltMode)
+    }
+
+    @Test func theEventTapIsNotKeptOnByAHoldAfterLeavingExcel() throws {
+        var engine = try holding()
+        _ = engine.setExcelFrontmost(false)
+        #expect(!engine.wantsEvents(at: 0.5))
+    }
+}
+
 @Suite struct HeldKeyDrain {
     private func engineHoldingSwallowedH() throws -> AltModeEngine {
         var engine = try makeEngine()

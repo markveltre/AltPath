@@ -81,8 +81,11 @@ private func json(_ entries: String) -> Data {
     @Test func rejectsUnusableActions() {
         let bad = [
             #"{ "type": "teleport" }"#,
-            #"{ "type": "applescript" }"#,
-            #"{ "type": "applescript", "script": [] }"#,
+            #"{ "type": "applescript", "script": ["clear range selection"] }"#,
+            #"{ "type": "builtin" }"#,
+            #"{ "type": "builtin", "builtin": "eraseEverything" }"#,
+            #"{ "type": "builtin", "script": ["clear range selection"] }"#,
+            #"{ "type": "ribbon", "tab": "Home", "control": "Format", "role": "" }"#,
             #"{ "type": "menu", "menu": ["Edit", ""] }"#,
             #"{ "type": "menu", "menu": ["Edit", "Delete..."], "then": [] }"#,
             #"{ "type": "menu", "menu": ["Edit", "Delete..."], "then": ["Entire row", ""] }"#,
@@ -106,22 +109,49 @@ private func json(_ entries: String) -> Data {
     @Test func eachActionTypeChoosesItsRoute() {
         #expect(SequenceAction(type: "log").route == .log)
         #expect(SequenceAction(type: "none").route == .unavailable)
-        #expect(SequenceAction(type: "applescript", script: ["autofit (entire column of selection)"]).route
-            == .appleScript(lines: ["autofit (entire column of selection)"]))
+        #expect(SequenceAction(type: "builtin", builtin: "freezeTopRow").route == .builtIn(.freezeTopRow))
         #expect(SequenceAction(type: "menu", menu: ["Format", "Cells..."]).route == .menu(path: ["Format", "Cells..."], then: []))
         #expect(SequenceAction(type: "menu", menu: ["Edit", "Paste Special..."], then: ["Values", "OK"]).route
             == .menu(path: ["Edit", "Paste Special..."], then: ["Values", "OK"]))
         #expect(SequenceAction(type: "ribbon", tab: "Home", control: "Comma Style").route
-            == .ribbon(tab: "Home", control: "Comma Style", use: .press))
+            == .ribbon(tab: "Home", control: "Comma Style", role: nil, use: .press))
+        #expect(SequenceAction(type: "ribbon", tab: "Home", control: "Format", role: "AXCheckBox").route
+            == .ribbon(tab: "Home", control: "Format", role: "AXCheckBox", use: .press))
         #expect(SequenceAction(type: "ribbon", tab: "Home", control: "Shading", opensMenu: true).route
-            == .ribbon(tab: "Home", control: "Shading", use: .openMenu))
+            == .ribbon(tab: "Home", control: "Shading", role: nil, use: .openMenu))
         #expect(SequenceAction(type: "ribbon", tab: "Home", control: "Borders", item: "All Borders").route
-            == .ribbon(tab: "Home", control: "Borders", use: .chooseItem("All Borders")))
+            == .ribbon(tab: "Home", control: "Borders", role: nil, use: .chooseItem("All Borders")))
     }
 
     @Test func fieldsOfAnotherTypeDoNotChangeTheRoute() {
-        #expect(SequenceAction(type: "applescript", script: ["x"], menu: ["Edit"]).route == .appleScript(lines: ["x"]))
-        #expect(SequenceAction(type: "menu", script: ["x"]).route == nil)
+        #expect(SequenceAction(type: "builtin", builtin: "zoomTo100", menu: ["Edit"]).route == .builtIn(.zoomTo100))
+        #expect(SequenceAction(type: "menu", builtin: "zoomTo100").route == nil)
+    }
+
+    /// The sequence file can only name a built-in; whatever text it carries is never run.
+    @Test func theOnlyScriptsAreTheBuiltInOnesAndTheyOnlyTouchTheView() {
+        #expect(BuiltInAction.allCases.count == 10)
+        for builtIn in BuiltInAction.allCases {
+            #expect(!builtIn.script.isEmpty)
+            for line in builtIn.script {
+                let viewOnly = line.contains("of active window") || line.hasPrefix("show precedents") || line.hasPrefix("show dependents") || line.hasPrefix("clear arrows")
+                #expect(viewOnly, "\(builtIn): \(line)")
+                for word in ["save", "close", "delete", "open ", "do shell", "value of", "formula of"] {
+                    #expect(!line.contains(word), "\(builtIn): \(line)")
+                }
+            }
+        }
+    }
+
+    @Test func onlyRealActionsCountAsRunningSomething() {
+        func sequence(_ action: SequenceAction, enabled: Bool) -> KeySequence {
+            KeySequence(keys: ["H"], name: "x", action: action, enabled: enabled)
+        }
+        #expect(sequence(SequenceAction(type: "menu", menu: ["Edit", "Clear", "All"]), enabled: true).runsAction)
+        #expect(sequence(SequenceAction(type: "builtin", builtin: "zoomTo100"), enabled: true).runsAction)
+        #expect(!sequence(SequenceAction(type: "menu", menu: ["Edit", "Clear", "All"]), enabled: false).runsAction)
+        #expect(!sequence(SequenceAction(type: "log"), enabled: true).runsAction)
+        #expect(!sequence(SequenceAction(type: "none"), enabled: false).runsAction)
     }
 
     @Test func scriptIsWrappedForExcelWithATimeout() {
@@ -219,23 +249,21 @@ private func json(_ entries: String) -> Data {
         }
     }
 
-    /// The safety gate: a sequence may only be switched on if the self-test passed it,
-    /// through the route it still uses.
-    @Test func everyEnabledSequencePassedTheSelfTest() throws {
-        let report = try String(contentsOf: Self.root.appendingPathComponent("SELFTEST.md"), encoding: .utf8)
-        var results: [String: (route: String, result: String)] = [:]
-        for line in report.split(separator: "\n") where line.hasPrefix("| ") {
-            let cells = line.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
-            if cells.count >= 6 { results[cells[1]] = (cells[3], cells[4]) }
-        }
+    /// The safety gate, checked the way the app checks it at launch: an entry is on only
+    /// if the results file holds a pass earned by exactly this entry.
+    @Test func everyEnabledSequenceHasAPassForExactlyThisEntry() throws {
         let table = try table()
+        let results = try JSONDecoder().decode(
+            SelfTestResults.self, from: Data(contentsOf: Self.root.appendingPathComponent("Resources/selftest-results.json")))
         #expect(table.sequences.contains { $0.enabled })
-        for sequence in table.sequences where sequence.enabled {
-            let keys = sequence.keys.joined(separator: " ")
-            let row = results[keys]
-            #expect(row?.result == "pass" || row?.result == "dialog verified", "\(keys) is on but SELFTEST.md says \(row?.result ?? "nothing")")
-            #expect(row?.route == sequence.action.route?.summary, "\(keys) changed route since its self-test")
-        }
+        let unproven = table.sequences.filter { $0.enabled && !results.passes($0) }.map { $0.keys.joined(separator: " ") }
+        #expect(unproven.isEmpty, "on without a passing self-test for the entry as it is now: \(unproven)")
+        #expect(table.gated(by: results).sequences.map(\.enabled) == table.sequences.map(\.enabled))
+    }
+
+    @Test func theBuildScriptShipsTheResultsFileTheAppConsults() throws {
+        let script = try String(contentsOf: Self.root.appendingPathComponent("build.sh"), encoding: .utf8)
+        #expect(script.contains("cp Resources/selftest-results.json \"$APP/Contents/Resources/selftest-results.json\""))
     }
 
     @Test func everyStepOnTheWayHasHintsWithRealNames() throws {
@@ -256,5 +284,88 @@ private func json(_ entries: String) -> Data {
         for sequence in table.sequences {
             #expect(table.hints(after: sequence.keys).isEmpty)
         }
+    }
+}
+
+@Suite struct SelfTestGate {
+    private let paste = KeySequence(
+        keys: ["H", "V", "V"], name: "Paste values",
+        action: SequenceAction(type: "menu", menu: ["Edit", "Paste Special..."], then: ["Values", "OK"]), enabled: true)
+
+    private func results(_ sequence: KeySequence, _ result: String = "pass") -> SelfTestResults {
+        SelfTestResults(records: [.init(keys: sequence.keys.joined(separator: " "), fingerprint: sequence.fingerprint, result: result, detail: "")])
+    }
+
+    private func edited(_ change: (inout SequenceAction) -> Void, keys: [String]? = nil) -> KeySequence {
+        var action = paste.action
+        change(&action)
+        return KeySequence(keys: keys ?? paste.keys, name: paste.name, action: action, enabled: true)
+    }
+
+    @Test func aPassSwitchesOnOnlyTheEntryItWasEarnedBy() throws {
+        let passed = results(paste)
+        #expect(passed.passes(paste))
+        #expect(try SequenceTable(sequences: [paste]).gated(by: passed).sequences[0].enabled)
+        // The name and the hints are not part of what the action does.
+        #expect(passed.passes(KeySequence(keys: paste.keys, name: "Other label", action: paste.action, enabled: true, tips: ["Home", "Paste"])))
+    }
+
+    @Test func anyEditToTheActionOrKeysVoidsThePass() throws {
+        let passed = results(paste)
+        let changes: [KeySequence] = [
+            edited { $0.menu = ["Edit", "Paste"] },
+            edited { $0.then = ["Formulas", "OK"] },
+            edited { $0.then = ["Values"] },
+            edited { $0.then = nil },
+            edited { $0 = SequenceAction(type: "ribbon", tab: "Home", control: "Paste") },
+            edited { $0 = SequenceAction(type: "builtin", builtin: "zoomTo100") },
+            edited({ _ in }, keys: ["H", "V", "X"]),
+        ]
+        for changed in changes {
+            #expect(!passed.passes(changed), "\(changed.action)")
+            let gated = try SequenceTable(sequences: [changed]).gated(by: passed).sequences[0]
+            #expect(!gated.enabled)
+            #expect(gated.reason == SequenceTable.untestedReason)
+            #expect(!gated.runsAction)
+            #expect(gated.firedMessage == "Not available: Paste values")
+        }
+    }
+
+    @Test func everyActionFieldIsPartOfTheFingerprint() {
+        let ribbon = KeySequence(
+            keys: ["H", "B", "A"], name: "x",
+            action: SequenceAction(type: "ribbon", tab: "Home", control: "Borders", item: "All Borders"), enabled: true)
+        var seen: Set<String> = [ribbon.fingerprint, paste.fingerprint]
+        let variants: [(inout SequenceAction) -> Void] = [
+            { $0.tab = "Insert" }, { $0.control = "Shading" }, { $0.role = "AXMenuButton" }, { $0.item = "No Border" },
+            { $0.item = nil }, { $0.item = nil; $0.opensMenu = true }, { $0.item = nil; $0.opensMenu = false },
+        ]
+        for change in variants {
+            var action = ribbon.action
+            change(&action)
+            let fingerprint = KeySequence(keys: ribbon.keys, name: "x", action: action, enabled: true).fingerprint
+            #expect(seen.insert(fingerprint).inserted, "\(action)")
+        }
+        #expect(ribbon.fingerprint == KeySequence(keys: ribbon.keys, name: "y", action: ribbon.action, enabled: false).fingerprint)
+    }
+
+    @Test func onlyAPassOrAVerifiedDialogCounts() throws {
+        for result in ["FAIL", "unverified", "not run", ""] {
+            #expect(!results(paste, result).passes(paste))
+        }
+        #expect(results(paste, "dialog verified").passes(paste))
+        // No results file at all: nothing runs.
+        let table = try SequenceTable(sequences: [paste])
+        #expect(!table.gated(by: nil).sequences[0].enabled)
+        #expect(!table.gated(by: SelfTestResults()).sequences[0].enabled)
+    }
+
+    @Test func gatingLeavesSwitchedOffEntriesAndTheirReasonsAlone() throws {
+        let off = KeySequence(keys: ["M", "P"], name: "Trace", action: SequenceAction(type: "builtin", builtin: "tracePrecedents"), enabled: false, reason: "unverifiable")
+        let table = try SequenceTable(sequences: [paste, off], groups: ["H": "Home"])
+        let gated = table.gated(by: results(off))
+        #expect(gated.sequences[1] == off)
+        #expect(gated.groups == ["H": "Home"])
+        #expect(gated.lookup(["H", "V", "V"]) != .invalid)
     }
 }

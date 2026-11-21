@@ -19,8 +19,8 @@ enum ActionRunner {
         case .log, .unavailable:
             return .done
 
-        case .appleScript(let lines):
-            switch runAppleScript(ExcelScript.source(lines: lines, requireActiveWorkbook: requireWorkbook)) {
+        case .builtIn(let builtIn):
+            switch runAppleScript(ExcelScript.source(lines: builtIn.script, requireActiveWorkbook: requireWorkbook)) {
             case .success: return .done
             case .failure(let failure): return .failed(failure.message)
             }
@@ -28,12 +28,20 @@ enum ActionRunner {
         case .menu(let path, let then):
             return pressing(excelPID: excelPID, requireWorkbook: requireWorkbook) {
                 try ExcelAX.pressMenu(excelPID, path: path)
-                for title in then { try ExcelAX.pressInDialog(excelPID, title: title) }
+                do {
+                    for title in then { try ExcelAX.pressInDialog(excelPID, title: title) }
+                } catch {
+                    // The dialog this action opened must not stay behind half-used: Return
+                    // in it would do whatever its default is.
+                    let closed = ExcelAX.dismissDialog(excelPID)
+                    let why = (error as? AXFailure)?.message ?? String(describing: error)
+                    throw AXFailure(message: why + (closed ? "; the dialog it had opened was cancelled" : "; ATTENTION: its dialog could not be closed"))
+                }
             }
 
-        case .ribbon(let tab, let control, let use):
+        case .ribbon(let tab, let control, let role, let use):
             return pressing(excelPID: excelPID, requireWorkbook: requireWorkbook) {
-                try ExcelAX.pressRibbon(excelPID, tab: tab, control: control, use: use)
+                try ExcelAX.pressRibbon(excelPID, tab: tab, control: control, role: role, use: use)
             }
         }
     }
@@ -46,6 +54,8 @@ enum ActionRunner {
                 return .failed(ExcelScript.wrongWorkbookMarker)
             }
         }
+        // Whatever dialog is open after this point was opened by the action itself.
+        guard ExcelAX.openDialog(excelPID) == nil else { return .failed("A dialog is already open in Excel") }
         do {
             try body()
             return .done

@@ -43,6 +43,7 @@ public enum AltEvent: Equatable, Sendable {
 /// The rule behind every exit from Alt mode: unless the user clearly said "I'm done"
 /// (Esc, a mouse click, a Cmd/Ctrl shortcut, switching app, Pause, or the idle timeout),
 /// the keys that follow are swallowed for a short cooldown instead of reaching the cell.
+/// And while a fired sequence's action is still running, fresh key presses are swallowed.
 public struct AltModeEngine: Sendable {
     public enum Input: Equatable, Sendable {
         /// A modifier key went down or up. `modifiers` is what is held after the change;
@@ -103,6 +104,10 @@ public struct AltModeEngine: Sendable {
         /// key presses are swallowed until `until`. `optionHeld`: it ended by pressing Option,
         /// which is still down; the normal cooldown starts when Option is released.
         case cooldown(until: TimeInterval, optionHeld: Bool)
+        /// A sequence has fired and its action is still working in Excel. Fresh key presses
+        /// are swallowed (not kept for later) so they cannot land before the action does.
+        /// Ends when the app reports the action finished, on Esc, or at `until`.
+        case actionHold(until: TimeInterval)
     }
 
     public var table: SequenceTable
@@ -113,6 +118,8 @@ public struct AltModeEngine: Sendable {
     public let optionHoldBound: TimeInterval = 3
     /// How long a swallowed key is remembered without hearing from it (repeat or key-up).
     public let swallowedKeyLifetime: TimeInterval = 3
+    /// Longest keys are held back for a running action, whatever the app reports.
+    public let actionHoldLimit: TimeInterval = 2
 
     public private(set) var isPaused = false
     public private(set) var isExcelFrontmost = false
@@ -145,6 +152,16 @@ public struct AltModeEngine: Sendable {
 
     public var isInAltMode: Bool {
         if case .altMode = state { true } else { false }
+    }
+
+    public var isHoldingForAction: Bool {
+        if case .actionHold = state { true } else { false }
+    }
+
+    /// The app calls this when the action of the sequence that just fired has ended,
+    /// whether it worked, failed or was never started.
+    public mutating func actionFinished() {
+        if case .actionHold = state { state = .idle }
     }
 
     public mutating func setPaused(_ paused: Bool) -> AltEvent? {
@@ -194,6 +211,7 @@ public struct AltModeEngine: Sendable {
         }
 
         if case .cooldown(let until, _) = state, now >= until { state = .idle }
+        if case .actionHold(let until) = state, now >= until { state = .idle }
 
         if let expired = expireIfIdle(at: now) {
             // This input found Alt mode still open (the idle timer had not run yet), so the
@@ -252,6 +270,8 @@ public struct AltModeEngine: Sendable {
             // A click is a clear "I'm done": straight to idle from any state, cooldown included.
             // If Option is still down, what follows is plain Option+key, and its release is
             // not a tap because arming needs an Option press.
+            // Not so while an action is running: the click says nothing about that.
+            if isHoldingForAction { return .pass }
             let wasInAltMode = isInAltMode
             state = .idle
             return Result(swallow: false, event: wasInAltMode ? .cancelled(.mouseClick) : nil)
@@ -284,7 +304,7 @@ public struct AltModeEngine: Sendable {
             }
             return nil
 
-        case .cooldown(_, optionHeld: false):
+        case .cooldown(_, optionHeld: false), .actionHold:
             return nil
 
         case .optionDown(let since):
@@ -357,6 +377,14 @@ public struct AltModeEngine: Sendable {
             if keyCode == KeyCode.escape { state = .idle }
             return .swallowed
 
+        case .actionHold:
+            // Shortcuts are held back too: Cmd+V landing before a delete has finished
+            // would paste in the wrong place.
+            if KeyCode.nonTyping.contains(keyCode) { return .pass }
+            swallowedKeys[keyCode] = now
+            if keyCode == KeyCode.escape { state = .idle }
+            return .swallowed
+
         case .altMode(let typed, _):
             if KeyCode.nonTyping.contains(keyCode) { return .pass }
             if isShortcut {
@@ -380,7 +408,7 @@ public struct AltModeEngine: Sendable {
             let sequence = typed + [key]
             switch table.lookup(sequence) {
             case .complete(let match):
-                state = .idle
+                state = match.runsAction ? .actionHold(until: now + actionHoldLimit) : .idle
                 return Result(swallow: true, event: .fired(match))
             case .prefix(let nextKeys):
                 state = .altMode(typed: sequence, lastActivity: now)
