@@ -1,14 +1,14 @@
 # Self-test results
 
-Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 4:52 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
+Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 5:04 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
 Every action was run through the same code the keyboard uses, on a scratch workbook the test created itself. This page is written from `Resources/selftest-results.json`, the file the app itself consults: a sequence is only switched on if that file holds a pass for the entry exactly as it is written in `sequences.json`.
 
 - Open workbooks before: Book1
-- Scratch workbook created by the test: Book5
+- Scratch workbook created by the test: Book11
 - Open workbooks after: Book1
 - The scratch workbook was closed without saving and the list of open workbooks is unchanged.
 - Hint panel and KeyTip overlay: OK: panel shown=true, overlay shown=true with 42 badges, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, a hint window became key or the app became active=false, flash hid itself=true
-- Totals: 7 FAIL, 75 dialog verified, 112 located, 79 not run, 130 pass, 12 unverified
+- Totals: 7 FAIL, 93 dialog verified, 112 located, 75 not run, 132 pass, 12 unverified
 
 What the results mean: **pass** = the effect was read back from the scratch workbook, was right, was not there before the action, and (for everything Excel can undo) Edit > Undo put the sheet back as it was. **dialog verified** = the expected dialog, menu or edit box opened and was closed again without changing anything. **unverified** = the action ran without an error and changed no cell, but Excel offers no way to read its effect back. **FAIL**, **unverified** and **not run** = the sequence stays switched off.
 
@@ -387,13 +387,29 @@ What the results mean: **pass** = the effect was read back from the scratch work
 | J I D | Draw (drawing mode) | Ribbon button | located | "Draw" found exactly once on the Draw tab; not pressed |
 | J I A | Add Pen | Ribbon drop-down | located | "Add" found exactly once on the Draw tab; not pressed |
 | J I T | Draw with Touch (Mac: Draw with Trackpad) | Ribbon button | located | "Draw with Trackpad" found exactly once on the Draw tab; not pressed |
-| H L H | Highlight Cells Rules | Ribbon drop-down item | not run | No check has been written for this drop-down item |
-| H L T | Top/Bottom Rules | Ribbon drop-down item | not run | No check has been written for this drop-down item |
-| H L D | Data Bars | Ribbon drop-down item | not run | No check has been written for this drop-down item |
-| H L S | Color Scales | Ribbon drop-down item | not run | No check has been written for this drop-down item |
-| H L I | Icon Sets | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H L H G | Highlight Cells Rules: Greater Than | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L H L | Highlight Cells Rules: Less Than | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L H B | Highlight Cells Rules: Between | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L H E | Highlight Cells Rules: Equal To | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L H T | Highlight Cells Rules: Text that Contains | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L H A | Highlight Cells Rules: A Date Occurring | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L H D | Highlight Cells Rules: Duplicate Values | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L H M | Highlight Cells Rules: More Rules | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L T T | Top/Bottom Rules: Top 10 Items | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L T P | Top/Bottom Rules: Top 10 % | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L T B | Top/Bottom Rules: Bottom 10 Items | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L T O | Top/Bottom Rules: Bottom 10 % | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L T A | Top/Bottom Rules: Above Average | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L T V | Top/Bottom Rules: Below Average | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L T M | Top/Bottom Rules: More Rules | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L D M | Data Bars: More Rules | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L S M | Color Scales: More Rules | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L I M | Icon Sets: More Rules | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L C S | Clear Rules: Clear Rules from Selected Cells | Ribbon drop-down item | pass | read back "0" (before: "1"); "Undo Conditional Formatting" put the sheet back |
+| H L C E | Clear Rules: Clear Rules from Entire Sheet | Ribbon drop-down item | pass | read back "0" (before: "1"); "Undo Conditional Formatting" put the sheet back |
+| H L C T | Clear Rules: Clear Rules from This Table | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H L C P | Clear Rules: Clear Rules from This PivotTable | Ribbon drop-down item | not run | No check has been written for this drop-down item |
 | H L N | New conditional formatting rule | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
-| H L C | Clear Rules | Ribbon drop-down item | not run | No check has been written for this drop-down item |
 | H L R | Manage conditional formatting rules | Ribbon drop-down item | dialog verified | "Manage Rules" opened |
 | H T N | New table style | Ribbon drop-down item | dialog verified | "New Table Style" opened |
 | H T P | New PivotTable style | Ribbon drop-down item | dialog verified | "New PivotTable Quick Style" opened |
@@ -434,7 +450,7 @@ What the results mean: **pass** = the effect was read back from the scratch work
 
 Every menu path and ribbon control named in `sequences.json`, looked up in Excel without pressing anything. An action is only ever sent to something that matches exactly once; with no match or several, nothing is pressed. (Options inside dialogs and items inside drop-downs are held to the same rule when the action runs.)
 
-Locators: 366 of 367 menu paths and ribbon controls match exactly one thing in Excel.
+Locators: 382 of 383 menu paths and ribbon controls match exactly one thing in Excel.
 
 | Keys | Looks for | Problem |
 |------|-----------|---------|
@@ -727,12 +743,34 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 Trackpad (Draw tab) | found at 480,108 62x67 |
 | H L | Conditional Formatting (Home tab) | found at 901,108 63x66 |
 | H L H | Highlight Cells Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L H G | Greater Than... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L H L | Less Than... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L H B | Between... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L H E | Equal To... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L H T | Text that Contains... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L H A | A Date Occurring... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L H D | Duplicate Values... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L H M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L T | Top/Bottom Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L T T | Top 10 Items... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L T P | Top 10 %... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L T B | Bottom 10 Items... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L T O | Bottom 10 %... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L T A | Above Average... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L T V | Below Average... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L T M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L D | Data Bars (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L D M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L S | Color Scales (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L S M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L I | Icon Sets (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H L N | New Rule... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L I M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L C | Clear Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L C S | Clear Rules from Selected Cells (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L C E | Clear Rules from Entire Sheet (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L C T | Clear Rules from This Table (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L C P | Clear Rules from This PivotTable (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L N | New Rule... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L R | Manage Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H T | Format as Table (Home tab) | found at 965,108 50x66 |
 | H T N | New Table Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
@@ -740,8 +778,6 @@ Trackpad (Draw tab) | found at 480,108 62x67 |
 | H J | Cell Styles (Home tab) | found at 1015,108 50x66 |
 | H J N | New Cell Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H J M | Merge Styles... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H D L | Delete Table Rows (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H D M | Delete Table Columns (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | N N S | Icons (Insert tab) | found at 452,108 38x66 |
 | N F R | Forms (Insert tab) | found at 214,108 50x66 |
 | P S C | Page Setup (Page Layout tab) | found at 530,108 38x66 |
@@ -749,6 +785,6 @@ Trackpad (Draw tab) | found at 480,108 62x67 |
 | N N 1 | Line (Insert tab) | found at 765,126 36x22 |
 | N Q | Pie (Insert tab) | found at 765,145 36x22 |
 
-KeyTips: 187 of 301 badge positions found on the ribbon; the other 114 fall back to the floating panel.
+KeyTips: 187 of 321 badge positions found on the ribbon; the other 134 fall back to the floating panel.
 
 Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.02 s, Data 0.15 s, Formulas 0.15 s, Insert 0.15 s, View 0.15 s, Page Layout 0.15 s, Review 0.15 s, Draw 0.15 s.

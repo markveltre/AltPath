@@ -88,6 +88,19 @@ extension SequenceTable {
         return targets(typed + [key], pendingLetters(typed) + key, depth: 0)
     }
 
+    /// The sub-menu of an open drop-down's line whose choices the next keys pick, when the
+    /// keys typed so far end on such a line (Conditional Formatting > Highlight Cells
+    /// Rules): on Windows it opens and its choices get badges.
+    public func subMenu(after typed: [String]) -> (tab: String, control: String, role: String?, item: String)? {
+        guard typed.count >= 3, case .control(_, let item, let role)? = tipAnchor(for: typed), role == "AXMenuItem",
+              let parent = dropDown(after: Array(typed.dropLast())) else { return nil }
+        let level = typed.count
+        let hasItems = sequences.contains {
+            $0.keys.count > level && $0.keys.starts(with: typed) && $0.tips.count > level && $0.tips[level].hasPrefix("AXMenuItem:")
+        }
+        return hasItems ? (parent.tab, parent.control, parent.role, item) : nil
+    }
+
     /// The ribbon tab the keys typed so far have shown, if any.
     public func tab(after typed: [String]) -> String? {
         for end in typed.indices {

@@ -277,6 +277,17 @@ struct Check {
         dialog(["F P"], "Print"),
         // Gap check: Conditional Formatting, table and cell style dialogs, File menu (titles guessed where noted).
         dialog(["H L N"], "New Formatting Rule"), // title guessed
+        // Conditional Formatting sub-menus: on the Mac each opens "New Formatting Rule", set up for that rule.
+        dialog(["H L H G"], "New Formatting Rule"), dialog(["H L H L"], "New Formatting Rule"), dialog(["H L H B"], "New Formatting Rule"),
+        dialog(["H L H E"], "New Formatting Rule"), dialog(["H L H T"], "New Formatting Rule"), dialog(["H L H A"], "New Formatting Rule"),
+        dialog(["H L H D"], "New Formatting Rule"),
+        dialog(["H L T T"], "New Formatting Rule"), dialog(["H L T P"], "New Formatting Rule"), dialog(["H L T B"], "New Formatting Rule"),
+        dialog(["H L T O"], "New Formatting Rule"), dialog(["H L T A"], "New Formatting Rule"), dialog(["H L T V"], "New Formatting Rule"),
+        dialog(["H L H M", "H L T M", "H L D M", "H L S M", "H L I M"], "New Formatting Rule"),
+        Check(keys: ["H L C S"], setup: [#"make new format condition at (range "C3" of ws) with properties {format condition type:cell value, condition operator:operator greater, formula 1:"=0"}"#, #"set value of range "C3" of ws to 5"#, #"select range "C3" of ws"#],
+              read: [#"return "" & (count of format conditions of range "C3" of ws)"#], expect: "0"),
+        Check(keys: ["H L C E"], setup: [#"make new format condition at (range "C3" of ws) with properties {format condition type:cell value, condition operator:operator greater, formula 1:"=0"}"#, #"set value of range "C3" of ws to 5"#, #"select range "A1" of ws"#],
+              read: [#"return "" & (count of format conditions of range "C3" of ws)"#], expect: "0"),
         dialog(["H L R"], "Manage Rules"), // title guessed
         dialog(["H T N"], "New Table Style"), // title guessed
         dialog(["H T P"], "New PivotTable Quick Style"),

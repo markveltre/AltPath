@@ -331,6 +331,29 @@ enum ExcelAX {
         return (open, items)
     }
 
+    /// Opens the sub-menu of the line titled `item` in an open drop-down so its choices can
+    /// get badges. Nil unless exactly one line has that title and it holds a sub-menu.
+    static func openSubmenu(_ menu: AXUIElement, item: String, tab: String) -> [RibbonElement]? {
+        let lines = children(menu).filter { string($0, "AXTitle") == item }
+        guard lines.count == 1, let line = lines.first,
+              let sub = children(line).first(where: { string($0, "AXRole") == "AXMenu" }) else { return nil }
+        func choices() -> [RibbonElement] {
+            children(sub).compactMap { choice in
+                guard let title = string(choice, "AXTitle"), !title.isEmpty else { return nil }
+                return RibbonElement(title: title, role: "AXMenuItem", frame: frame(attribute(choice, "AXFrame")), tab: tab)
+            }
+        }
+        // A closed sub-menu's choices have no size yet; opening it only shows them.
+        if !choices().contains(where: { $0.frame.width > 4 }) { try? perform("AXPress", on: line) }
+        let deadline = now + 0.6
+        var found = choices()
+        while !found.contains(where: { $0.frame.width > 4 }), mayWait(until: deadline) {
+            Thread.sleep(forTimeInterval: 0.03)
+            found = choices()
+        }
+        return found
+    }
+
     static func closeMenu(_ menu: AXUIElement) {
         try? perform("AXCancel", on: menu)
     }
@@ -386,7 +409,17 @@ enum ExcelAX {
                 throw AXFailure(message: "Excel stopped answering after the \"\(control)\" drop-down was asked for; it may be open", unsure: true)
             }
             do {
-                let item = try only(children(menu).filter { string($0, "AXTitle") == title }, "\"\(title)\" in the \"\(control)\" drop-down")
+                // "Line>Choice" picks a choice in the sub-menu of a line.
+                let path = title.components(separatedBy: ">")
+                var item = try only(children(menu).filter { string($0, "AXTitle") == path[0] }, "\"\(path[0])\" in the \"\(control)\" drop-down")
+                if path.count == 2 {
+                    guard let sub = children(item).first(where: { string($0, "AXRole") == "AXMenu" }) else {
+                        throw AXFailure(message: "\"\(path[0])\" in the \"\(control)\" drop-down has no sub-menu")
+                    }
+                    let shown = children(sub).contains { (frame(attribute($0, "AXFrame"))).width > 4 }
+                    if !shown { try gate.press("AXPress", on: item, isTheCommand: false) }
+                    item = try only(children(sub).filter { string($0, "AXTitle") == path[1] }, "\"\(path[1])\" under \"\(path[0])\"")
+                }
                 guard attribute(item, "AXEnabled") as? Bool == true else {
                     throw AXFailure(message: "\"\(title)\" in the \"\(control)\" drop-down is greyed out right now")
                 }

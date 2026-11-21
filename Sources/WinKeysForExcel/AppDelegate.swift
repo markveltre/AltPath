@@ -237,6 +237,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let tab = table.tab(after: typed)
         // Keys that end on a drop-down open it, as on Windows, and its items get the badges.
         let wanted = table.dropDown(after: typed)
+        let sub = table.subMenu(after: typed)
+        let parentID = wanted.map { "\($0.tab)|\($0.control)" } ?? sub.map { "\($0.tab)|\($0.control)" }
         let dropDown = dropDown
         guard let excelPID, tab != nil || items.contains(where: { !table.tipTargets(after: typed, key: $0.key).isEmpty }) else {
             closeDropDown()
@@ -249,9 +251,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         excelQueue.async {
             let stillWanted = { ticket.isCurrent(number) }
             // A drop-down left open from an earlier level is closed, unless it is the one wanted now.
-            if let open = dropDown.menu, wanted.map({ dropDown.control == "\($0.tab)|\($0.control)" }) != true {
+            // Kept only for the same drop-down, and only if no sub-menu of it is open when its
+            // own lines are wanted again (after Esc from a sub-menu).
+            if let open = dropDown.menu, dropDown.control != parentID || (wanted != nil && dropDown.submenuOpen) {
                 ExcelAX.closeMenu(open)
                 dropDown.menu = nil
+                dropDown.submenuOpen = false
             }
             guard let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: HintTiming.ribbonReadAllowance, stillWanted: stillWanted)
             else { return }
@@ -260,6 +265,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 dropDown.menu = opened.menu
                 dropDown.control = "\(wanted.tab)|\(wanted.control)"
                 elements += opened.items
+                visible = snapshot.window
+            } else if let sub, stillWanted(), let open = dropDown.menu, dropDown.control == parentID,
+                      let choices = ExcelAX.openSubmenu(open, item: sub.item, tab: sub.tab) {
+                dropDown.submenuOpen = true
+                elements += choices
                 visible = snapshot.window
             }
             DispatchQueue.main.async {
@@ -288,15 +298,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             let id = "\(tab)|\(control)"
             excelQueue.async { [dropDown] in
-                if keep, dropDown.control == id { dropDown.menu = nil; return }
+                if keep, dropDown.control == id { dropDown.menu = nil; dropDown.submenuOpen = false; return }
                 if let open = dropDown.menu { ExcelAX.closeMenu(open) }
                 dropDown.menu = nil
+                dropDown.submenuOpen = false
             }
             return
         }
         excelQueue.async { [dropDown] in
             if let open = dropDown.menu { ExcelAX.closeMenu(open) }
             dropDown.menu = nil
+            dropDown.submenuOpen = false
         }
     }
 
@@ -432,4 +444,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 final class OpenDropDown: @unchecked Sendable {
     var menu: AXUIElement?
     var control = ""
+    var submenuOpen = false
 }

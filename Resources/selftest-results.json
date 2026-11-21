@@ -287,12 +287,34 @@
       "| J I T | Draw with\nTrackpad (Draw tab) | found at 480,108 62x67 |",
       "| H L | Conditional Formatting (Home tab) | found at 901,108 63x66 |",
       "| H L H | Highlight Cells Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L H G | Greater Than... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L H L | Less Than... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L H B | Between... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L H E | Equal To... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L H T | Text that Contains... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L H A | A Date Occurring... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L H D | Duplicate Values... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L H M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L T | Top/Bottom Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L T T | Top 10 Items... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L T P | Top 10 %... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L T B | Bottom 10 Items... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L T O | Bottom 10 %... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L T A | Above Average... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L T V | Below Average... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L T M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L D | Data Bars (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L D M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L S | Color Scales (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L S M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L I | Icon Sets (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
-      "| H L N | New Rule... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L I M | More Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L C | Clear Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L C S | Clear Rules from Selected Cells (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L C E | Clear Rules from Entire Sheet (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L C T | Clear Rules from This Table (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L C P | Clear Rules from This PivotTable (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L N | New Rule... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H L R | Manage Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H T | Format as Table (Home tab) | found at 965,108 50x66 |",
       "| H T N | New Table Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
@@ -300,8 +322,6 @@
       "| H J | Cell Styles (Home tab) | found at 1015,108 50x66 |",
       "| H J N | New Cell Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| H J M | Merge Styles... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
-      "| H D L | Delete Table Rows (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
-      "| H D M | Delete Table Columns (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| N N S | Icons (Insert tab) | found at 452,108 38x66 |",
       "| N F R | Forms (Insert tab) | found at 214,108 50x66 |",
       "| P S C | Page Setup (Page Layout tab) | found at 530,108 38x66 |",
@@ -309,7 +329,7 @@
       "| N N 1 | Line (Insert tab) | found at 765,126 36x22 |",
       "| N Q | Pie (Insert tab) | found at 765,145 36x22 |",
       "",
-      "KeyTips: 187 of 301 badge positions found on the ribbon; the other 114 fall back to the floating panel.",
+      "KeyTips: 187 of 321 badge positions found on the ribbon; the other 134 fall back to the floating panel.",
       "",
       "Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.02 s, Data 0.15 s, Formulas 0.15 s, Insert 0.15 s, View 0.15 s, Page Layout 0.15 s, Review 0.15 s, Draw 0.15 s."
     ],
@@ -318,16 +338,16 @@
       "",
       "Every menu path and ribbon control named in `sequences.json`, looked up in Excel without pressing anything. An action is only ever sent to something that matches exactly once; with no match or several, nothing is pressed. (Options inside dialogs and items inside drop-downs are held to the same rule when the action runs.)",
       "",
-      "Locators: 366 of 367 menu paths and ribbon controls match exactly one thing in Excel.",
+      "Locators: 382 of 383 menu paths and ribbon controls match exactly one thing in Excel.",
       "",
       "| Keys | Looks for | Problem |",
       "|------|-----------|---------|",
       "| F T | Excel > Settings... | Excel shows no menu item \"Settings...\" under Excel > Settings... |"
     ],
     "run" : [
-      "Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 4:52 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
+      "Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 5:04 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
       "- Open workbooks before: Book1",
-      "- Scratch workbook created by the test: Book5",
+      "- Scratch workbook created by the test: Book11",
       "- Open workbooks after: Book1",
       "- The scratch workbook was closed without saving and the list of open workbooks is unchanged.",
       "- Hint panel and KeyTip overlay: OK: panel shown=true, overlay shown=true with 42 badges, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, a hint window became key or the app became active=false, flash hid itself=true"
@@ -3319,42 +3339,178 @@
       "runner" : "3"
     },
     {
+      "check" : "procedure 2, 1 check 1f9bda4860d8fb50",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "3cec7b34fb504fdc78cc81ff7e346c2d594978c952beb5e825d7ed9260f6160a",
+      "keys" : "H L H G",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check 91fdf64ee1fa3fe5",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "d0a347835f41c30db4b3b71199301c8f20e5e8a4781f2894c93a5ae6daa7da00",
+      "keys" : "H L H L",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check a69d2eee5fee1092",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "b35cf034796e753c1bfbc337dc0577d1ed185d150f29bfeda2385979f2a30a8d",
+      "keys" : "H L H B",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check d751397e02c2359e",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "d8a6e37e4a1ff2ffe8b80fd1ea63527744d5e34753c74510e1c9578a69b6e2c5",
+      "keys" : "H L H E",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check 2ba36b013e60228c",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "a9cddc97016beba011d92a3a8263e0dab2889fdaf3b8266366a9dceef88e4fbc",
+      "keys" : "H L H T",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check 6de95896c4239475",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "8e8b8e21cce6cd90c01c67f8f7eb1311751f80535f310ec9a49cca81c9bca536",
+      "keys" : "H L H A",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check 42ca1cd9838eeafb",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "de6df9efaeb71bb875031cfd06c9698d120810556289b82c71d193bc0da065a1",
+      "keys" : "H L H D",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check a17deddf116e09bc",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "278795f252f3bcc6ac5e4518f417636c39c844c09885b3e68178fa02386ab6e0",
+      "keys" : "H L H M",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check b1d03631d15ff1f3",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "dc0666bc14d15a84608e8457c38bbab427e273189feede18d3e5efefc525559c",
+      "keys" : "H L T T",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check 7b5786a63ad4b760",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "16f0dff4109d2e61da54d5df0571fad0de0ad4ff1775f31eabc757ac4ecef9b2",
+      "keys" : "H L T P",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check d4a108c7f1339a51",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "beb5cd932136ca4198639a971c6e16a76fb5cab092a3ec37d7cbc78680087952",
+      "keys" : "H L T B",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check dc5e029cc5999cb4",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "5fbf484e7c03b89d3b13ac136306ad1cda55223b88466cc732384db4bac75e81",
+      "keys" : "H L T O",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check 75a5643bdb2a54f4",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "ba08cff83e95fa20846fb1e31f854eeab7b8de400bd224182cc30a240f918feb",
+      "keys" : "H L T A",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check 598b18c4594dac48",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "87498fad13f37111f36710cee94c2e15acdfbd6f66f038a6cc1d295bac3a2751",
+      "keys" : "H L T V",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check a17deddf116e09bc",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "6969b09147b1f6820180b27d82103139ae266a10a0e78d4db60294d16856d405",
+      "keys" : "H L T M",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check a17deddf116e09bc",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "c162e5587827c4bee5a20d6633559f36d3e1e32d781b242072faad82967e9d07",
+      "keys" : "H L D M",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check a17deddf116e09bc",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "c2de1ccd996f6e88351a2d993e5995248261d3f5b695c194857aa495176e0fcd",
+      "keys" : "H L S M",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check a17deddf116e09bc",
+      "detail" : "\"New Formatting Rule\" opened",
+      "fingerprint" : "64bf874be81ca66c237867c04a269ddbcd7af5484d434e5cf08d63e6e605f297",
+      "keys" : "H L I M",
+      "result" : "dialog verified",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check cf647245bee01168",
+      "detail" : "read back \"0\" (before: \"1\"); \"Undo Conditional Formatting\" put the sheet back",
+      "fingerprint" : "3420ad62f4cea9dacd003e97891dc87ebf44ce9fd53ef939c893d42b86fbd5cb",
+      "keys" : "H L C S",
+      "result" : "pass",
+      "runner" : "3"
+    },
+    {
+      "check" : "procedure 2, 1 check 15d4b6153a97f127",
+      "detail" : "read back \"0\" (before: \"1\"); \"Undo Conditional Formatting\" put the sheet back",
+      "fingerprint" : "325cdd918b2ffcb6131eb6ae1be012caa8a9c4e669e206daf3ca1baa2609eafc",
+      "keys" : "H L C E",
+      "result" : "pass",
+      "runner" : "3"
+    },
+    {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "0a349a45bbc21c111d11aa2874de679b92c62e496d0e5dcd1be4000b32680f17",
-      "keys" : "H L H",
+      "fingerprint" : "10f8782e50c2552639308c9a7d53720281656a818d2809f8ec564f0134188629",
+      "keys" : "H L C T",
       "result" : "not run",
       "runner" : "3"
     },
     {
       "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
       "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "bd2bdb103ed92d38b1a0aa196b72b5d3acb453b451df13aa56f5b46c05f8b1c6",
-      "keys" : "H L T",
-      "result" : "not run",
-      "runner" : "3"
-    },
-    {
-      "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
-      "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "5cc3a75f851e5700042e890cf579b0abddab6999b1710ac6f24083b5816237e4",
-      "keys" : "H L D",
-      "result" : "not run",
-      "runner" : "3"
-    },
-    {
-      "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
-      "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "3ef608d6516f6411f6c3b83999c40e7acb7866298ea342f647fca025e406f56c",
-      "keys" : "H L S",
-      "result" : "not run",
-      "runner" : "3"
-    },
-    {
-      "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
-      "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "dcc2c695eae63f8f114dc469fa8566d87741fbbf150d6f50648239f6ec441cbd",
-      "keys" : "H L I",
+      "fingerprint" : "a796c980597d8952c82055e0d7672616d50f8d9ffda8c57ae6bd175bc3971a00",
+      "keys" : "H L C P",
       "result" : "not run",
       "runner" : "3"
     },
@@ -3364,14 +3520,6 @@
       "fingerprint" : "86d1bee44d2ac44d632279270d3faeb86caa45856c3860ac439135431c0cfd09",
       "keys" : "H L N",
       "result" : "dialog verified",
-      "runner" : "3"
-    },
-    {
-      "check" : "procedure 2, 0 checks e3b0c44298fc1c14",
-      "detail" : "No check has been written for this drop-down item",
-      "fingerprint" : "615ae42a8b577dbf7e5fe3f4c97ace9286d27583caac2e835f218ffdc505c37c",
-      "keys" : "H L C",
-      "result" : "not run",
       "runner" : "3"
     },
     {
