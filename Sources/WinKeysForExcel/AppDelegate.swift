@@ -1,0 +1,231 @@
+import AppKit
+import ApplicationServices
+import os
+import WinKeysCore
+
+private enum Status {
+    case active, paused, waitingForPermission
+
+    var title: String {
+        switch self {
+        case .active: "Active in Excel"
+        case .paused: "Paused"
+        case .waitingForPermission: "Waiting for permission"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .active: "keyboard.fill"
+        case .paused: "pause.circle"
+        case .waitingForPermission: "exclamationmark.triangle"
+        }
+    }
+
+    var fallbackText: String {
+        switch self {
+        case .active: "WK"
+        case .paused: "WK ||"
+        case .waitingForPermission: "WK !"
+        }
+    }
+}
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private static let excelBundleID = "com.microsoft.Excel"
+
+    private let log = Logger(subsystem: "local.WinKeysForExcel", category: "app")
+    private let tap = KeyboardTap()
+    private var engine = AltModeEngine(table: .empty)
+    private var userPaused = false
+    private var status: Status?
+    private var idleTimer: Timer?
+
+    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let sequenceProblemLine = NSMenuItem(title: "Sequence file has a problem (Alt sequences are off)", action: nil, keyEquivalent: "")
+    private let pauseItem = NSMenuItem(title: "Pause", action: #selector(togglePause), keyEquivalent: "")
+    private let permissionItem = NSMenuItem(title: "Open keyboard permission settings…", action: #selector(openPermissionSettings), keyEquivalent: "")
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        if let bundleID = Bundle.main.bundleIdentifier,
+           NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).count > 1 {
+            log.notice("Already running; this second copy is quitting")
+            NSApp.terminate(nil)
+            return
+        }
+
+        loadSequences()
+        buildMenu()
+
+        tap.onInput = { [unowned self] input in self.handle(input) }
+        tap.onInterrupted = { [unowned self] in
+            self.log.notice("Event tap was disabled by the system; re-enabling")
+            self.report(self.engine.reset(.tapInterrupted))
+        }
+
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(refresh), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+
+        // Picks up the permission being granted or revoked without a relaunch.
+        let poll = Timer(timeInterval: 2, target: self, selector: #selector(refresh), userInfo: nil, repeats: true)
+        RunLoop.main.add(poll, forMode: .common)
+
+        refresh()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        tap.remove()
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        refresh()
+    }
+
+    // MARK: - State
+
+    @objc private func refresh() {
+        let trusted = AXIsProcessTrusted()
+        if trusted && !tap.isInstalled {
+            if tap.install() {
+                log.notice("Event tap installed")
+            }
+        } else if !trusted && tap.isInstalled {
+            // Leaving a live tap behind after the permission is revoked can stall input.
+            tap.remove()
+            report(engine.reset(.tapInterrupted))
+            log.notice("Permission revoked; event tap removed")
+        }
+
+        let excelFrontmost = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Self.excelBundleID
+        report(engine.setExcelFrontmost(excelFrontmost))
+        tap.setEnabled(engine.isIntercepting)
+        pauseItem.title = userPaused ? "Resume" : "Pause"
+
+        let newStatus: Status = !tap.isInstalled ? .waitingForPermission : userPaused ? .paused : .active
+        if newStatus != status {
+            status = newStatus
+            log.notice("Status: \(newStatus.title, privacy: .public)")
+            show(newStatus)
+        }
+    }
+
+    @objc private func togglePause() {
+        userPaused.toggle()
+        report(engine.setPaused(userPaused))
+        refresh()
+    }
+
+    @objc private func openPermissionSettings() {
+        // Asking with the prompt option is what makes macOS list this app in the Accessibility pane.
+        _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    // MARK: - Keys
+
+    private func handle(_ input: AltModeEngine.Input) -> Bool {
+        let result = engine.handle(input, at: ProcessInfo.processInfo.systemUptime)
+        report(result.event)
+        return result.swallow
+    }
+
+    /// Single place Alt-mode events leave the engine. Step 3: drive the hint panel from here.
+    private func report(_ event: AltEvent?) {
+        guard let event else { return }
+
+        idleTimer?.invalidate()
+        idleTimer = nil
+        if engine.isInAltMode {
+            let timer = Timer(timeInterval: engine.idleTimeout, target: self, selector: #selector(idleTimeout), userInfo: nil, repeats: false)
+            RunLoop.main.add(timer, forMode: .common)
+            idleTimer = timer
+        }
+
+        switch event {
+        case .entered(let nextKeys):
+            log.notice("Alt mode on; next: \(nextKeys.joined(separator: " "), privacy: .public)")
+        case .progressed(let typed, let nextKeys):
+            log.notice("Alt \(typed.joined(separator: " "), privacy: .public); next: \(nextKeys.joined(separator: " "), privacy: .public)")
+        case .cancelled(let reason):
+            log.notice("Alt mode cancelled: \(String(describing: reason), privacy: .public)")
+        case .fired(let sequence):
+            // Never run an action inside the tap callback: it must return immediately.
+            DispatchQueue.main.async { self.run(sequence) }
+        }
+    }
+
+    @objc private func idleTimeout() {
+        report(engine.expireIfIdle(at: ProcessInfo.processInfo.systemUptime))
+    }
+
+    /// Step 3: real Excel actions go here, keyed on `sequence.action.type`.
+    private func run(_ sequence: KeySequence) {
+        let keys = sequence.keys.joined(separator: " ")
+        guard sequence.enabled else {
+            log.notice("Matched Alt \(keys, privacy: .public) (\(sequence.name, privacy: .public)): disabled, nothing done")
+            return
+        }
+        switch sequence.action.type {
+        case "log":
+            log.notice("Matched Alt \(keys, privacy: .public) (\(sequence.name, privacy: .public))")
+        default:
+            log.error("Alt \(keys, privacy: .public): unknown action type \(sequence.action.type, privacy: .public), nothing done")
+        }
+    }
+
+    private func loadSequences() {
+        do {
+            guard let url = Bundle.main.url(forResource: "sequences", withExtension: "json") else {
+                throw SequenceFileError.unreadable("sequences.json is missing from the app")
+            }
+            engine.table = try SequenceTable(jsonData: Data(contentsOf: url))
+            log.notice("Loaded \(self.engine.table.sequences.count) sequences")
+            sequenceProblemLine.isHidden = true
+        } catch {
+            log.error("Sequences not loaded: \(String(describing: error), privacy: .public)")
+            sequenceProblemLine.isHidden = false
+        }
+    }
+
+    // MARK: - Menu
+
+    private func buildMenu() {
+        let menu = NSMenu()
+        menu.delegate = self
+        menu.autoenablesItems = false
+        statusLine.isEnabled = false
+        sequenceProblemLine.isEnabled = false
+        pauseItem.target = self
+        permissionItem.target = self
+
+        menu.addItem(statusLine)
+        menu.addItem(sequenceProblemLine)
+        menu.addItem(.separator())
+        menu.addItem(pauseItem)
+        menu.addItem(permissionItem)
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem(title: "Quit WinKeys for Excel", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        statusItem.menu = menu
+    }
+
+    private func show(_ status: Status) {
+        statusLine.title = status.title
+        permissionItem.isHidden = status != .waitingForPermission
+
+        guard let button = statusItem.button else { return }
+        let description = "WinKeys for Excel: \(status.title)"
+        if let image = NSImage(systemSymbolName: status.symbol, accessibilityDescription: description) {
+            image.isTemplate = true
+            button.image = image
+            button.title = ""
+        } else {
+            button.image = nil
+            button.title = status.fallbackText
+        }
+        button.toolTip = description
+    }
+}

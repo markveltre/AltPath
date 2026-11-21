@@ -1,0 +1,8 @@
+{
+  "_comment": "One entry per Alt sequence. keys = letters typed after tapping Option, separated by spaces. enabled=false means the sequence is recognised (its letters are swallowed) but its action is NEVER run. The three entries below are step-1 PLACEHOLDERS: they only write a log line and are disabled for data. Step 3 replaces them with the real list.",
+  "sequences": [
+    { "keys": "H O I", "name": "PLACEHOLDER - Autofit column width (not wired up yet)", "action": { "type": "log" }, "enabled": false },
+    { "keys": "E S V", "name": "PLACEHOLDER - Paste values (not wired up yet)", "action": { "type": "log" }, "enabled": false },
+    { "keys": "W F F", "name": "PLACEHOLDER - Freeze panes (not wired up yet)", "action": { "type": "log" }, "enabled": false }
+  ]
+}
