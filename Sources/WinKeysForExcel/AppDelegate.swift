@@ -130,8 +130,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let context = FocusProbe.armingContext(excelPID: excelPID)
             log.notice("""
                 Option tap \(context.allowsAltMode ? "accepted" : "ignored", privacy: .public): \
-                excelFocus=\(context.excelHasKeyboardFocus) mouseDown=\(context.mouseButtonDown) \
+                timedOut=\(context.timedOut) focusElsewhere=\(context.focusOwnedByAnotherApp) mouseDown=\(context.mouseButtonDown) \
                 window=\(context.windowRole ?? "none", privacy: .public)/\(context.windowSubrole ?? "none", privacy: .public) \
+                windowFocusedFlag=\(context.windowReportsFocused.map(String.init) ?? "unknown", privacy: .public) \
                 element=\(context.focusedElementRole ?? "none", privacy: .public)
                 """)
             return context.allowsAltMode

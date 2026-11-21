@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import os
 import WinKeysCore
 
 /// Owns the CGEventTap. Fail-open by construction: every path that is not an explicit
@@ -15,6 +16,7 @@ final class KeyboardTap {
     private var port: CFMachPort?
     private var source: CFRunLoopSource?
     private var wantEnabled = false
+    private var warnedAboutTimestamps = false
 
     var isInstalled: Bool { port != nil }
 
@@ -76,8 +78,13 @@ final class KeyboardTap {
             return false
         }
         guard wantEnabled, let input = Self.input(type: type, event: event) else { return false }
-        // CGEvent timestamps are nanoseconds of uptime, the same clock as ProcessInfo.systemUptime.
-        return onInput(input, TimeInterval(event.timestamp) / 1_000_000_000)
+        let clock = EventClock.eventTime(timestamp: event.timestamp, uptime: ProcessInfo.processInfo.systemUptime)
+        if !clock.trusted, !warnedAboutTimestamps {
+            warnedAboutTimestamps = true
+            Logger(subsystem: "local.WinKeysForExcel", category: "tap")
+                .error("Event timestamp \(event.timestamp) does not match the uptime clock; timing keys at arrival instead")
+        }
+        return onInput(input, clock.time)
     }
 
     /// NX_SYSDEFINED: media keys (volume, brightness, play) arrive as this type.
@@ -101,8 +108,10 @@ final class KeyboardTap {
             return .keyUp(keyCode: keyCode)
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             return .mouseDown
-        case .leftMouseUp, .rightMouseUp, .otherMouseUp, .scrollWheel:
+        case .leftMouseUp, .rightMouseUp, .otherMouseUp:
             return .otherActivity
+        case .scrollWheel:
+            return AltModeEngine.scrollInput(momentumPhase: event.getIntegerValueField(.scrollWheelEventMomentumPhase))
         default:
             return type.rawValue == systemDefinedEventType ? .otherActivity : nil
         }

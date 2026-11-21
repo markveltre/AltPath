@@ -47,6 +47,12 @@ public struct AltModeEngine: Sendable {
         case otherActivity
     }
 
+    /// Trackpad momentum keeps sending scroll events after the fingers lift; only a real
+    /// finger or wheel scroll (momentum phase 0) counts as activity.
+    public static func scrollInput(momentumPhase: Int64) -> Input? {
+        momentumPhase == 0 ? .otherActivity : nil
+    }
+
     public struct Result: Equatable, Sendable {
         public var swallow: Bool
         public var event: AltEvent?

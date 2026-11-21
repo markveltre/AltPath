@@ -473,9 +473,17 @@ extension AltModeEngine {
 }
 
 @Suite struct PolicyTests {
-    private let grid = ArmingContext(
-        mouseButtonDown: false, excelHasKeyboardFocus: true,
-        windowRole: "AXWindow", windowSubrole: "AXStandardWindow", focusedElementRole: "AXLayoutArea")
+    private var grid: ArmingContext {
+        var context = ArmingContext()
+        context.windowRole = "AXWindow"
+        context.windowSubrole = "AXStandardWindow"
+        context.focusedElementRole = "AXLayoutArea"
+        return context
+    }
+
+    @Test func nothingKnownRefusesAltMode() {
+        #expect(!ArmingContext().allowsAltMode)
+    }
 
     @Test func worksheetWindowAllowsAltMode() {
         #expect(grid.allowsAltMode)
@@ -486,7 +494,7 @@ extension AltModeEngine {
 
     @Test func anythingElseRefusesAltMode() {
         var spotlight = grid
-        spotlight.excelHasKeyboardFocus = false
+        spotlight.focusOwnedByAnotherApp = true
         #expect(!spotlight.allowsAltMode)
 
         var dragging = grid
@@ -504,6 +512,48 @@ extension AltModeEngine {
             var editing = grid
             editing.focusedElementRole = role
             #expect(!editing.allowsAltMode, "\(role)")
+        }
+    }
+
+    @Test func focusCheckThatRanOutOfTimeRefusesAltMode() {
+        var slow = grid
+        slow.timedOut = true
+        #expect(!slow.allowsAltMode)
+    }
+
+    @Test func probeBudgetIsOneSharedDeadline() {
+        let budget = ProbeBudget(start: 100, total: 0.2)
+        #expect(abs(budget.remaining(at: 100)! - 0.2) < 1e-9)
+        #expect(abs(budget.remaining(at: 100.15)! - 0.05) < 1e-9)
+        #expect(budget.remaining(at: 100.199) == nil) // too little left to be worth a call
+        #expect(budget.remaining(at: 100.2) == nil)
+        #expect(budget.remaining(at: 101) == nil)
+    }
+
+    @Test func eventClockAcceptsNanosecondsAndRejectsMachTicks() {
+        let uptime = 1_359_581.105
+        let nanoseconds = UInt64(1_359_581.100 * 1_000_000_000)
+        let good = EventClock.eventTime(timestamp: nanoseconds, uptime: uptime)
+        #expect(good.trusted)
+        #expect(abs(good.time - 1_359_581.100) < 1e-6)
+
+        // The same instant in mach ticks (timebase 125/3 on Apple Silicon).
+        let ticks = nanoseconds * 3 / 125
+        #expect(EventClock.eventTime(timestamp: ticks, uptime: uptime) == (uptime, false))
+        // Soon after boot the two units are closest; still told apart.
+        #expect(EventClock.eventTime(timestamp: 30_000_000_000 * 3 / 125, uptime: 30) == (30, false))
+
+        #expect(EventClock.eventTime(timestamp: 0, uptime: uptime) == (uptime, false))
+        // An event queued behind a short stall keeps its own time; a wildly old or future one does not.
+        #expect(EventClock.eventTime(timestamp: nanoseconds - 1_500_000_000, uptime: uptime).trusted)
+        #expect(!EventClock.eventTime(timestamp: nanoseconds - 3_000_000_000, uptime: uptime).trusted)
+        #expect(!EventClock.eventTime(timestamp: nanoseconds + 1_000_000_000, uptime: uptime).trusted)
+    }
+
+    @Test func momentumScrollIsIgnoredButRealScrollCounts() throws {
+        #expect(AltModeEngine.scrollInput(momentumPhase: 0) == .otherActivity)
+        for phase: Int64 in [1, 2, 3] {
+            #expect(AltModeEngine.scrollInput(momentumPhase: phase) == nil)
         }
     }
 
