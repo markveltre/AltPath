@@ -278,6 +278,214 @@ struct Check {
               read: [#"return "" & ((zoom of window 1 of wb) > 150)"#], expect: "true"),
         dialog(["P S P"], "Page Setup"),
         dialog(["F P"], "Print"),
+        // Drop-down items and menu commands added with the full Windows mapping (2026-11-21).
+// Paste: plain paste and the Paste Special options that run without a dialog staying open
+        Check(keys: ["H V P"], setup: copyFormula, read: [pasted], expect: "=C1+D1|0.00|true"),
+        Check(keys: ["H V O"], setup: copyFormula, read: [pasted], expect: "=C1+D1|0.00|false"),
+        Check(keys: ["H V K"], setup: copyFormula, read: [pasted], expect: "=C1+D1|0.00|true"),
+        // A bold, outlined cell: "All except borders" must keep the value and the bold but drop the border.
+        Check(keys: ["H V B"],
+              setup: [#"set value of range "A1" of ws to 7"#, #"set bold of font object of range "A1" of ws to true"#,
+                      #"border around (range "A1" of ws) line style continuous weight border weight thin"#,
+                      #"copy range (range "A1" of ws)"#, #"select range "C1" of ws"#],
+              read: [#"return "" & ((value of range "C1" of ws) = 7) & "|" & (bold of font object of range "C1" of ws) & "|" & "# + border("C1", "edge top")],
+              expect: "true|true|line style none"),
+        Check(keys: ["H V W"],
+              setup: [#"set value of range "A1" of ws to 7"#, #"set column width of column 1 of ws to 20"#, #"copy range (range "A1" of ws)"#, #"select range "D1" of ws"#],
+              read: [#"return "" & ((column width of column 4 of ws) = 20) & "|" & (value of range "D1" of ws)"#], expect: "true|"),
+        Check(keys: ["H V A"], setup: copyFormula, read: [pasted], expect: "3|0.00|false"),
+        // The exact link formula ("=$A$1" or "=A1") differs between versions; any formula pointing at A1 that shows 7 counts.
+        Check(keys: ["H V N"], setup: [#"set value of range "A1" of ws to 7"#, #"copy range (range "A1" of ws)"#, #"select range "C1" of ws"#],
+              read: [#"return "" & ((formula of range "C1" of ws) starts with "=") & "|" & ((formula of range "C1" of ws) contains "A$1" or (formula of range "C1" of ws) contains "A1") & "|" & ((value of range "C1" of ws) = 7)"#],
+              expect: "true|true|true"),
+
+        // Format Cells (Mac has one entry; the Windows tab is not chosen)
+        dialog(["H F N"], "Format Cells"),
+        dialog(["H F A"], "Format Cells"),
+        dialog(["H F M"], "Format Cells"),
+
+        // Format menu: sheets and widths
+        dialog(["H O D"], "Standard Width"), // title guessed
+        dialog(["H O M"], "Move or Copy"),
+        dialog(["H O P"], "Protect Sheet"), // title guessed
+        // If the run shows the Edit menu reading "Can't Undo" here, add cannotUndo: "Excel cannot undo hiding a sheet".
+        Check(keys: ["H O U S"], setup: [#"select range "A1" of ws"#],
+              read: [#"return "" & ((visible of ws) is sheet visible)"#], expect: "false"),
+        // Unhide... is greyed out unless the workbook has a hidden sheet: hide a second scratch sheet in wb, then come back to ws.
+        dialog(["H O U H"], "Unhide", setup: [ // title guessed
+            "set hiddenSheet to make new worksheet at end of wb",
+            #"set name of hiddenSheet to ("H" & (name of ws))"#,
+            #"set visible of worksheet ("H" & (name of ws)) of wb to sheet hidden"#,
+            "activate object ws",
+            #"select range "B2" of ws"#,
+        ]),
+
+        // Fill (H F I D / H F I R repeat E I D / E I R; their keys could instead be added to those checks)
+        Check(keys: ["H F I D"], setup: [#"set value of range "B2" of ws to 5"#, #"select range "B2:B4" of ws"#],
+              read: [#"return "" & ((value of range "B4" of ws) = 5) & "|" & (value of range "B5" of ws) & "|" & (value of range "C2" of ws)"#], expect: "true||"),
+        Check(keys: ["H F I R"], setup: [#"set value of range "B2" of ws to 5"#, #"select range "B2:D2" of ws"#],
+              read: [#"return "" & ((value of range "D2" of ws) = 5) & "|" & (value of range "E2" of ws) & "|" & (value of range "B3" of ws)"#], expect: "true||"),
+        Check(keys: ["H F I U"], setup: [#"set value of range "B4" of ws to 5"#, #"select range "B2:B4" of ws"#],
+              read: [#"return "" & ((value of range "B2" of ws) = 5) & "|" & (value of range "B1" of ws) & "|" & (value of range "C4" of ws)"#], expect: "true||"),
+        Check(keys: ["H F I L"], setup: [#"set value of range "D2" of ws to 5"#, #"select range "B2:D2" of ws"#],
+              read: [#"return "" & ((value of range "B2" of ws) = 5) & "|" & (value of range "A2" of ws) & "|" & (value of range "D3" of ws)"#], expect: "true||"),
+        dialog(["H F I S"], "Series", setup: [#"set value of range "B2" of ws to 1"#, #"select range "B2:B5" of ws"#]), // title guessed
+        // Justify joins the selected cells' text into the top cell when it fits the column width.
+        Check(keys: ["H F I J"],
+              setup: [#"set value of range "A1:A2" of ws to {{"aa"}, {"bb"}}"#, #"set column width of column 1 of ws to 30"#, #"select range "A1:A2" of ws"#],
+              read: [#"return "" & (value of range "A1" of ws) & "|" & (value of range "A2" of ws)"#], expect: "aa bb|"),
+        Check(keys: ["H F I F"],
+              setup: [#"set value of range "A1:B3" of ws to {{"John Smith", "John"}, {"Mary Jones", ""}, {"Ann Lee", ""}}"#, #"select range "B2" of ws"#],
+              read: [#"return "" & (value of range "B2" of ws) & "|" & (value of range "B3" of ws)"#], expect: "Mary|Ann"),
+
+        // Clear
+        Check(keys: ["H E M"],
+              setup: [#"set value of range "B2" of ws to "keep""#, #"add comment (range "B2" of ws) comment text "note""#, #"select range "B2" of ws"#],
+              read: noteCount, expect: "0|keep"),
+        Check(keys: ["H E L"],
+              setup: [#"set value of range "B2" of ws to "link""#,
+                      // AppleScript form guessed; the address is never opened.
+                      #"make new hyperlink at range "B2" of ws with properties {address:"https://example.com/", text to display:"link"}"#,
+                      #"select range "B2" of ws"#],
+              read: linkCount, expect: "0|link"),
+
+        // Outline
+        Check(keys: ["A G A"],
+              setup: [#"set value of range "A1:A3" of ws to {{1}, {2}, {3}}"#, #"set formula of range "A4" of ws to "=SUM(A1:A3)""#, #"select range "A1" of ws"#],
+              read: [#"return "" & (outline level of row 2 of ws) & "|" & (outline level of row 4 of ws)"#], expect: "2|1",
+              cannotUndo: "Excel for Mac cannot undo outline changes (the Edit menu shows \"Can't Undo\")"),
+        Check(keys: ["A U C"], setup: grouped + [#"select range "A1" of ws"#],
+              read: [#"return "" & (outline level of row 2 of ws) & "|" & (outline level of row 3 of ws)"#], expect: "1|1",
+              cannotUndo: "Excel for Mac cannot undo outline changes (the Edit menu shows \"Can't Undo\")"),
+        // Formulas: AutoSum. With the numbers selected, the result goes in the cell below without opening an edit box, as on Windows.
+        Check(keys: ["M U S"], setup: autoSumColumn, read: [autoSummed], expect: "=SUM(B1:B3)"),
+        Check(keys: ["M U A"], setup: autoSumColumn, read: [autoSummed], expect: "=AVERAGE(B1:B3)"),
+        Check(keys: ["M U C"], setup: autoSumColumn, read: [autoSummed], expect: "=COUNT(B1:B3)"),
+        Check(keys: ["M U M"], setup: autoSumColumn, read: [autoSummed], expect: "=MAX(B1:B3)"),
+        Check(keys: ["M U I"], setup: autoSumColumn, read: [autoSummed], expect: "=MIN(B1:B3)"),
+        // title guessed: on the Mac this may open the Formula Builder pane, not a dialog window. If so the check fails and the sequence stays off.
+        // title guessed
+        dialog(["M M A"], "Apply Names", setup: named + [#"select range "D1" of ws"#]),
+        // title guessed (Windows calls it "Paste Name")
+        dialog(["M S P"], "Paste Name", setup: named + [#"select range "F1" of ws"#]),
+        Check(keys: ["M A P"], setup: numbers + [#"show precedents (range "D1" of ws)"#, #"select range "F5" of ws"#],
+              read: [#"return "" & (formula of range "D1" of ws) & (value of range "A1" of ws as integer)"#], expect: "=A1+B11", unverifiable: arrows),
+        Check(keys: ["M A D"], setup: numbers + [#"show dependents (range "A1" of ws)"#, #"select range "F5" of ws"#],
+              read: [#"return "" & (formula of range "D1" of ws) & (value of range "A1" of ws as integer)"#], expect: "=A1+B11", unverifiable: arrows),
+        // title guessed. A sheet with no error would only get Excel's "check is completed" alert, hence the #DIV/0! cell.
+        dialog(["M K K"], "Error Checking", setup: divideByZero),
+        // On a cell without an error Excel would show an alert, and the check would fail because something opened.
+        Check(keys: ["M K E"], setup: divideByZero, read: [#"return "" & (formula of range "D1" of ws)"#], expect: "=1/A1", unverifiable: arrows),
+
+        // Page Layout
+        // title guessed: a macOS file panel. Cancel closes it and nothing is loaded.
+        dialog(["P T H B"], "Choose Theme or Themed Document"),
+        // title guessed: a macOS save panel. Cancel closes it and nothing is saved.
+        dialog(["P T H A"], "Save Current Theme"),
+        // Same dialog as P S P. The Margins tab being selected is what tells them apart. This assumes the tabs show up as radio buttons, as Find & Replace's do.
+        Check(keys: ["P M A"], setup: [#"select range "B2" of ws"#], opens: Opens(showing: "Page Setup", selected: "Margins")),
+        // Undo is required. If Excel cannot undo print-area changes on the Mac, these fail and need cannotUndo.
+        Check(keys: ["P R S"], setup: square, read: printArea, expect: "$B$2:$C$3"),
+        Check(keys: ["P R C"], setup: [#"set print area of page setup object of ws to "$B$2:$C$3""#] + square, read: printArea, expect: "none"),
+        // A cell in column A: only a horizontal break goes in, above row 3. Column 2 is read to catch a stray vertical break.
+        // Undo is required here too. If Excel cannot undo page breaks, these need cannotUndo.
+        Check(keys: ["P B I"], setup: [#"select range "A3" of ws"#], read: [pageBreaks(row: 3, column: 2)], expect: "true|false"),
+        Check(keys: ["P B R"], setup: [#"set page break of row 3 of ws to page break manual"#, #"select range "A3" of ws"#],
+              read: [pageBreaks(row: 3, column: 2)], expect: "false|false"),
+        Check(keys: ["P B A"], setup: [#"set page break of row 3 of ws to page break manual"#, #"set page break of column 3 of ws to page break manual"#, #"select range "A1" of ws"#],
+              read: [pageBreaks(row: 3, column: 3)], expect: "false|false"),
+
+        // Data
+        Check(keys: ["A R A"], setup: [#"set value of range "B2" of ws to 5"#, #"select range "B2" of ws"#],
+              read: [#"return "" & ((value of range "B2" of ws) = 5)"#], expect: "true",
+              unverifiable: "the scratch workbook has no data connections, so Refresh All has nothing to refresh; adding one needs an outside file or network source"),
+        Check(keys: ["A V I"], setup: invalidEntry, read: [#"return "" & ((value of range "B2" of ws) = 50)"#], expect: "true", unverifiable: circles),
+        Check(keys: ["A V R"], setup: invalidEntry, read: [#"return "" & ((value of range "B2" of ws) = 50)"#], expect: "true", unverifiable: circles),
+        // title guessed
+        dialog(["A W S"], "Scenario Manager"),
+        // title guessed
+        dialog(["A W G"], "Goal Seek", setup: numbers + [#"select range "D1" of ws"#]),
+        // title guessed
+        dialog(["A W T"], "Data Table", setup: table + [#"select range "A1:B4" of ws"#]),
+
+        // Insert: all three sparkline kinds open the same dialog, so this shows that it opened, not which kind was picked.
+        // title guessed (the Windows title. The Mac may say "Insert Sparklines")
+        dialog(["N S L"], "Create Sparklines", setup: table + [#"select range "B2:B4" of ws"#]),
+        // title guessed
+        dialog(["N S O"], "Create Sparklines", setup: table + [#"select range "B2:B4" of ws"#]),
+        // title guessed
+        dialog(["N S W"], "Create Sparklines", setup: table + [#"select range "B2:B4" of ws"#]),
+        // Underline drop-down
+        Check(keys: ["H 3 D"], setup: square, read: [font], expect: "false|false|underline style double"),
+
+        // More borders: line style and weight edge by edge, so a single, thin or thick variant cannot pass.
+        borders("H B B", [border("B3", "edge bottom"), border("C3", "edge bottom"), border("B2", "edge top"), border("B2", "edge left")],
+                expect: "double|double|line style none|line style none"),
+        borders("H B H", [border("B3", "edge bottom"), border("B3", "edge bottom", "weight"), border("C3", "edge bottom", "weight"), border("B2", "edge top")],
+                expect: "continuous|border weight medium|border weight medium|line style none"),
+        borders("H B D", [border("B2", "edge top"), border("B2", "edge top", "weight"), border("C3", "edge bottom"), border("C3", "edge bottom", "weight"), border("B2", "edge left"), border("B2", "edge bottom")],
+                expect: "continuous|border weight thin|continuous|border weight thin|line style none|line style none"),
+        borders("H B C", [border("B2", "edge top"), border("B2", "edge top", "weight"), border("C3", "edge bottom"), border("C3", "edge bottom", "weight"), border("B2", "edge left")],
+                expect: "continuous|border weight thin|continuous|border weight medium|line style none"),
+        borders("H B U", [border("B2", "edge top"), border("B2", "edge top", "weight"), border("C3", "edge bottom"), border("B2", "edge left")],
+                expect: "continuous|border weight thin|double|line style none"),
+        // "Line Color>" opens a submenu. Title guessed. Weak check: the Borders menu stays open behind it, and the search through
+        // its items may also find a submenu that is closed but still kept in memory.
+        // tab title guessed ("Border" tab of Format Cells)
+        Check(keys: ["H B M"], setup: square, opens: Opens(showing: "Format Cells", selected: "Border")),
+
+        // Orientation. The expected values are guessed: Excel's XlOrientation gives named values for up, down and vertical, and plain degrees for the 45-degree angles.
+        Check(keys: ["H F Q O"], setup: square, read: [orientation], expect: "45"),
+        Check(keys: ["H F Q L"], setup: square, read: [orientation], expect: "-45"),
+        Check(keys: ["H F Q V"], setup: square, read: [orientation], expect: "orientation vertical"),
+        Check(keys: ["H F Q U"], setup: square, read: [orientation], expect: "orientation upward"),
+        Check(keys: ["H F Q D"], setup: square, read: [orientation], expect: "orientation downward"),
+        // tab title guessed ("Alignment" tab of Format Cells)
+        Check(keys: ["H F Q M"], setup: square, opens: Opens(showing: "Format Cells", selected: "Alignment")),
+
+        // Merge: across = one merge per row, cells = one block; neither centres.
+        Check(keys: ["H M A"], setup: square, read: [mergeAreas], expect: "$B$2:$C$2|$B$3:$C$3|horizontal align general"),
+        Check(keys: ["H M M"], setup: square, read: [mergeAreas], expect: "$B$2:$C$3|$B$2:$C$3|horizontal align general"),
+
+        // Format drop-down
+        // "Tab Color>" opens a submenu. Title guessed. This check has the same weakness as H B I.
+        Check(keys: ["H O L"], setup: [#"select range "B2" of ws"#], read: [#"return "" & (locked of range "B2" of ws)"#], expect: "false"),
+
+        // AutoSum: with a column of numbers selected, Excel writes the formula straight into the cell below.
+        autoSum("H U S", "SUM"),
+        autoSum("H U A", "AVERAGE"),
+        autoSum("H U C", "COUNT"),
+        autoSum("H U M", "MAX"),
+        autoSum("H U I", "MIN"),
+
+        // Clear drop-down. The setup's hyperlink syntax is guessed. The link is never followed, so nothing goes on the network.
+        Check(keys: ["H E R"], setup: [#"set value of range "B2" of ws to "link""#,
+                                       #"make new hyperlink at (range "B2" of ws) with properties {address:"https://example.com/"}"#,
+                                       #"select range "B2" of ws"#],
+              read: [#"return "" & (count of hyperlinks of ws) & "|" & (value of range "B2" of ws)"#], expect: "0|link"),
+
+        // Reapply: the data under a filter for "a" is changed, so reapplying it hides and shows different rows.
+        Check(keys: ["H S Y"], setup: table + [#"autofilter range (range "A1:B4" of ws) field 1 criteria1 "a""#,
+                                                #"set value of range "A2" of ws to "a""#, #"set value of range "A3" of ws to "z""#,
+                                                #"select range "A1" of ws"#],
+              read: [#"return "" & (hidden of row 2 of ws) & (hidden of row 3 of ws) & (hidden of row 4 of ws)"#], expect: "falsetruetrue"),
+
+        // Find & Select: which cells end up selected.
+        selects("H F D U", setup: numbers, expect: "$D$1"),
+        selects("H F D M", setup: [#"add comment (range "C3" of ws) comment text "n""#], expect: "$C$3"),
+        // setup syntax guessed (make new format condition with properties)
+        selects("H F D C", setup: [#"make new format condition at (range "C3" of ws) with properties {format condition type:cell value, condition operator:operator greater, formula 1:"=0"}"#],
+                expect: "$C$3"),
+        selects("H F D N", setup: numbers, expect: "$A$1:$B$1"),
+        selects("H F D V", setup: [#"add data validation (validation of range "C3" of ws) type validate whole number operator operator between formula1 "1" formula2 "9""#],
+                expect: "$C$3"),
+
+        // Copy drop-down
+        // The form of the value read back ("copy mode") is guessed. Editing B2 in setup ends any earlier copy, so before and after differ.
+        Check(keys: ["H C C"], setup: [#"set value of range "B2" of ws to "x""#, #"select range "B2" of ws"#],
+              read: [#"return "" & (cut copy mode)"#], expect: "copy mode",
+              cannotUndo: "copying is not an edit: Excel puts nothing on its undo list (nor does it on Windows)"),
+        dialog(["H C P"], "Copy Picture"), // title guessed,
     ]
 
     /// Second passes for the on/off sequences: the same keys must also switch the thing off.
@@ -299,4 +507,47 @@ struct Check {
         Check(keys: ["H M C"], setup: [#"merge (range "B2:C2" of ws)"#, #"select range "B2" of ws"#],
               read: [#"return "" & (merge cells of range "B2" of ws)"#], expect: "false"),
     ]
+
+    // Helpers for the checks added with the full Windows mapping.
+    /// Excel reports an error, not zero, on some versions when a sheet has no notes or links.
+    private static let noteCount = ["try", "set n to count of Excel comments of ws", "on error", "set n to 0", "end try",
+                                    #"return "" & n & "|" & (value of range "B2" of ws)"#]
+    private static let linkCount = ["try", "set n to count of hyperlinks of range \"B2\" of ws", "on error", "set n to 0", "end try",
+                                    #"return "" & n & "|" & (value of range "B2" of ws)"#]
+    /// `none` when the sheet has no print area. Excel can hand back either missing value or "".
+    private static let printArea = [
+        "set p to print area of page setup object of ws",
+        #"if p is missing value or p is "" then return "none""#,
+        #"return "" & p"#,
+    ]
+    private static func pageBreaks(row: Int, column: Int) -> String {
+        "return \"\" & ((page break of row \(row) of ws) is page break manual) & \"|\" & ((page break of column \(column) of ws) is page break manual)"
+    }
+    /// A sheet-level name on A1, and D1 =A1+B1 that still uses the plain reference. Without a name, Apply Names and Paste Names are greyed out.
+    private static let named = numbers + [
+        #"make new named item at ws with properties {name:"first", references:("='" & (name of ws) & "'!$A$1")}"#,
+    ]
+    private static let autoSumColumn = [#"set value of range "B1:B3" of ws to {{1}, {2}, {3}}"#, #"select range "B1:B3" of ws"#]
+    private static let autoSummed = #"return "" & (formula of range "B4" of ws)"#
+    private static let divideByZero = [#"set formula of range "D1" of ws to "=1/A1""#, #"select range "D1" of ws"#]
+    private static let invalidEntry = [
+        #"add data validation (validation of range "B2" of ws) type validate whole number alert style valid alert stop operator operator between formula1 "1" formula2 "10""#,
+        #"set value of range "B2" of ws to 50"#, #"select range "B2" of ws"#,
+    ]
+    private static let circles = "validation circles cannot be read back from Excel (no AppleScript property or shape shows them)"
+    private static let orientation = #"return "" & (orientation of range "C3" of ws)"#
+    private static let mergeAreas = #"return "" & (get address (merge area of range "B2" of ws)) & "|" & (get address (merge area of range "B3" of ws)) & "|" & (horizontal alignment of range "B2" of ws)"#
+    private static let columnOfNumbers = [#"set value of range "B2:B4" of ws to {{1}, {2}, {3}}"#, #"select range "B2:B4" of ws"#]
+    private static let autoSumFormula = #"return "" & (formula of range "B5" of ws)"#
+    private static let selectedCells = #"return "" & (get address (selection of window 1 of wb))"#
+    private static let selectingOnly = "selecting cells is not an edit: Excel puts nothing on its undo list (nor does it on Windows)"
+
+    private static func autoSum(_ keys: String, _ function: String) -> Check {
+        Check(keys: [keys], setup: columnOfNumbers, read: [autoSumFormula], expect: "=\(function)(B2:B4)")
+    }
+
+    /// Find & Select items that select cells of a kind: A1 is selected first, so the whole sheet is searched.
+    private static func selects(_ keys: String, setup: [String], expect: String) -> Check {
+        Check(keys: [keys], setup: setup + [#"select range "A1" of ws"#], read: [selectedCells], expect: expect, cannotUndo: selectingOnly)
+    }
 }

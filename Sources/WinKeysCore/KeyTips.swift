@@ -89,13 +89,13 @@ extension SequenceTable {
     /// drop-down whose items have `AXMenuItem` homes counts.
     public func dropDown(after typed: [String]) -> (tab: String, control: String, role: String?)? {
         let level = typed.count
-        guard level >= 2 else { return nil }
-        for sequence in sequences where sequence.keys.count > level && sequence.keys.starts(with: typed) {
-            guard case .ribbon(let tab, let control, let role, .chooseItem)? = sequence.action.route,
-                  sequence.tips.count > level, sequence.tips[level].hasPrefix("AXMenuItem:") else { continue }
-            return (tab, control, role)
+        guard level >= 2, case .control(let tab, let title, let role)? = tipAnchor(for: typed), role != "AXMenuItem" else { return nil }
+        // Whatever route the items run by (the drop-down itself or the menu bar), their
+        // badges sit on the drop-down's lines.
+        let hasItems = sequences.contains {
+            $0.keys.count > level && $0.keys.starts(with: typed) && $0.tips.count > level && $0.tips[level].hasPrefix("AXMenuItem:")
         }
-        return nil
+        return hasItems ? (tab, title, role) : nil
     }
 }
 
