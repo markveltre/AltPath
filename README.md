@@ -53,15 +53,43 @@ with **-** and repeat the steps above.
 
 ## How Alt mode is meant to behave
 
-- Tap Option alone (either one, quickly) to start. Holding Option with another key is
-  normal Mac behaviour and does not start it.
-- Letters typed in Alt mode are not typed into the sheet, with or without Shift.
-- It cancels on Esc, a mouse click or scroll, switching app, pressing Option again,
-  Cmd or Ctrl, a wrong letter, or about 2 seconds without a key.
+**Starting it**
+
+- Tap Option alone (either one, quickly). Holding Option with another key is normal Mac
+  behaviour and does not start it. Neither does an Option tap with anything else going on
+  at the same time: another key, a click, a scroll, a volume/brightness key, Shift/Cmd/Ctrl/Fn.
 - It is meant to start only when the worksheet itself has focus. When you tap Option the
   app asks macOS where the keyboard focus is and refuses to start if Excel's front window
   is not an ordinary workbook window (so: dialogs and sheets) or if the focused item is a
   text box. Whether that is enough is **not yet confirmed** for the cases listed below.
+
+**While it is on**
+
+- Every key you press is kept away from the sheet, with or without Shift.
+- Shift, Caps Lock and Fn do not end it.
+
+**What ends it, and what happens to the next key you press**
+
+| What you do | Alt mode | The next key |
+|-------------|----------|--------------|
+| Finish a sequence | ends, the action runs (step 1: a log line only) | typed normally |
+| Esc | ends; the Esc itself is not passed to Excel | typed normally |
+| Mouse click | ends; the click works as usual | typed normally |
+| Cmd or Ctrl shortcut | ends; the shortcut works as usual | typed normally |
+| Switch to another app, or Pause | ends | typed normally |
+| About 2 seconds without a key | ends | typed normally |
+| A letter that fits no sequence, or a non-letter key (Return, arrows, Delete, ...) | ends; that key is not typed | **not typed** for the next 0.75 s |
+| Scroll, a volume/brightness/play key | ends; the scroll or key works as usual | **not typed** for the next 0.75 s |
+| A key that was already held down before the Option tap starts repeating | ends; that held key carries on as before | **not typed** for the next 0.75 s |
+| Press Option again | ends | **not typed** while Option is held (up to 3 s) and for 0.75 s after letting go |
+
+"Not typed" covers every fresh key press except Esc and Cmd/Ctrl shortcuts, which always
+work and end the wait at once. A click also ends the wait. During the wait you can tap
+Option again to start over straight away.
+
+If you pause the app or click into another app while still holding down a key that Alt
+mode kept away from the sheet, that one key stays hidden until you let go of it; nothing
+else is touched.
 
 ## Still to check with real Excel (step 2)
 

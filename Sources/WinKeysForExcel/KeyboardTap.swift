@@ -105,7 +105,8 @@ final class KeyboardTap {
             return .keyDown(
                 keyCode: keyCode,
                 characters: String(utf16CodeUnits: units, count: min(length, units.count)),
-                isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+                isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
+                modifiers: modifiers(event.flags)
             )
         case .keyUp:
             return .keyUp(keyCode: keyCode)
@@ -114,7 +115,13 @@ final class KeyboardTap {
         case .leftMouseUp, .rightMouseUp, .otherMouseUp:
             return .otherActivity
         case .scrollWheel:
-            return AltModeEngine.scrollInput(momentumPhase: event.getIntegerValueField(.scrollWheelEventMomentumPhase))
+            let deltaFields: [CGEventField] = [
+                .scrollWheelEventDeltaAxis1, .scrollWheelEventDeltaAxis2,
+                .scrollWheelEventPointDeltaAxis1, .scrollWheelEventPointDeltaAxis2,
+            ]
+            return AltModeEngine.scrollInput(
+                momentumPhase: event.getIntegerValueField(.scrollWheelEventMomentumPhase),
+                deltas: deltaFields.map(event.getIntegerValueField))
         default:
             guard type.rawValue == systemDefinedEventType, let nsEvent = NSEvent(cgEvent: event) else { return nil }
             return AltModeEngine.systemDefinedInput(subtype: Int(nsEvent.subtype.rawValue), data1: nsEvent.data1)

@@ -93,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let frontmost = NSWorkspace.shared.frontmostApplication
         excelPID = frontmost?.bundleIdentifier == Self.excelBundleID ? frontmost?.processIdentifier : nil
         report(engine.setExcelFrontmost(excelPID != nil))
-        tap.setEnabled(engine.isIntercepting)
+        updateTapEnabled()
         pauseItem.title = userPaused ? "Resume" : "Pause"
 
         let newStatus = AppStatus(
@@ -138,7 +138,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return context.allowsAltMode
         }
         report(result.event)
+        // Outside Excel or paused, the tap is only still on to finish swallowing a held key.
+        if !engine.isIntercepting { updateTapEnabled() }
         return result.swallow
+    }
+
+    private func updateTapEnabled() {
+        tap.setEnabled(engine.wantsEvents(at: ProcessInfo.processInfo.systemUptime))
     }
 
     /// Single place Alt-mode events leave the engine. Step 3: drive the hint panel from here.

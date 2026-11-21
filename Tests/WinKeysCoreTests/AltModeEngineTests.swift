@@ -3,6 +3,8 @@ import Testing
 
 private let keyCodes: [String: UInt16] = ["H": 4, "O": 31, "I": 34, "A": 0, "E": 14, "S": 1, "V": 9, "X": 7, "1": 18]
 private let returnKey: UInt16 = 36
+private let deleteKey: UInt16 = 51
+private let swallowed = AltModeEngine.Result(swallow: true, event: nil)
 
 private func sequence(_ keys: String, enabled: Bool = false) -> KeySequence {
     KeySequence(keys: keys.split(separator: " ").map(String.init), name: keys, action: SequenceAction(type: "log"), enabled: enabled)
@@ -30,8 +32,12 @@ extension AltModeEngine {
         return optionUp(at: time + 0.1)
     }
 
-    fileprivate mutating func type(_ key: String, at time: Double, isRepeat: Bool = false) -> Result {
-        handle(.keyDown(keyCode: keyCodes[key]!, characters: key.lowercased(), isRepeat: isRepeat), at: time)
+    fileprivate mutating func type(_ key: String, at time: Double, isRepeat: Bool = false, modifiers: Modifiers = []) -> Result {
+        handle(.keyDown(keyCode: keyCodes[key]!, characters: key.lowercased(), isRepeat: isRepeat, modifiers: modifiers), at: time)
+    }
+
+    fileprivate mutating func press(_ keyCode: UInt16, _ characters: String = "", at time: Double) -> Result {
+        handle(.keyDown(keyCode: keyCode, characters: characters, isRepeat: false, modifiers: []), at: time)
     }
 
     fileprivate mutating func release(_ key: String, at time: Double) -> Result {
@@ -147,7 +153,7 @@ extension AltModeEngine {
         #expect(asked == 1)
         #expect(!engine.isInAltMode)
         // Letters go to the dialog / text box as normal, and the check is not repeated per key.
-        #expect(engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "h", isRepeat: false), at: 0.2, canArm: refuse) == .pass)
+        #expect(engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "h", isRepeat: false, modifiers: []), at: 0.2, canArm: refuse) == .pass)
         #expect(asked == 1)
     }
 
@@ -198,13 +204,16 @@ extension AltModeEngine {
         #expect(engine.type("X", at: 0.5) == AltModeEngine.Result(swallow: true, event: .cancelled(.invalidKey)))
         #expect(!engine.isInAltMode)
         #expect(engine.handle(.keyUp(keyCode: keyCodes["X"]!), at: 0.55).swallow)
-        #expect(engine.type("O", at: 0.7) == .pass)
+        // The rest of the mistyped sequence must not land in the cell either.
+        #expect(engine.type("O", at: 0.7) == swallowed)
+        #expect(engine.type("I", at: 0.9) == swallowed)
+        #expect(engine.type("O", at: 1.5) == .pass)
     }
 
     @Test func nonLetterKeyCancelsAndIsSwallowed() throws {
         var engine = try makeEngine()
         _ = engine.tapOption(at: 0)
-        let result = engine.handle(.keyDown(keyCode: returnKey, characters: "\r", isRepeat: false), at: 0.3)
+        let result = engine.handle(.keyDown(keyCode: returnKey, characters: "\r", isRepeat: false, modifiers: []), at: 0.3)
         #expect(result == AltModeEngine.Result(swallow: true, event: .cancelled(.invalidKey)))
     }
 
@@ -236,7 +245,7 @@ extension AltModeEngine {
     @Test func escapeCancels() throws {
         var engine = try makeEngine()
         _ = engine.tapOption(at: 0)
-        let result = engine.handle(.keyDown(keyCode: KeyCode.escape, characters: "\u{1B}", isRepeat: false), at: 0.3)
+        let result = engine.handle(.keyDown(keyCode: KeyCode.escape, characters: "\u{1B}", isRepeat: false, modifiers: []), at: 0.3)
         #expect(result == AltModeEngine.Result(swallow: true, event: .cancelled(.escape)))
         #expect(engine.type("H", at: 0.5) == .pass)
     }
@@ -316,7 +325,13 @@ extension AltModeEngine {
             _ = engine.tapOption(at: 0)
             let result = engine.handle(.flagsChanged(keyCode: keyCode, optionKeyPressed: false, modifiers: [modifier]), at: 0.3)
             #expect(result == AltModeEngine.Result(swallow: false, event: .cancelled(.modifier)))
-            #expect(engine.type("V", at: 0.4) == .pass)
+            #expect(engine.type("V", at: 0.4, modifiers: [modifier]) == .pass)
+            #expect(engine.type("H", at: 0.5) == .pass)
+
+            // Same if the shortcut's key-down arrives without its modifier event having been seen.
+            _ = engine.tapOption(at: 1)
+            #expect(engine.type("V", at: 1.3, modifiers: [modifier]) == AltModeEngine.Result(swallow: false, event: .cancelled(.modifier)))
+            #expect(engine.type("H", at: 1.4) == .pass)
         }
     }
 
@@ -325,14 +340,14 @@ extension AltModeEngine {
         _ = engine.tapOption(at: 0)
         #expect(engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: [.shift]), at: 0.3) == .pass)
         #expect(engine.isInAltMode)
-        let shiftedH = engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "H", isRepeat: false), at: 0.4)
+        let shiftedH = engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "H", isRepeat: false, modifiers: []), at: 0.4)
         #expect(shiftedH == AltModeEngine.Result(swallow: true, event: .progressed(typed: ["H"], nextKeys: ["1", "O"])))
         #expect(engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: []), at: 0.5) == .pass)
         #expect(engine.isInAltMode)
 
         // Shift+1 is "!", not a sequence key: cancelled, still swallowed.
         _ = engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: [.shift]), at: 0.6)
-        let bang = engine.handle(.keyDown(keyCode: keyCodes["1"]!, characters: "!", isRepeat: false), at: 0.7)
+        let bang = engine.handle(.keyDown(keyCode: keyCodes["1"]!, characters: "!", isRepeat: false, modifiers: []), at: 0.7)
         #expect(bang == AltModeEngine.Result(swallow: true, event: .cancelled(.invalidKey)))
     }
 
@@ -347,10 +362,11 @@ extension AltModeEngine {
         #expect(engine.type("O", at: 0.6).swallow)
         #expect(engine.optionUp(at: 0.7) == .pass)
         #expect(!engine.isInAltMode)
-        // Released: ordinary typing, and ordinary Option+key, are back.
-        #expect(engine.type("X", at: 0.8) == .pass)
-        _ = engine.optionDown(at: 1)
-        #expect(engine.type("V", at: 1.1) == .pass)
+        // Released: the normal cooldown runs from here, then typing and Option+key are back.
+        #expect(engine.type("X", at: 0.8) == swallowed)
+        #expect(engine.type("X", at: 1.6) == .pass)
+        _ = engine.optionDown(at: 2)
+        #expect(engine.type("V", at: 2.1, modifiers: [.option]) == .pass)
     }
 
     @Test func capsLockAndFnDoNotCancelAndLettersStaySwallowed() throws {
@@ -360,7 +376,7 @@ extension AltModeEngine {
         #expect(engine.handle(.flagsChanged(keyCode: 63, optionKeyPressed: false, modifiers: [.function]), at: 0.3) == .pass) // Fn
         #expect(engine.isInAltMode)
         // With Caps Lock on the letter arrives upper-case.
-        let h = engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "H", isRepeat: false), at: 0.4)
+        let h = engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "H", isRepeat: false, modifiers: []), at: 0.4)
         #expect(h == AltModeEngine.Result(swallow: true, event: .progressed(typed: ["H"], nextKeys: ["1", "O"])))
     }
 
@@ -370,7 +386,7 @@ extension AltModeEngine {
         for keyCode in [UInt16(57), 63, 179] {
             var engine = try makeEngine()
             _ = engine.tapOption(at: 0)
-            #expect(engine.handle(.keyDown(keyCode: keyCode, characters: "", isRepeat: false), at: 0.2) == .pass)
+            #expect(engine.handle(.keyDown(keyCode: keyCode, characters: "", isRepeat: false, modifiers: []), at: 0.2) == .pass)
             #expect(engine.handle(.keyUp(keyCode: keyCode), at: 0.25) == .pass)
             #expect(engine.isInAltMode)
             #expect(engine.type("H", at: 0.4) == AltModeEngine.Result(swallow: true, event: .progressed(typed: ["H"], nextKeys: ["1", "O"])))
@@ -385,7 +401,7 @@ extension AltModeEngine {
         let capsLockDown = (4 << 16) | (0xA << 8)
         #expect(AltModeEngine.systemDefinedInput(subtype: 8, data1: capsLockDown) == nil)
         #expect(engine.isInAltMode)
-        #expect(engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "H", isRepeat: false), at: 0.4).swallow)
+        #expect(engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "H", isRepeat: false, modifiers: []), at: 0.4).swallow)
     }
 
     @Test func onlyMediaKeyPressesCountAsSystemDefinedActivity() {
@@ -415,7 +431,8 @@ extension AltModeEngine {
         _ = engine.tapOption(at: 0)
         _ = engine.type("H", at: 0.3)
         #expect(engine.handle(.otherActivity, at: 0.5) == AltModeEngine.Result(swallow: false, event: .cancelled(.otherInput)))
-        #expect(engine.type("O", at: 0.6) == .pass)
+        #expect(engine.type("O", at: 0.6) == swallowed)
+        #expect(engine.type("O", at: 1.4) == .pass)
     }
 
     @Test func heldKeyRepeatIsNotASequenceLetter() throws {
@@ -429,7 +446,8 @@ extension AltModeEngine {
         // Excel keeps a matched down/up pair.
         #expect(engine.type("H", at: 0.6, isRepeat: true) == .pass)
         #expect(engine.release("H", at: 0.7) == .pass)
-        #expect(engine.type("O", at: 0.8) == .pass)
+        #expect(engine.type("O", at: 0.8) == swallowed)
+        #expect(engine.type("O", at: 1.4) == .pass)
     }
 
     @Test func swallowedKeyStaysSwallowedAcrossAReset() throws {
@@ -467,6 +485,256 @@ extension AltModeEngine {
         _ = engine.tapOption(at: 0)
         #expect(engine.reset(.tapInterrupted) == .cancelled(.tapInterrupted))
         #expect(engine.type("H", at: 0.3) == .pass)
+    }
+}
+
+/// After any exit from Alt mode the user did not clearly intend, the next keys are swallowed.
+@Suite struct Cooldown {
+    /// Each returns an engine that has just left Alt mode at about t = 0.5 by that cause.
+    private static let unintendedExits: [(name: String, exit: @Sendable (inout AltModeEngine) -> AltEvent?)] = [
+        ("invalid letter", { $0.type("X", at: 0.5).event }),
+        ("non-letter key", { $0.press(returnKey, "\r", at: 0.5).event }),
+        ("scroll / mouse-up / media key", { $0.handle(.otherActivity, at: 0.5).event }),
+        ("held-key repeat", { $0.type("A", at: 0.5, isRepeat: true).event }),
+        ("Option pressed and released", { engine in
+            let event = engine.optionDown(at: 0.45).event
+            _ = engine.optionUp(at: 0.5)
+            return event
+        }),
+    ]
+
+    private func engineInAltMode() throws -> AltModeEngine {
+        var engine = try makeEngine()
+        _ = engine.tapOption(at: 0)
+        _ = engine.type("H", at: 0.3)
+        _ = engine.release("H", at: 0.35)
+        return engine
+    }
+
+    @Test func unintendedExitSwallowsTheNextKeysThenEndsOnItsOwn() throws {
+        for (name, exit) in Self.unintendedExits {
+            var engine = try engineInAltMode()
+            guard case .cancelled = exit(&engine) else {
+                Issue.record("\(name): did not cancel")
+                continue
+            }
+            #expect(!engine.isInAltMode, "\(name)")
+            // Immediately after: letters, digits, shifted letters, punctuation and Delete all stay out of the cell.
+            #expect(engine.type("O", at: 0.55) == swallowed, "\(name)")
+            #expect(engine.type("O", at: 0.6, isRepeat: true) == swallowed, "\(name)")
+            #expect(engine.release("O", at: 0.65).swallow, "\(name)")
+            #expect(engine.type("1", at: 0.7) == swallowed, "\(name)")
+            #expect(engine.press(keyCodes["I"]!, "I", at: 0.8) == swallowed, "\(name)")
+            #expect(engine.press(41, ";", at: 0.9) == swallowed, "\(name)")
+            #expect(engine.press(deleteKey, "\u{7F}", at: 1.0) == swallowed, "\(name)")
+            #expect(engine.release("1", at: 1.05).swallow, "\(name)")
+            // Hard bound: 0.75 s after the exit it is over, with no further input needed.
+            #expect(engine.type("O", at: 1.3) == .pass, "\(name)")
+            #expect(engine.release("O", at: 1.35) == .pass, "\(name)")
+        }
+    }
+
+    @Test func cooldownNeverSwallowsModifiersEscShortcutsOrHeldKeys() throws {
+        for (name, exit) in Self.unintendedExits {
+            var engine = try engineInAltMode()
+            // V is held from before the exit; its key-down already reached Excel.
+            _ = exit(&engine)
+            #expect(!engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: [.shift]), at: 0.55).swallow, "\(name)")
+            #expect(!engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: []), at: 0.56).swallow, "\(name)")
+            #expect(engine.type("V", at: 0.57, isRepeat: true) == .pass, "\(name)")
+            #expect(engine.release("V", at: 0.58) == .pass, "\(name)")
+            #expect(engine.press(57, at: 0.59) == .pass, "\(name)") // Caps Lock as a key-down
+            #expect(engine.type("O", at: 0.6) == swallowed, "\(name): still cooling down")
+            #expect(engine.type("V", at: 0.65, modifiers: [.command]) == .pass, "\(name)")
+            // A shortcut is a clear "I'm done": the cooldown is over.
+            #expect(engine.type("E", at: 0.7) == .pass, "\(name)")
+        }
+    }
+
+    @Test func escEndsTheCooldownAndPasses() throws {
+        var engine = try engineInAltMode()
+        _ = engine.type("X", at: 0.5)
+        #expect(engine.press(KeyCode.escape, "\u{1B}", at: 0.6) == .pass)
+        #expect(engine.type("O", at: 0.65) == .pass)
+    }
+
+    @Test func mouseClickEndsTheCooldown() throws {
+        var engine = try engineInAltMode()
+        _ = engine.type("X", at: 0.5)
+        #expect(engine.handle(.mouseDown, at: 0.6) == .pass)
+        #expect(engine.type("O", at: 0.65) == .pass)
+    }
+
+    @Test func resetPauseAndAppSwitchClearTheCooldown() throws {
+        var afterReset = try engineInAltMode()
+        _ = afterReset.type("X", at: 0.5)
+        _ = afterReset.release("X", at: 0.52)
+        #expect(afterReset.reset(.tapInterrupted) == nil)
+        #expect(afterReset.type("O", at: 0.6) == .pass)
+
+        var afterPause = try engineInAltMode()
+        _ = afterPause.type("X", at: 0.5)
+        _ = afterPause.release("X", at: 0.52)
+        _ = afterPause.setPaused(true)
+        _ = afterPause.setPaused(false)
+        #expect(afterPause.type("O", at: 0.6) == .pass)
+
+        var afterSwitch = try engineInAltMode()
+        _ = afterSwitch.type("X", at: 0.5)
+        _ = afterSwitch.release("X", at: 0.52)
+        _ = afterSwitch.setExcelFrontmost(false)
+        _ = afterSwitch.setExcelFrontmost(true)
+        #expect(afterSwitch.type("O", at: 0.6) == .pass)
+    }
+
+    @Test func intendedExitsDoNotStartACooldown() throws {
+        let intended: [(String, (inout AltModeEngine) -> AltEvent?)] = [
+            ("Esc", { $0.press(KeyCode.escape, "\u{1B}", at: 0.5).event }),
+            ("mouse click", { $0.handle(.mouseDown, at: 0.5).event }),
+            ("Cmd", { $0.handle(.flagsChanged(keyCode: 55, optionKeyPressed: false, modifiers: [.command]), at: 0.5).event }),
+            ("Ctrl", { $0.handle(.flagsChanged(keyCode: 59, optionKeyPressed: false, modifiers: [.control]), at: 0.5).event }),
+            ("app switch", { engine in
+                let event = engine.setExcelFrontmost(false)
+                _ = engine.setExcelFrontmost(true)
+                return event
+            }),
+            ("pause", { engine in
+                let event = engine.setPaused(true)
+                _ = engine.setPaused(false)
+                return event
+            }),
+            ("idle timeout", { $0.expireIfIdle(at: 2.5) }),
+        ]
+        for (name, exit) in intended {
+            var engine = try engineInAltMode()
+            guard case .cancelled = exit(&engine) else {
+                Issue.record("\(name): did not cancel")
+                continue
+            }
+            // Cmd/Ctrl are released again before typing.
+            _ = engine.handle(.flagsChanged(keyCode: 55, optionKeyPressed: false, modifiers: []), at: 2.55)
+            #expect(engine.type("O", at: 2.6) == .pass, "\(name)")
+        }
+    }
+
+    @Test func completedSequenceDoesNotStartACooldown() throws {
+        var engine = try engineInAltMode()
+        _ = engine.type("O", at: 0.4)
+        #expect(engine.type("I", at: 0.5).event == .fired(sequence("H O I")))
+        _ = engine.release("I", at: 0.55)
+        #expect(engine.type("X", at: 0.6) == .pass)
+    }
+
+    @Test func optionCanBeTappedAgainDuringTheCooldownToRetry() throws {
+        var engine = try engineInAltMode()
+        _ = engine.type("X", at: 0.5)
+        #expect(engine.tapOption(at: 0.6).event == .entered(nextKeys: ["E", "H"]))
+        #expect(engine.type("E", at: 0.9).event == .progressed(typed: ["E"], nextKeys: ["S"]))
+    }
+
+    @Test func holdingOptionAfterCancellingIsBounded() throws {
+        var engine = try engineInAltMode()
+        _ = engine.optionDown(at: 0.5)
+        // Still held: Option+letter stays out of the cell...
+        #expect(engine.type("O", at: 2.0, modifiers: [.option]) == swallowed)
+        _ = engine.release("O", at: 2.1)
+        // ...but not forever: after 3 s the engine lets go even if the release was never seen.
+        #expect(engine.type("O", at: 3.6, modifiers: [.option]) == .pass)
+    }
+
+    @Test func cooldownStateNeverOutlivesItsBoundWhateverIsTyped() throws {
+        var engine = try engineInAltMode()
+        _ = engine.type("X", at: 0.5)
+        // Hammering keys during the cooldown does not extend it.
+        var time = 0.55
+        while time < 1.2 {
+            #expect(engine.type("O", at: time).swallow)
+            _ = engine.release("O", at: time + 0.01)
+            time += 0.05
+        }
+        #expect(engine.type("O", at: 1.3) == .pass)
+    }
+}
+
+/// When interception stops while a swallowed key is still held, only that key is still handled.
+@Suite struct HeldKeyDrain {
+    private func engineHoldingSwallowedH() throws -> AltModeEngine {
+        var engine = try makeEngine()
+        _ = engine.tapOption(at: 0)
+        #expect(engine.type("H", at: 0.3).swallow)
+        return engine
+    }
+
+    @Test func tapIsWantedOnlyWhileInterceptingOrDraining() throws {
+        var engine = try makeEngine(excelFrontmost: false)
+        #expect(!engine.wantsEvents(at: 0))
+        _ = engine.setExcelFrontmost(true)
+        #expect(engine.wantsEvents(at: 0))
+        _ = engine.setPaused(true)
+        #expect(!engine.wantsEvents(at: 0))
+    }
+
+    @Test func pausingWithASwallowedKeyHeldKeepsSwallowingOnlyThatKey() throws {
+        var engine = try engineHoldingSwallowedH()
+        _ = engine.setPaused(true)
+        #expect(!engine.isIntercepting)
+        #expect(engine.wantsEvents(at: 0.4))
+
+        #expect(engine.type("H", at: 0.5, isRepeat: true) == swallowed)
+        #expect(engine.type("H", at: 0.6, isRepeat: true) == swallowed)
+        // Nothing else is touched while paused: no taps, no other keys, no clicks.
+        #expect(engine.optionDown(at: 0.62) == .pass)
+        #expect(engine.optionUp(at: 0.64) == .pass)
+        #expect(!engine.isInAltMode)
+        #expect(engine.type("O", at: 0.66) == .pass)
+        #expect(engine.release("O", at: 0.68) == .pass)
+        #expect(engine.handle(.mouseDown, at: 0.7) == .pass)
+        #expect(engine.wantsEvents(at: 0.7))
+
+        #expect(engine.release("H", at: 0.8).swallow)
+        // Drained: the tap can go off, and H is an ordinary key again.
+        #expect(!engine.wantsEvents(at: 0.8))
+        #expect(engine.type("H", at: 0.9) == .pass)
+    }
+
+    @Test func leavingExcelWithASwallowedKeyHeldDrainsItToo() throws {
+        var engine = try engineHoldingSwallowedH()
+        _ = engine.setExcelFrontmost(false)
+        #expect(engine.wantsEvents(at: 0.4))
+        #expect(engine.type("H", at: 0.5, isRepeat: true) == swallowed)
+        #expect(engine.release("H", at: 0.6).swallow)
+        #expect(!engine.wantsEvents(at: 0.6))
+    }
+
+    @Test func drainIsBoundedIfTheKeyUpNeverArrives() throws {
+        var engine = try engineHoldingSwallowedH()
+        _ = engine.setPaused(true)
+        #expect(engine.wantsEvents(at: 3.2))
+        // 3 s without a repeat or key-up from H: stop waiting for it.
+        #expect(!engine.wantsEvents(at: 3.4))
+        #expect(engine.type("H", at: 3.5, isRepeat: true) == .pass)
+    }
+
+    @Test func aKeyStillRepeatingKeepsTheDrainAliveUntilItIsReleased() throws {
+        var engine = try engineHoldingSwallowedH()
+        _ = engine.setPaused(true)
+        var time = 0.4
+        while time < 6 {
+            #expect(engine.type("H", at: time, isRepeat: true) == swallowed)
+            time += 0.1
+        }
+        #expect(engine.wantsEvents(at: time))
+        #expect(engine.release("H", at: time).swallow)
+        #expect(!engine.wantsEvents(at: time))
+    }
+
+    @Test func freshPressOfADrainingKeyIsOrdinaryTyping() throws {
+        var engine = try engineHoldingSwallowedH()
+        _ = engine.setPaused(true)
+        // The key-up was missed; H is pressed again.
+        #expect(engine.type("H", at: 1.0) == .pass)
+        #expect(!engine.wantsEvents(at: 1.0))
+        #expect(engine.release("H", at: 1.1) == .pass)
     }
 }
 
@@ -647,10 +915,17 @@ extension AltModeEngine {
         #expect(!EventClock.eventTime(timestamp: nanoseconds + 1_000_000_000, uptime: uptime).trusted)
     }
 
-    @Test func momentumScrollIsIgnoredButRealScrollCounts() throws {
-        #expect(AltModeEngine.scrollInput(momentumPhase: 0) == .otherActivity)
+    @Test func onlyAScrollThatMovesCountsAsActivity() throws {
+        #expect(AltModeEngine.scrollInput(momentumPhase: 0, deltas: [0, 0, -3, 0]) == .otherActivity)
+        #expect(AltModeEngine.scrollInput(momentumPhase: 0, deltas: [1, 0, 0, 0]) == .otherActivity)
+        #expect(AltModeEngine.scrollInput(momentumPhase: 0, deltas: [0, 0, 0, 7]) == .otherActivity)
+        // Fingers resting on the trackpad: "may begin" / phase-only events with no movement.
+        #expect(AltModeEngine.scrollInput(momentumPhase: 0, deltas: [0, 0, 0, 0]) == nil)
+        #expect(AltModeEngine.scrollInput(momentumPhase: 0, deltas: []) == nil)
+        // Momentum after the fingers lift, moving or not.
         for phase: Int64 in [1, 2, 3] {
-            #expect(AltModeEngine.scrollInput(momentumPhase: phase) == nil)
+            #expect(AltModeEngine.scrollInput(momentumPhase: phase, deltas: [0, 0, -3, 0]) == nil)
+            #expect(AltModeEngine.scrollInput(momentumPhase: phase, deltas: [0, 0, 0, 0]) == nil)
         }
     }
 

@@ -39,15 +39,19 @@ public enum AltEvent: Equatable, Sendable {
 /// Pure keyboard logic: detects a lone Option tap and runs the Alt-mode sequence state
 /// machine. It knows nothing about event taps or AppKit; the caller feeds it inputs with
 /// the event's own time in seconds and obeys `swallow`.
+///
+/// The rule behind every exit from Alt mode: unless the user clearly said "I'm done"
+/// (Esc, a mouse click, a Cmd/Ctrl shortcut, switching app, Pause, or the idle timeout),
+/// the keys that follow are swallowed for a short cooldown instead of reaching the cell.
 public struct AltModeEngine: Sendable {
     public enum Input: Equatable, Sendable {
         /// A modifier key went down or up. `modifiers` is what is held after the change;
         /// `optionKeyPressed` is true only when this event is an Option key going down.
         case flagsChanged(keyCode: UInt16, optionKeyPressed: Bool, modifiers: Modifiers)
-        case keyDown(keyCode: UInt16, characters: String, isRepeat: Bool)
+        case keyDown(keyCode: UInt16, characters: String, isRepeat: Bool, modifiers: Modifiers)
         case keyUp(keyCode: UInt16)
         case mouseDown
-        /// Mouse-up, scroll or a media key: never part of a lone Option tap or a sequence.
+        /// Mouse-up, a scroll that moves, or a media key: never part of a lone Option tap or a sequence.
         case otherActivity
     }
 
@@ -64,10 +68,11 @@ public struct AltModeEngine: Sendable {
         return rawFlags & (keyCode == KeyCode.leftOption ? leftOption : rightOption) != 0
     }
 
-    /// Trackpad momentum keeps sending scroll events after the fingers lift; only a real
-    /// finger or wheel scroll (momentum phase 0) counts as activity.
-    public static func scrollInput(momentumPhase: Int64) -> Input? {
-        momentumPhase == 0 ? .otherActivity : nil
+    /// A scroll counts as activity only when it actually moves the content under the
+    /// user's fingers: not trackpad momentum after the fingers lift, and not the
+    /// zero-movement events sent when fingers merely rest on the trackpad.
+    public static func scrollInput(momentumPhase: Int64, deltas: [Int64]) -> Input? {
+        momentumPhase == 0 && deltas.contains { $0 != 0 } ? .otherActivity : nil
     }
 
     /// System-defined events are a grab bag: media keys, but also Caps Lock, mouse-button
@@ -87,38 +92,56 @@ public struct AltModeEngine: Sendable {
         public var event: AltEvent?
 
         public static let pass = Result(swallow: false, event: nil)
+        static let swallowed = Result(swallow: true, event: nil)
     }
 
     private enum State: Equatable {
         case idle
         case optionDown(since: TimeInterval)
         case altMode(typed: [String], lastActivity: TimeInterval)
-        /// Alt mode was cancelled by pressing Option, which is still held. Keys are
-        /// swallowed until it is released so Option+letter cannot type a symbol into a cell.
-        case draining
+        /// Alt mode just ended without the user clearly meaning to go back to typing. Fresh
+        /// key presses are swallowed until `until`. `optionHeld`: it ended by pressing Option,
+        /// which is still down; the normal cooldown starts when Option is released.
+        case cooldown(until: TimeInterval, optionHeld: Bool)
     }
 
     public var table: SequenceTable
     public let maxTapHold: TimeInterval
     public let idleTimeout: TimeInterval
+    public let cooldown: TimeInterval
+    /// Longest a cooldown can be stretched by keeping Option held.
+    public let optionHoldBound: TimeInterval = 3
+    /// How long a swallowed key is remembered without hearing from it (repeat or key-up).
+    public let swallowedKeyLifetime: TimeInterval = 3
 
     public private(set) var isPaused = false
     public private(set) var isExcelFrontmost = false
 
     private var state = State.idle
-    /// Keys whose key-down we swallowed: their auto-repeats and key-up are swallowed too,
-    /// so holding the last letter of a sequence never types into the sheet. Deliberately
-    /// survives `reset`; a stale entry clears itself on that key's next press or release.
-    private var swallowedKeys: Set<UInt16> = []
+    /// Keys whose key-down we swallowed, with the time we last heard from them. Their
+    /// auto-repeats and key-up are swallowed too, so a held sequence letter never types
+    /// into the sheet. Deliberately survives `reset`, pause and leaving Excel; an entry
+    /// goes when the key is released, pressed afresh, or silent for `swallowedKeyLifetime`.
+    private var swallowedKeys: [UInt16: TimeInterval] = [:]
 
-    public init(table: SequenceTable, maxTapHold: TimeInterval = 0.4, idleTimeout: TimeInterval = 2.0) {
+    public init(
+        table: SequenceTable, maxTapHold: TimeInterval = 0.4, idleTimeout: TimeInterval = 2.0, cooldown: TimeInterval = 0.75
+    ) {
         self.table = table
         self.maxTapHold = maxTapHold
         self.idleTimeout = idleTimeout
+        self.cooldown = cooldown
     }
 
     /// With no usable sequences there is nothing Alt mode could do, so it stays off.
     public var isIntercepting: Bool { isExcelFrontmost && !isPaused && !table.sequences.isEmpty }
+
+    /// Whether the event tap must be on. True beyond `isIntercepting` only while a swallowed
+    /// key is still held: then the engine does nothing but swallow that key's repeats and
+    /// key-up, so pausing or clicking away mid-press cannot type "hhh" somewhere.
+    public func wantsEvents(at now: TimeInterval) -> Bool {
+        isIntercepting || swallowedKeys.values.contains { now - $0 < swallowedKeyLifetime }
+    }
 
     public var isInAltMode: Bool {
         if case .altMode = state { true } else { false }
@@ -135,7 +158,7 @@ public struct AltModeEngine: Sendable {
         return reset(.appSwitch)
     }
 
-    /// Forget any tap or sequence in flight. Returns a cancellation if Alt mode was open.
+    /// Forget any tap, sequence or cooldown in flight. Returns a cancellation if Alt mode was open.
     public mutating func reset(_ reason: CancelReason) -> AltEvent? {
         let wasInAltMode = isInAltMode
         state = .idle
@@ -153,13 +176,17 @@ public struct AltModeEngine: Sendable {
     /// `canArm` is asked once, at the moment a lone Option tap completes, whether Alt mode
     /// may start (worksheet grid focused, no mouse button down). It is not called otherwise.
     public mutating func handle(_ input: Input, at now: TimeInterval, canArm: () -> Bool = { true }) -> Result {
-        guard isIntercepting else { return .pass }
+        guard isIntercepting else {
+            return Result(swallow: swallowsHeldKey(input, at: now) ?? false, event: nil)
+        }
+
+        if case .cooldown(let until, _) = state, now >= until { state = .idle }
 
         if let expired = expireIfIdle(at: now) {
             // This input found Alt mode still open (the idle timer had not run yet), so the
             // hints may still be on screen. A fresh key press here is swallowed, not typed.
-            if case .keyDown(let keyCode, _, false) = input {
-                swallowedKeys.insert(keyCode)
+            if case .keyDown(let keyCode, _, false, _) = input {
+                swallowedKeys[keyCode] = now
                 return Result(swallow: true, event: expired)
             }
             var result = handleLive(input, at: now, canArm: canArm)
@@ -169,33 +196,68 @@ public struct AltModeEngine: Sendable {
         return handleLive(input, at: now, canArm: canArm)
     }
 
+    /// The repeats and key-up of a key whose key-down was swallowed. Nil: not such an event.
+    private mutating func swallowsHeldKey(_ input: Input, at now: TimeInterval) -> Bool? {
+        switch input {
+        case .keyDown(let keyCode, _, let isRepeat, _):
+            guard let lastHeard = swallowedKeys[keyCode] else { return nil }
+            if isRepeat, now - lastHeard < swallowedKeyLifetime {
+                swallowedKeys[keyCode] = now
+                return true
+            }
+            swallowedKeys[keyCode] = nil // a fresh press, or an entry that went stale
+            return nil
+        case .keyUp(let keyCode):
+            return swallowedKeys.removeValue(forKey: keyCode) != nil
+        default:
+            return nil
+        }
+    }
+
     private mutating func handleLive(_ input: Input, at now: TimeInterval, canArm: () -> Bool) -> Result {
+        if let swallow = swallowsHeldKey(input, at: now), swallow {
+            return .swallowed
+        }
+
         switch input {
         case .flagsChanged(let keyCode, let optionKeyPressed, let modifiers):
             let event = flagsChanged(
                 keyCode: keyCode, optionKeyPressed: optionKeyPressed, modifiers: modifiers, at: now, canArm: canArm)
             return Result(swallow: false, event: event)
 
-        case .keyDown(let keyCode, let characters, let isRepeat):
-            return keyDown(keyCode: keyCode, characters: characters, isRepeat: isRepeat, at: now)
+        case .keyDown(let keyCode, let characters, let isRepeat, let modifiers):
+            return keyDown(keyCode: keyCode, characters: characters, isRepeat: isRepeat, modifiers: modifiers, at: now)
 
-        case .keyUp(let keyCode):
+        case .keyUp:
             // A key released while Option is down (typing rollover) means it was not a lone tap.
             if case .optionDown = state { state = .idle }
-            return Result(swallow: swallowedKeys.remove(keyCode) != nil, event: nil)
+            return .pass
 
         case .mouseDown:
-            return Result(swallow: false, event: interrupt(.mouseClick))
+            // A click is a clear "I'm done": no cooldown, unless Option is still held from cancelling.
+            switch state {
+            case .altMode:
+                state = .idle
+                return Result(swallow: false, event: .cancelled(.mouseClick))
+            case .cooldown(_, optionHeld: true):
+                return .pass
+            default:
+                state = .idle
+                return .pass
+            }
 
         case .otherActivity:
-            return Result(swallow: false, event: interrupt(.otherInput))
+            switch state {
+            case .altMode:
+                state = .cooldown(until: now + cooldown, optionHeld: false)
+                return Result(swallow: false, event: .cancelled(.otherInput))
+            case .optionDown:
+                state = .idle
+                return .pass
+            default:
+                return .pass
+            }
         }
-    }
-
-    private mutating func interrupt(_ reason: CancelReason) -> AltEvent? {
-        let wasInAltMode = isInAltMode
-        if state != .draining { state = .idle }
-        return wasInAltMode ? .cancelled(reason) : nil
     }
 
     private mutating func flagsChanged(
@@ -204,8 +266,9 @@ public struct AltModeEngine: Sendable {
         let isOptionKey = keyCode == KeyCode.leftOption || keyCode == KeyCode.rightOption
 
         switch state {
-        case .idle:
+        case .idle, .cooldown(_, optionHeld: false):
             // `modifiers == [.option]` alone is also true when one of two held Option keys is released.
+            // From a cooldown this is the user tapping Option again to retry.
             if optionKeyPressed, modifiers == [.option] {
                 state = .optionDown(since: now)
             }
@@ -219,7 +282,7 @@ public struct AltModeEngine: Sendable {
 
         case .altMode:
             if modifiers.contains(.option) {
-                state = .draining
+                state = .cooldown(until: now + optionHoldBound, optionHeld: true)
                 return .cancelled(.optionTap)
             }
             if !modifiers.isDisjoint(with: [.command, .control]) {
@@ -231,24 +294,32 @@ public struct AltModeEngine: Sendable {
             // that follow are still sequence keys and still swallowed.
             return nil
 
-        case .draining:
-            if !modifiers.contains(.option) { state = .idle }
+        case .cooldown(let until, optionHeld: true):
+            if !modifiers.contains(.option) {
+                state = .cooldown(until: min(until, now + cooldown), optionHeld: false)
+            }
             return nil
         }
     }
 
-    private mutating func keyDown(keyCode: UInt16, characters: String, isRepeat: Bool, at now: TimeInterval) -> Result {
-        if swallowedKeys.contains(keyCode) {
-            if isRepeat { return Result(swallow: true, event: nil) }
-            swallowedKeys.remove(keyCode)
-        }
+    private mutating func keyDown(
+        keyCode: UInt16, characters: String, isRepeat: Bool, modifiers: Modifiers, at now: TimeInterval
+    ) -> Result {
+        let isShortcut = !modifiers.isDisjoint(with: [.command, .control])
 
         if isRepeat {
             // A key held since before the Option tap. Excel already has its key-down, so its
             // repeats and key-up pass untouched; it is never a sequence letter.
-            let wasInAltMode = isInAltMode
-            if state != .draining { state = .idle }
-            return Result(swallow: false, event: wasInAltMode ? .cancelled(.heldKey) : nil)
+            switch state {
+            case .altMode:
+                state = .cooldown(until: now + cooldown, optionHeld: false)
+                return Result(swallow: false, event: .cancelled(.heldKey))
+            case .optionDown:
+                state = .idle
+                return .pass
+            default:
+                return .pass
+            }
         }
 
         switch state {
@@ -260,33 +331,45 @@ public struct AltModeEngine: Sendable {
             state = .idle
             return .pass
 
-        case .draining:
-            swallowedKeys.insert(keyCode)
-            return Result(swallow: true, event: nil)
+        case .cooldown:
+            if keyCode == KeyCode.escape || isShortcut {
+                state = .idle
+                return .pass
+            }
+            if KeyCode.nonTyping.contains(keyCode) { return .pass }
+            swallowedKeys[keyCode] = now
+            return .swallowed
 
         case .altMode(let typed, _):
             if KeyCode.nonTyping.contains(keyCode) { return .pass }
+            if isShortcut {
+                state = .idle
+                return Result(swallow: false, event: .cancelled(.modifier))
+            }
 
             // Everything typed in Alt mode is swallowed, even the key that cancels it,
             // so a mistyped sequence can never overwrite a cell.
-            swallowedKeys.insert(keyCode)
-            state = .idle
+            swallowedKeys[keyCode] = now
 
             if keyCode == KeyCode.escape {
+                state = .idle
                 return Result(swallow: true, event: .cancelled(.escape))
             }
             guard let key = SequenceTable.normalizeKey(characters) else {
+                state = .cooldown(until: now + cooldown, optionHeld: false)
                 return Result(swallow: true, event: .cancelled(.invalidKey))
             }
 
             let sequence = typed + [key]
             switch table.lookup(sequence) {
             case .complete(let match):
+                state = .idle
                 return Result(swallow: true, event: .fired(match))
             case .prefix(let nextKeys):
                 state = .altMode(typed: sequence, lastActivity: now)
                 return Result(swallow: true, event: .progressed(typed: sequence, nextKeys: nextKeys))
             case .invalid:
+                state = .cooldown(until: now + cooldown, optionHeld: false)
                 return Result(swallow: true, event: .cancelled(.invalidKey))
             }
         }
