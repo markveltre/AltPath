@@ -3,14 +3,11 @@
 A small menu bar app for this Mac. In Excel, tap and release the Option key, then type
 letters one at a time, the way Alt sequences work in Excel on Windows.
 
-**Where it stands (step 1):** the app, the menu bar icon, Pause, Option-tap detection and
-the Excel-only rule are built. The real Excel actions and the hint panel come in step 3.
-For now the three sequences in `Resources/sequences.json` are placeholders that only
-write a log line; they do nothing to a workbook.
-
-**What has actually been checked so far** is listed at the bottom. Nothing involving real
-key presses has been tried yet, because the app has not been given the keyboard permission.
-Everything below describes how the app is built to behave.
+**Where it stands (steps 1 to 4):** the app, the menu bar icon, Pause, Option-tap
+detection, the Excel-only rule, the Alt sequences listed below, and the floating hint
+panel are built. Every sequence was tried out by an automatic self-test on a scratch
+workbook; only the ones that passed are switched on (see "The sequences" and
+`SELFTEST.md`). Ctrl shortcuts, F keys and sheet switching are Phase 2 and not built yet.
 
 ## Build
 
@@ -20,6 +17,11 @@ In Terminal:
     ./build.sh
 
 This creates `dist/WinKeysForExcel.app`. To run the automatic checks: `swift test`.
+
+The build signs the app with this Mac's code-signing identity ("Apple Development: ...")
+when there is exactly one, so macOS sees every rebuild as the same app and keeps its
+permissions. With no identity it falls back to an unsigned-style ("ad-hoc") build, which
+macOS treats as a new app after each rebuild.
 
 ## Run
 
@@ -47,9 +49,21 @@ The app cannot see key presses until you allow it.
 4. The app re-checks every 2 seconds, so the icon should change to the solid keyboard
    shortly after. If it does not, quit the app and open it again.
 
-After a rebuild (`./build.sh`) macOS may treat the app as new and the icon goes back to
-the warning triangle. If so: in the same Accessibility list, remove WinKeys for Excel
-with **-** and repeat the steps above.
+**One-time step after this update.** Earlier builds were ad-hoc signed; this one is signed
+with the real identity, so macOS no longer recognises the old permission. Once: open
+System Settings > Privacy & Security > Accessibility, select the old WinKeys for Excel
+entry, remove it with **-**, then add `dist/WinKeysForExcel.app` again with **+** (or use
+the menu bar item above) and switch it on. Later rebuilds should keep the permission.
+
+## Allow it to control Excel (once)
+
+A few sequences (freeze panes, gridlines, zoom, show formulas) talk to Excel directly.
+The first time you use one, macOS asks: "WinKeys for Excel wants to control Microsoft
+Excel". Choose **Allow**. That first use will say "Did not work" if you take more than a
+few seconds to answer; just type the sequence again. If you chose Don't Allow by mistake:
+System Settings > Privacy & Security > Automation > WinKeys for Excel > switch on
+Microsoft Excel. All other sequences press Excel's own menus and ribbon buttons and need
+only the keyboard permission above.
 
 ## How Alt mode is meant to behave
 
@@ -61,7 +75,8 @@ with **-** and repeat the steps above.
 - It is meant to start only when the worksheet itself has focus. When you tap Option the
   app asks macOS where the keyboard focus is and refuses to start if Excel's front window
   is not an ordinary workbook window (so: dialogs and sheets) or if the focused item is a
-  text box. Whether that is enough is **not yet confirmed** for the cases listed below.
+  text box. Confirmed in real Excel: it starts on a selected cell and does not start while
+  you are typing in a cell. **Not yet confirmed** for the cases listed further down.
 
 **While it is on**
 
@@ -72,7 +87,7 @@ with **-** and repeat the steps above.
 
 | What you do | Alt mode | The next key |
 |-------------|----------|--------------|
-| Finish a sequence | ends, the action runs (step 1: a log line only) | typed normally |
+| Finish a sequence | ends, the action runs (or, for a sequence that is off, nothing happens) | typed normally |
 | Esc | ends; the Esc itself is not passed to Excel | typed normally |
 | Mouse click | ends; the click works as usual | typed normally |
 | Cmd or Ctrl shortcut | ends; the shortcut works as usual | typed normally |
@@ -94,23 +109,296 @@ If you pause the app or click into another app while still holding down a key th
 mode kept away from the sheet, that one key stays hidden until you let go of it; nothing
 else is touched.
 
-## Still to check with real Excel (step 2)
+## The hint panel
 
-These could not be tried in step 1. Each Option tap writes a line to the log (see below)
-saying whether it was accepted and what focus the app saw, which is how to check them.
+While Alt mode is on, a small panel near the bottom of the Excel window lists the keys
+you can type next and what each one does. A name followed by **›** leads to more keys;
+a greyed-out name with **(off)** is a sequence that is switched off. When a sequence
+finishes the panel shows its name for a moment ("Not available: ..." for one that is off,
+"Did not work: ..." if Excel refused it, "Not a sequence: cancelled" after a wrong key).
+The panel never takes the keyboard away from Excel and clicks go straight through it.
 
-- Typing inside a cell (after F2 or a double-click): does an Option tap stay out of Alt mode?
-- The formula bar, the Name box and the ribbon search box: same question.
+## The sequences
+
+136 sequences are in the list; 130 are switched on. Tap Option, then type the keys.
+
+"Can undo" says whether Cmd+Z takes the change back afterwards. "Dialog" means the
+sequence opens Excel's own dialog or menu and you carry on from there, as on Windows.
+
+**Home tab (Alt H ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| H V V | Paste values | Excel menu | Yes | Yes |
+| H V F | Paste formulas | Excel menu | Yes | Yes |
+| H V R | Paste formatting | Excel menu | Yes | Yes |
+| H V T | Paste transposed | Excel menu | Yes | Yes |
+| H V S | Paste Special dialog | Excel menu | Dialog | Yes |
+| H O I | AutoFit column width | Excel menu | Yes | Yes |
+| H O A | AutoFit row height | Excel menu | Yes | Yes |
+| H O W | Column width dialog | Excel menu | Dialog | Yes |
+| H O H | Row height dialog | Excel menu | Dialog | Yes |
+| H O R | Rename sheet | Excel menu | Dialog | Yes |
+| H O E | Format Cells dialog | Excel menu | Dialog | Yes |
+| H O U R | Hide rows | Excel menu | Yes | Yes |
+| H O U C | Hide columns | Excel menu | Yes | Yes |
+| H O U O | Unhide rows | Excel menu | Yes | Yes |
+| H O U L | Unhide columns | Excel menu | Yes | Yes |
+| H I R | Insert sheet rows | Excel menu | Yes | Yes |
+| H I C | Insert sheet columns | Excel menu | Yes | Yes |
+| H I I | Insert cells dialog | Excel menu | Dialog | Yes |
+| H I S | Insert sheet | Excel menu | Yes | Yes |
+| H D R | Delete sheet rows | Ribbon | Yes | Yes |
+| H D C | Delete sheet columns | Ribbon | Yes | Yes |
+| H D D | Delete cells dialog | Excel menu | Dialog | Yes |
+| H D S | Delete sheet (Excel asks first if it has data) | Excel menu | No (same on Windows) | Yes |
+| H B A | All borders | Ribbon | Yes | Yes |
+| H B S | Outside borders | Ribbon | Yes | Yes |
+| H B T | Thick outside borders | Ribbon | Yes | Yes |
+| H B P | Top border | Ribbon | Yes | Yes |
+| H B O | Bottom border | Ribbon | Yes | Yes |
+| H B L | Left border | Ribbon | Yes | Yes |
+| H B R | Right border | Ribbon | Yes | Yes |
+| H B N | No border | Ribbon | Yes | Yes |
+| H H | Fill colour menu | Ribbon | Dialog | Yes |
+| H F C | Font colour menu | Ribbon | Dialog | Yes |
+| H F P | Format painter | Ribbon | Dialog | Yes |
+| H F D F | Find dialog | Excel menu | Dialog | Yes |
+| H F D R | Replace dialog | Excel menu | Dialog | Yes |
+| H F D G | Go To dialog | Excel menu | Dialog | Yes |
+| H F D S | Go To Special dialog | Excel menu | Dialog | Yes |
+| H 1 | Bold on/off | Ribbon | Yes | Yes |
+| H 2 | Italic on/off | Ribbon | Yes | Yes |
+| H 3 | Underline on/off | Ribbon | Yes | Yes |
+| H K | Comma style | Ribbon | Yes | Yes |
+| H P | Percent style | Ribbon | Yes | Yes |
+| H A N | Accounting number format | Ribbon | Yes | Yes |
+| H 0 | Increase decimal | Ribbon | Yes | Yes |
+| H 9 | Decrease decimal | Ribbon | Yes | Yes |
+| H A L | Align left | Ribbon | Yes | Yes |
+| H A C | Align centre | Ribbon | Yes | Yes |
+| H A R | Align right | Ribbon | Yes | Yes |
+| H A T | Align top | Ribbon | Yes | Yes |
+| H A M | Align middle | Ribbon | Yes | Yes |
+| H A B | Align bottom | Ribbon | Yes | Yes |
+| H M C | Merge and centre on/off | Ribbon | Yes | Yes |
+| H M U | Unmerge cells | Ribbon | Yes | Yes |
+| H W | Wrap text on/off | Ribbon | Yes | Yes |
+| H E A | Clear all | Excel menu | Yes | Yes |
+| H E F | Clear formats | Excel menu | Yes | Yes |
+| H E C | Clear contents | Excel menu | Yes | Yes |
+| H S S | Sort A to Z | Ribbon | Yes | Yes |
+| H S O | Sort Z to A | Ribbon | Yes | Yes |
+| H S U | Custom sort dialog | Excel menu | Dialog | Yes |
+| H S F | Filter on/off | Excel menu | Yes | Yes |
+| H S C | Clear filter | Excel menu | Yes | Yes |
+
+**Data tab (Alt A ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| A S A | Sort A to Z | Ribbon | Yes | Yes |
+| A S D | Sort Z to A | Ribbon | Yes | Yes |
+| A S S | Sort dialog | Excel menu | Dialog | Yes |
+| A T | Filter on/off | Excel menu | Yes | Yes |
+| A C | Clear filter | Excel menu | Yes | Yes |
+| A G G | Group dialog | Excel menu | Dialog | Yes |
+| A U U | Ungroup dialog | Excel menu | Dialog | Yes |
+| A J | Show detail | Excel menu | Yes | Yes |
+| A H | Hide detail | Excel menu | Yes | Yes |
+| A V V | Data validation dialog | Excel menu | Dialog | Yes |
+| A E | Text to Columns dialog | Excel menu | Dialog | Yes |
+| A M | Remove Duplicates dialog | Excel menu | Dialog | Yes |
+
+**Formulas tab (Alt M ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| M P | Trace precedents | AppleScript | No | No: Runs without an error and changes no cell |
+| M D | Trace dependents | AppleScript | No | No: Runs without an error and changes no cell |
+| M A A | Remove all arrows | AppleScript | No | No: Runs without an error and changes no cell |
+| M H | Show formulas on/off | AppleScript | No | Yes |
+| M N | Name Manager | Excel menu | Dialog | Yes |
+| M M D | Define name dialog | Excel menu | Dialog | Yes |
+
+**Insert tab (Alt N ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| N V | PivotTable dialog | Excel menu | Dialog | Yes |
+| N C | Insert column chart | Excel menu | Yes | Yes |
+| N N | Insert line chart | Excel menu | Yes | Yes |
+| N Q | Insert pie chart | Excel menu | Yes | Yes |
+
+**View tab (Alt W ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| W F F | Freeze panes on/off | AppleScript | No | Yes |
+| W F R | Freeze top row | AppleScript | No | Yes |
+| W F C | Freeze first column | AppleScript | No | Yes |
+| W V G | Gridlines on/off | AppleScript | No | Yes |
+| W Q | Zoom dialog | Excel menu | Dialog | Yes |
+| W J | Zoom to 100% | AppleScript | No | Yes |
+| W G | Zoom to selection | AppleScript | No | Yes |
+
+**Page Layout and File (Alt P ..., Alt F ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| P S P | Page Setup dialog | Excel menu | Dialog | Yes |
+| F P | Print (with preview) | Excel menu | Dialog | Yes |
+
+**Excel 2003 menu keys: Edit (Alt E ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| E S V | Paste Special: Values (press Return to paste) | Excel menu | - | Yes |
+| E S F | Paste Special: Formulas (press Return to paste) | Excel menu | - | Yes |
+| E S T | Paste Special: Formats (press Return to paste) | Excel menu | - | Yes |
+| E S W | Paste Special: Column widths (press Return to paste) | Excel menu | - | Yes |
+| E S E | Paste Special: Transpose (press Return to paste) | Excel menu | - | Yes |
+| E D | Delete cells dialog | Excel menu | Dialog | Yes |
+| E A A | Clear all | Excel menu | Yes | Yes |
+| E A F | Clear formats | Excel menu | Yes | Yes |
+| E A C | Clear contents | Excel menu | Yes | Yes |
+| E L | Delete sheet (Excel asks first if it has data) | Excel menu | No (same on Windows) | Yes |
+| E M | Move or copy sheet dialog | Excel menu | Dialog | Yes |
+| E I D | Fill down | Excel menu | Yes | Yes |
+| E I R | Fill right | Excel menu | Yes | Yes |
+| E F | Find dialog | Excel menu | Dialog | Yes |
+| E E | Replace dialog | Excel menu | Dialog | Yes |
+| E G | Go To dialog | Excel menu | Dialog | Yes |
+
+**Excel 2003 menu keys: Insert (Alt I ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| I R | Insert rows | Excel menu | Yes | Yes |
+| I C | Insert columns | Excel menu | Yes | Yes |
+| I W | Insert sheet | Excel menu | Yes | Yes |
+| I E | Insert cells dialog | Excel menu | Dialog | Yes |
+| I N D | Define name dialog | Excel menu | Dialog | Yes |
+
+**Excel 2003 menu keys: Format (Alt O ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| O E | Format Cells dialog | Excel menu | Dialog | Yes |
+| O C A | AutoFit column width | Excel menu | Yes | Yes |
+| O C W | Column width dialog | Excel menu | Dialog | Yes |
+| O C H | Hide columns | Excel menu | Yes | Yes |
+| O C U | Unhide columns | Excel menu | Yes | Yes |
+| O R A | AutoFit row height | Excel menu | Yes | Yes |
+| O R E | Row height dialog | Excel menu | Dialog | Yes |
+| O R H | Hide rows | Excel menu | Yes | Yes |
+| O R U | Unhide rows | Excel menu | Yes | Yes |
+| O H R | Rename sheet | Excel menu | Dialog | Yes |
+
+**Excel 2003 menu keys: Data (Alt D ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| D S | Sort dialog | Excel menu | Dialog | Yes |
+| D F F | Filter on/off | Excel menu | Yes | Yes |
+| D L | Data validation dialog | Excel menu | Dialog | Yes |
+| D E | Text to Columns dialog | Excel menu | Dialog | Yes |
+| D G G | Group dialog | Excel menu | Dialog | Yes |
+| D G U | Ungroup dialog | Excel menu | Dialog | Yes |
+| D P | PivotTable dialog | Excel menu | Dialog | Yes |
+
+**Excel 2003 menu keys: View and Tools (Alt V ..., Alt T ...)**
+
+| Keys | What it does | Done through | Can undo | Switched on |
+|------|--------------|--------------|----------|-------------|
+| V Z | Zoom dialog | Excel menu | Dialog | Yes |
+| T U T | Trace precedents | AppleScript | No | No: Runs without an error and changes no cell |
+| T U D | Trace dependents | AppleScript | No | No: Runs without an error and changes no cell |
+| T U A | Remove all arrows | AppleScript | No | No: Runs without an error and changes no cell |
+
+Sequences that are off still swallow their letters (nothing is typed into the cell)
+and the hint panel shows them greyed out. The reason each one is off is in
+`Resources/sequences.json` and in `SELFTEST.md`.
+
+## Add or change a sequence
+
+Everything is in `Resources/sequences.json`, one line per sequence:
+
+    { "keys": "H O I", "name": "AutoFit column width",
+      "action": { "type": "menu", "menu": ["Format", "Column", "AutoFit Selection"] },
+      "enabled": true }
+
+- `keys`: the letters or digits typed after tapping Option. One sequence may not be the
+  beginning of another ("H O" and "H O I" cannot both exist); the app refuses the whole
+  file if two clash, and the menu bar shows "Off: the sequence file has a problem".
+- `name`: what the hint panel shows.
+- `action`, one of four kinds:
+  - `"type": "menu"` with `"menu"`: the names of an Excel menu bar item, exactly as Excel
+    shows them (three full stops, not "…"). Optional `"then": ["Values", "OK"]`: buttons
+    or options to press, in order, in the dialog that opens.
+  - `"type": "ribbon"` with `"tab"` and `"control"`: a button on a ribbon tab, by the
+    names VoiceOver would read. Add `"item": "All Borders"` to choose from its drop-down,
+    or `"opensMenu": true` to just open the drop-down.
+  - `"type": "applescript"` with `"script"`: lines of AppleScript run inside
+    `tell application "Microsoft Excel"`. Changes made this way **cannot be undone with
+    Cmd+Z**, so it is only used for view settings.
+  - `"type": "none"`: Mac Excel cannot do it. The keys are still recognised and do nothing.
+- `enabled`: `false` keeps the sequence recognised (its letters never reach a cell) but
+  never runs it. `reason` says why.
+- `groups` at the top of the file names the in-between steps for the hint panel
+  (`"H O": "Format"`).
+
+After editing: quit the app, run `./build.sh`, then try the new sequence in the
+self-test before switching it on (next section). A new sequence has no check of its own
+until one is added to `Sources/WinKeysForExcel/SelfTestChecks.swift`; without one the
+self-test reports "not run", and `swift test` fails if a sequence is on without a passing
+row in `SELFTEST.md`.
+
+## The self-test
+
+    cd ~/Projects/WinKeysForExcel
+    dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test
+
+Excel must be open. The test creates a new blank workbook of its own, brings Excel to the
+front, and for every sequence: adds a fresh sheet to that workbook, puts known values in
+it, runs the sequence's action through the same code the keyboard uses, and reads the
+result back (or, for a dialog, checks the right dialog opened and cancels it). Before
+every single action it checks that its own workbook is the window in front and otherwise
+skips that action and marks it failed. At the end it closes its workbook without saving
+and writes `SELFTEST.md`. It takes about six minutes; the screen flickers and Excel keeps
+coming to the front, so leave the Mac alone while it runs. It replaces whatever is on the
+clipboard. Your own open workbooks are never written to, saved or closed.
+
+To try only some sequences, or only the ones that did not pass last time (their rows in
+`SELFTEST.md` are replaced, the others are kept):
+
+    dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test "H O I" "E S"
+    dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test --failed
+
+If you click or type in Excel while it runs, the sequences being tried at that moment
+fail (Excel refuses scripts while a cell is being edited); rerun them with `--failed`.
+
+## Still to check with real Excel
+
+Each Option tap writes a line to the log (see below) saying whether it was accepted and
+what focus the app saw, which is how to check these.
+
+- The formula bar, the Name box and the ribbon search box: does an Option tap stay out of
+  Alt mode?
 - Spotlight (or a similar pop-up) open on top of Excel: same question.
 - An Excel dialog (for example Format Cells) open: same question.
+- The Find & Replace window is an ordinary window to macOS. With the cursor in its
+  "Find what" box an Option tap should be ignored; with one of its buttons focused Alt
+  mode can start, and a sequence then acts on the worksheet selection.
 - In every case where Alt mode does start by mistake, the expected result is that the next
   letter is swallowed, not typed, and nothing else happens. That also needs confirming.
 - Tap Option, then press Caps Lock, Shift or Fn/Globe, then a letter: Alt mode should still
-  be on and the letter should not be typed. (The log shows "Alt mode cancelled" if one of
-  those keys ended it.)
-- The basics: the menu bar icon is visible and changes between states; an Option tap in a
-  worksheet starts Alt mode; Option held with a key still types its usual symbol; Pause
-  and leaving Excel give the keyboard back completely.
+  be on and the letter should not be typed.
+- The hint panel when Excel is in full screen, and on a second display.
+- The drop-downs opened by Alt H H (fill colour) and Alt H F C (font colour): the test
+  confirmed they open; choosing a colour with the arrow keys and Return was not tried.
+- Typing sequences by hand: the self-test ran every action, but not through real key
+  presses, and not with the app's own "control Excel" permission (see above).
 
 ## Quit or remove
 
@@ -127,10 +415,16 @@ Only Alt-mode letters are logged, never ordinary typing.
 
 ## What has been checked
 
-- The app builds, and `swift test` passes. The tests cover the key-handling rules
-  (what counts as an Option tap, what is swallowed, what cancels) using simulated key
-  events, not a real keyboard.
-- The built app starts, stays running, shows no Dock icon, and with no permission
-  granted reports "Waiting for permission".
-- Not checked: that the menu bar icon is visible (it could not be seen from the build
-  session), and anything that needs real key presses or a real Excel window.
+- The app builds without warnings and `swift test` passes. The tests cover the
+  key-handling rules with simulated key events, the sequence file (it loads, nothing
+  clashes, every entry has a name, every switched-off entry has a reason, every
+  switched-on entry has a passing self-test row), the hint panel's contents for every
+  step, and how each kind of action is chosen.
+- In real Excel 16.115 on macOS 26, by hand (step 2): Option taps are detected, "Alt H O I"
+  was recognised, Alt mode starts on a selected cell and does not start while typing in
+  a cell.
+- By the self-test, in real Excel: every sequence's action, on a scratch workbook, with
+  the result read back. `SELFTEST.md` has one row per sequence. The test also showed the
+  real hint panel over Excel and confirmed Excel stayed the front app with the same
+  window and the worksheet still holding the keyboard.
+- Not checked: the list under "Still to check with real Excel".

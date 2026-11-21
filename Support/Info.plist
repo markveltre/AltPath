@@ -20,6 +20,8 @@
     <string>14.0</string>
     <key>LSUIElement</key>
     <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>WinKeys for Excel tells Excel what to do when you type an Alt sequence (for example, paste values or freeze panes).</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>

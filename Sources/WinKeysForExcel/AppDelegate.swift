@@ -34,6 +34,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var status: AppStatus?
     private var excelPID: pid_t?
     private var idleTimer: Timer?
+    private let hints = HintPanel()
+    /// One action at a time, off the main thread: AppleScript and Accessibility calls wait on Excel.
+    private let actionQueue = DispatchQueue(label: "local.WinKeysForExcel.actions")
+    private var actionRunning = false
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -53,7 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         tap.onInput = { [unowned self] input, time in self.handle(input, at: time) }
         tap.onInterrupted = { [unowned self] in
-            self.log.notice("Event tap was disabled by the system; re-enabling")
+            self.log.notice("The system switched the event tap off; switching it back on")
             self.report(self.engine.tapInterrupted(at: ProcessInfo.processInfo.systemUptime))
         }
 
@@ -147,7 +151,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         tap.setEnabled(engine.wantsEvents(at: ProcessInfo.processInfo.systemUptime))
     }
 
-    /// Single place Alt-mode events leave the engine. Step 3: drive the hint panel from here.
+    /// Single place Alt-mode events leave the engine. This can run inside the key-event
+    /// callback, so the hint panel and the action are only scheduled here, never done here.
     private func report(_ event: AltEvent?) {
         guard let event else { return }
 
@@ -162,16 +167,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             idleTimer = timer
         }
 
+        let table = engine.table, excelPID = excelPID, cooldown = engine.cooldown
         switch event {
         case .entered(let nextKeys):
             log.notice("Alt mode on; next: \(nextKeys.joined(separator: " "), privacy: .public)")
+            DispatchQueue.main.async { self.hints.show(typed: [], items: table.hints(after: []), excelPID: excelPID) }
         case .progressed(let typed, let nextKeys):
             log.notice("Alt \(typed.joined(separator: " "), privacy: .public); next: \(nextKeys.joined(separator: " "), privacy: .public)")
+            DispatchQueue.main.async { self.hints.show(typed: typed, items: table.hints(after: typed), excelPID: excelPID) }
         case .cancelled(let reason):
             log.notice("Alt mode cancelled: \(String(describing: reason), privacy: .public)")
+            DispatchQueue.main.async {
+                // A wrong key is followed by the cooldown; say so for exactly that long.
+                if reason == .invalidKey {
+                    self.hints.flash("Not a sequence: cancelled", for: cooldown, excelPID: excelPID)
+                } else {
+                    self.hints.hide()
+                }
+            }
         case .fired(let sequence):
-            // Never run an action inside the tap callback: it must return immediately.
-            DispatchQueue.main.async { self.run(sequence) }
+            DispatchQueue.main.async {
+                self.hints.flash(sequence.firedMessage, for: 1.2, excelPID: excelPID)
+                self.run(sequence)
+            }
         }
     }
 
@@ -179,18 +197,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         report(engine.expireIfIdle(at: ProcessInfo.processInfo.systemUptime))
     }
 
-    /// Step 3: real Excel actions go here, keyed on `sequence.action.type`.
     private func run(_ sequence: KeySequence) {
         let keys = sequence.keys.joined(separator: " ")
-        guard sequence.enabled else {
+        guard sequence.enabled, let route = sequence.action.route else {
             log.notice("Matched Alt \(keys, privacy: .public) (\(sequence.name, privacy: .public)): disabled, nothing done")
             return
         }
-        switch sequence.action.type {
-        case "log":
-            log.notice("Matched Alt \(keys, privacy: .public) (\(sequence.name, privacy: .public))")
-        default:
-            log.error("Alt \(keys, privacy: .public): unknown action type \(sequence.action.type, privacy: .public), nothing done")
+        guard let excelPID else {
+            log.notice("Alt \(keys, privacy: .public): Excel is no longer in front, nothing done")
+            return
+        }
+        // Never queue a second action behind a slow one: it would run late, on whatever
+        // is selected by then.
+        guard !actionRunning else {
+            log.notice("Alt \(keys, privacy: .public): the previous action is still running, nothing done")
+            hints.flash("Excel is still busy: not run", for: 1.5, excelPID: excelPID)
+            return
+        }
+        actionRunning = true
+        let name = sequence.name
+        actionQueue.async {
+            let started = Date()
+            let outcome = ActionRunner.perform(route, excelPID: excelPID)
+            DispatchQueue.main.async {
+                self.actionRunning = false
+                let took = String(format: "%.2f", Date().timeIntervalSince(started))
+                switch outcome {
+                case .done:
+                    self.log.notice("Alt \(keys, privacy: .public) (\(name, privacy: .public)) ran via \(route.summary, privacy: .public) in \(took, privacy: .public) s")
+                case .failed(let why):
+                    self.log.error("Alt \(keys, privacy: .public) (\(name, privacy: .public)) failed after \(took, privacy: .public) s: \(why, privacy: .public)")
+                    self.hints.flash("Did not work: \(name)", for: 2, excelPID: self.excelPID)
+                }
+            }
         }
     }
 

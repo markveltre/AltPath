@@ -10,7 +10,7 @@ import WinKeysCore
 final class KeyboardTap {
     /// Called with the input and the event's own time in seconds. Returns true to swallow the event.
     var onInput: (AltModeEngine.Input, TimeInterval) -> Bool = { _, _ in false }
-    /// The system switched the tap off (timeout or user input); in-flight state is stale.
+    /// The system switched the tap off while the app wanted it on; in-flight state is stale.
     var onInterrupted: () -> Void = {}
 
     private var port: CFMachPort?
@@ -71,8 +71,10 @@ final class KeyboardTap {
 
     fileprivate func receive(type: CGEventType, event: CGEvent) -> Bool {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            onInterrupted()
-            if wantEnabled, let port {
+            // The app switching its own tap off produces this notice too. It is only an
+            // interruption when the tap is meant to be on and really is off.
+            if wantEnabled, let port, !CGEvent.tapIsEnabled(tap: port) {
+                onInterrupted()
                 CGEvent.tapEnable(tap: port, enable: true)
             }
             return false
