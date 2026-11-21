@@ -558,3 +558,11 @@ signature can see the certificate's name (an Apple ID).
 
 Icon: `swift Support/make-icon.swift icon.png` draws it; an iconset made from that with
 `sips`, run through `iconutil -c icns`, gives `Support/AppIcon.icns`.
+
+## Updating this Mac after a change
+
+    ./build.sh --install
+
+Builds, quits the running Altitude, replaces `/Applications/Altitude.app` and starts it
+again. The keyboard permission stays on (same signing certificate and bundle id). Other
+people's copies do not update; send them the new `dist/Altitude.dmg`.

@@ -1,5 +1,6 @@
 #!/bin/bash
 # Builds dist/Altitude.app from the Swift package, and dist/Altitude.dmg to give to others.
+# ./build.sh --install also replaces /Applications/Altitude.app with this build and restarts it.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -42,3 +43,14 @@ cp Support/How-to-Install.txt "$STAGE/How to Install.txt"
 rm -f dist/Altitude.dmg
 hdiutil create -quiet -volname "Altitude" -srcfolder "$STAGE" -fs HFS+ -format UDZO dist/Altitude.dmg
 echo "Built $(pwd)/dist/Altitude.dmg"
+
+# --install: swap the copy in Applications for this build and start it again.
+if [ "${1:-}" = "--install" ]; then
+    osascript -e 'tell application id "'"$BUNDLE_ID"'" to quit' >/dev/null 2>&1 || true
+    pkill -x Altitude 2>/dev/null || true
+    for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x Altitude >/dev/null || break; sleep 0.5; done
+    rm -rf /Applications/Altitude.app
+    ditto "$APP" /Applications/Altitude.app
+    open /Applications/Altitude.app
+    echo "Installed and started /Applications/Altitude.app"
+fi
