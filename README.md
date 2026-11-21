@@ -4,8 +4,8 @@ A small menu bar app for this Mac. In Excel, tap and release the Option key, the
 letters one at a time, the way Alt sequences work in Excel on Windows.
 
 **Where it stands (steps 1 to 4):** the app, the menu bar icon, Pause, Option-tap
-detection, the Excel-only rule, the Alt sequences listed below, and the floating hint
-panel are built. Every sequence was tried out by an automatic self-test on a scratch
+detection, the Excel-only rule, the Alt sequences listed below, and the key hints (letter
+badges on Excel's ribbon, plus a small floating panel) are built. Every sequence was tried out by an automatic self-test on a scratch
 workbook; only the ones that passed are switched on (see "The sequences" and
 `SELFTEST.md`). Ctrl shortcuts, F keys and sheet switching are Phase 2 and not built yet.
 
@@ -109,14 +109,37 @@ If you pause the app or click into another app while still holding down a key th
 mode kept away from the sheet, that one key stays hidden until you let go of it; nothing
 else is touched.
 
-## The hint panel
+## The key hints (KeyTips)
 
-While Alt mode is on, a small panel near the bottom of the Excel window lists the keys
-you can type next and what each one does. A name followed by **›** leads to more keys;
-a greyed-out name with **(off)** is a sequence that is switched off. When a sequence
-finishes the panel shows its name for a moment ("Not available: ..." for one that is off,
-"Did not work: ..." if Excel refused it, "Not a sequence: cancelled" after a wrong key).
-The panel never takes the keyboard away from Excel and clicks go straight through it.
+While Alt mode is on, small letter badges appear on Excel's own ribbon, the way KeyTips
+do on Windows:
+
+- After the Option tap, a letter sits under each ribbon tab that has sequences (H under
+  Home, N under Insert, P under Page Layout, M under Formulas, A under Data, W under View).
+- Typing a tab's letter switches Excel to that tab, as on Windows, and the badges move
+  to the controls for the next keys (after H: V on Paste, B on Borders, O on Format, K on
+  Comma Style, and so on). A greyed badge is a sequence that is switched off.
+- The letters are the Windows ones, placed on the matching Mac control, even where the
+  Mac ribbon is laid out differently.
+
+Any next key that has no control to sit on is listed in a small floating panel near the
+bottom of the Excel window instead, so every key you can type is always shown somewhere:
+
+- keys that pick an item inside a drop-down (after H O: I, A, W, H ...; after H B: A, S, T ...);
+- steps that cover several controls (H F, H A, A S);
+- all the Excel 2003 menu keys (Alt E, I, O, D, V, T) and Alt F, which have no ribbon tab on the Mac;
+- any control Excel is not showing: ribbon collapsed, window too narrow, ribbon scrolled;
+- everything, if the ribbon cannot be read within 0.7 seconds.
+
+The panel appears at once; the badges follow a moment later, when Excel has reported where
+its controls are. When a sequence finishes the panel shows its name briefly ("Not
+available: ..." for one that is off, "Did not work: ..." if Excel refused it, "Not a
+sequence: cancelled" after a wrong key). Badges and panel never take the keyboard away
+from Excel, and clicks go straight through them. They disappear whenever Alt mode ends.
+
+To give a new sequence a badge, add `"tips"` to its line in `sequences.json`: one entry
+per key, the ribbon tab's title first, then the title of a control on that tab
+(`"tips": ["Home", "Borders"]`); use `""` for a key that should stay in the panel.
 
 ## The sequences
 
@@ -374,6 +397,10 @@ To try only some sequences, or only the ones that did not pass last time (their 
 
     dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test "H O I" "E S"
     dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test --failed
+    dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test --keytips
+
+The last one runs no sequence at all: it only re-reads where the ribbon badges go (a few
+seconds).
 
 If you click or type in Excel while it runs, the sequences being tried at that moment
 fail (Excel refuses scripts while a cell is being edited); rerun them with `--failed`.
@@ -394,7 +421,12 @@ what focus the app saw, which is how to check these.
   letter is swallowed, not typed, and nothing else happens. That also needs confirming.
 - Tap Option, then press Caps Lock, Shift or Fn/Globe, then a letter: Alt mode should still
   be on and the letter should not be typed.
-- The hint panel when Excel is in full screen, and on a second display.
+- How the badges look: the self-test confirmed that every badge's control was found and
+  where (the "KeyTip positions" table in `SELFTEST.md`), and that showing them leaves the
+  keyboard with Excel, but nobody has looked at them. To check by eye: are they readable
+  in light and dark mode, do they sit on the right controls, do they follow when a tab
+  letter is typed, and do they behave in full screen, on a second display, with the
+  ribbon collapsed and with a narrow window. The same goes for the floating panel.
 - The drop-downs opened by Alt H H (fill colour) and Alt H F C (font colour): the test
   confirmed they open; choosing a colour with the arrow keys and Return was not tried.
 - Typing sequences by hand: the self-test ran every action, but not through real key
@@ -419,12 +451,13 @@ Only Alt-mode letters are logged, never ordinary typing.
   key-handling rules with simulated key events, the sequence file (it loads, nothing
   clashes, every entry has a name, every switched-off entry has a reason, every
   switched-on entry has a passing self-test row), the hint panel's contents for every
-  step, and how each kind of action is chosen.
+  step, which keys get a ribbon badge and where, and how each kind of action is chosen.
 - In real Excel 16.115 on macOS 26, by hand (step 2): Option taps are detected, "Alt H O I"
   was recognised, Alt mode starts on a selected cell and does not start while typing in
   a cell.
 - By the self-test, in real Excel: every sequence's action, on a scratch workbook, with
   the result read back. `SELFTEST.md` has one row per sequence. The test also showed the
-  real hint panel over Excel and confirmed Excel stayed the front app with the same
-  window and the worksheet still holding the keyboard.
+  real hint panel and the real ribbon badges over Excel and confirmed Excel stayed the
+  front app with the same window and the worksheet still holding the keyboard, and it
+  lists where on the ribbon each badge's control was found.
 - Not checked: the list under "Still to check with real Excel".
