@@ -52,6 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// wanted: it must not switch a tab and its answer is dropped. Read off the main thread.
     private let hintTicket = RequestTicket()
     private var actionRunning = false
+    /// The ribbon drop-down opened to show its items' badges. Only touched on `excelQueue`.
+    private let dropDown = OpenDropDown()
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -115,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // Nothing of ours stays on screen over another app, not even a result message.
             hints.hide()
             hideKeyTips()
+            closeDropDown()
         }
         updateTapEnabled()
         pauseItem.title = userPaused ? "Resume" : "Pause"
@@ -174,6 +177,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// callback, so the hint panel and the action are only scheduled here, never done here.
     private func report(_ event: AltEvent?) {
         guard let event else { return }
+        if case .ignored = event {
+            // A key with no KeyTip: nothing on screen changes, as on Windows. Just a beep.
+            DispatchQueue.main.async { NSSound.beep() }
+            return
+        }
         // At once, not when the main queue gets to it: a ribbon reading under way for the
         // hints just replaced must stop before its next question to Excel.
         hintTicket.advance()
@@ -189,7 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             idleTimer = timer
         }
 
-        let table = engine.table, excelPID = excelPID, cooldown = engine.cooldown
+        let table = engine.table, excelPID = excelPID
         switch event {
         case .entered(let nextKeys):
             log.notice("Alt mode on; next: \(nextKeys.joined(separator: " "), privacy: .public)")
@@ -201,17 +209,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             log.notice("Alt mode cancelled: \(String(describing: reason), privacy: .public)")
             DispatchQueue.main.async {
                 self.hideKeyTips()
-                // A wrong key is followed by the cooldown; say so for exactly that long.
-                if reason == .invalidKey {
-                    self.hints.flash("Not a sequence: cancelled", for: cooldown, excelPID: excelPID)
-                } else {
-                    self.hints.hide()
-                }
+                self.hints.hide()
+                self.closeDropDown()
             }
+        case .ignored:
+            break
         case .fired(let sequence):
             let held = engine.heldAction
             DispatchQueue.main.async {
                 self.hideKeyTips()
+                self.closeDropDown(keepingFor: sequence)
                 self.hints.flash(sequence.firedMessage, for: 1.2, excelPID: excelPID)
                 self.run(sequence, held: held)
             }
@@ -228,18 +235,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // After a tab's letter Excel shows that tab, as on Windows, whether or not any of
         // its next keys has a badge; deeper keys are only matched against that same tab.
         let tab = typed.first.flatMap { table.tipAnchor(for: [$0])?.tab }
-        guard let excelPID, tab != nil || items.contains(where: { table.tipAnchor(for: typed + [$0.key]) != nil }) else { return }
+        // Keys that end on a drop-down open it, as on Windows, and its items get the badges.
+        let wanted = table.dropDown(after: typed)
+        let dropDown = dropDown
+        guard let excelPID, tab != nil || items.contains(where: { !table.tipTargets(after: typed, key: $0.key).isEmpty }) else {
+            closeDropDown()
+            return
+        }
 
         // Every later hint change, a fired sequence, Pause and Excel leaving the front all
         // advance the ticket, so "still wanted" covers each of them without asking Excel.
         let ticket = hintTicket, number = hintTicket.advance()
         excelQueue.async {
             let stillWanted = { ticket.isCurrent(number) }
-            let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: HintTiming.ribbonReadAllowance, stillWanted: stillWanted)
+            // A drop-down left open from an earlier level is closed, unless it is the one wanted now.
+            if let open = dropDown.menu, wanted.map({ dropDown.control == "\($0.tab)|\($0.control)" }) != true {
+                ExcelAX.closeMenu(open)
+                dropDown.menu = nil
+            }
+            guard let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: HintTiming.ribbonReadAllowance, stillWanted: stillWanted)
+            else { return }
+            var elements = snapshot.elements, visible = snapshot.ribbon
+            if let wanted, stillWanted(), let opened = ExcelAX.openDropDown(excelPID, tab: wanted.tab, control: wanted.control, role: wanted.role) {
+                dropDown.menu = opened.menu
+                dropDown.control = "\(wanted.tab)|\(wanted.control)"
+                elements += opened.items
+                visible = snapshot.window
+            }
             DispatchQueue.main.async {
-                guard stillWanted(), let snapshot else { return }
+                guard stillWanted() else { return }
                 let placed = KeyTipLayout.place(
-                    items: items, after: typed, table: table, elements: snapshot.elements, visible: snapshot.ribbon)
+                    items: items, after: typed, table: table, elements: elements, visible: visible)
                 guard !placed.badges.isEmpty else { return }
                 self.keyTips.show(placed.badges, over: snapshot.window)
                 if placed.panel.isEmpty {
@@ -248,6 +274,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     self.hints.show(typed: typed, items: placed.panel, excelPID: excelPID)
                 }
             }
+        }
+    }
+
+    /// Closes the drop-down opened for its items' badges. A fired drop-down item or
+    /// "open the drop-down" of that same control uses it as it is.
+    private func closeDropDown(keepingFor sequence: KeySequence? = nil) {
+        var keep = false
+        if case .ribbon(let tab, let control, _, let use)? = sequence?.action.route, sequence?.runsAction == true {
+            switch use {
+            case .chooseItem, .openMenu: keep = true
+            default: break
+            }
+            let id = "\(tab)|\(control)"
+            excelQueue.async { [dropDown] in
+                if keep, dropDown.control == id { dropDown.menu = nil; return }
+                if let open = dropDown.menu { ExcelAX.closeMenu(open) }
+                dropDown.menu = nil
+            }
+            return
+        }
+        excelQueue.async { [dropDown] in
+            if let open = dropDown.menu { ExcelAX.closeMenu(open) }
+            dropDown.menu = nil
         }
     }
 
@@ -336,7 +385,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 .flatMap { try? Data(contentsOf: $0) }
                 .flatMap { try? JSONDecoder().decode(SelfTestResults.self, from: $0) }
             let table = try SequenceTable(jsonData: Data(contentsOf: url))
-                .gated(by: results, runner: ActionRunner.version, check: Check.signature)
+                .gated(by: results, runnerFor: ActionRunner.version(for:), check: Check.signature)
             engine.table = table
             let on = table.sequences.count(where: \.enabled)
             let untested = table.sequences.count { $0.reason == SequenceTable.untestedReason }
@@ -376,4 +425,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         button.image = image
         button.toolTip = description
     }
+}
+
+/// The drop-down a ribbon reading opened, so a later key can close it or choose from it.
+/// Only ever used on the one Excel queue.
+final class OpenDropDown: @unchecked Sendable {
+    var menu: AXUIElement?
+    var control = ""
 }

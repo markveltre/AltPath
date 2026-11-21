@@ -79,6 +79,15 @@ enum ActionRunner {
     /// changes how an action is run: every earlier pass then stops counting until the
     /// self-test has been run again.
     static let version = "2"
+    /// Ribbon routes are on their own version: "3" reuses a drop-down already open (its
+    /// letters opened it for the badges), finds controls by description or help text too,
+    /// and can put the keyboard in a box.
+    static let ribbonVersion = "3"
+
+    static func version(for sequence: KeySequence) -> String {
+        if case .ribbon? = sequence.action.route { return ribbonVersion }
+        return version
+    }
 
     /// `requireWorkbook` is only set by the self-test: nothing is done unless the workbook
     /// in front has exactly this name.

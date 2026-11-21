@@ -34,6 +34,8 @@ public enum AltEvent: Equatable, Sendable {
     case progressed(typed: [String], nextKeys: [String])
     case fired(KeySequence)
     case cancelled(CancelReason)
+    /// A key with no KeyTip at this level: swallowed, Alt mode still open at `typed`.
+    case ignored(typed: [String])
 }
 
 /// Pure keyboard logic: detects a lone Option tap and runs the Alt-mode sequence state
@@ -112,7 +114,9 @@ public struct AltModeEngine: Sendable {
 
     public var table: SequenceTable
     public let maxTapHold: TimeInterval
-    public let idleTimeout: TimeInterval
+    /// Nil (the default, as on Windows): Alt mode stays open until Esc, an Option tap, a click
+    /// or an app switch closes it.
+    public let idleTimeout: TimeInterval?
     public let cooldown: TimeInterval
     /// Longest a cooldown can be stretched by keeping Option held.
     public let optionHoldBound: TimeInterval = 3
@@ -136,7 +140,7 @@ public struct AltModeEngine: Sendable {
     private var swallowedKeys: [UInt16: TimeInterval] = [:]
 
     public init(
-        table: SequenceTable, maxTapHold: TimeInterval = 0.4, idleTimeout: TimeInterval = 2.0, cooldown: TimeInterval = 0.75
+        table: SequenceTable, maxTapHold: TimeInterval = 0.4, idleTimeout: TimeInterval? = nil, cooldown: TimeInterval = 0.75
     ) {
         self.table = table
         self.maxTapHold = maxTapHold
@@ -212,7 +216,8 @@ public struct AltModeEngine: Sendable {
     /// When Alt mode will time out if no further key arrives, on the same clock as the
     /// event times passed to `handle`. Nil outside Alt mode.
     public var idleDeadline: TimeInterval? {
-        if case .altMode(_, let lastActivity) = state { lastActivity + idleTimeout } else { nil }
+        guard let idleTimeout, case .altMode(_, let lastActivity) = state else { return nil }
+        return lastActivity + idleTimeout
     }
 
     public mutating func expireIfIdle(at now: TimeInterval) -> AltEvent? {
@@ -346,10 +351,10 @@ public struct AltModeEngine: Sendable {
             return nil
 
         case .cooldown(_, optionHeld: true):
-            // Released within the hold cap: a full cooldown runs from the release.
-            if !modifiers.contains(.option) {
-                state = .cooldown(until: now + cooldown, optionHeld: false)
-            }
+            // Tapping Option closes Alt mode, as Alt does on Windows: a deliberate exit, so
+            // typing is normal again once Option is released. Keys pressed while it was
+            // still down were swallowed.
+            if !modifiers.contains(.option) { state = .idle }
             return nil
         }
     }
@@ -420,12 +425,20 @@ public struct AltModeEngine: Sendable {
             swallowedKeys[keyCode] = now
 
             if keyCode == KeyCode.escape {
-                state = .idle
-                return Result(swallow: true, event: .cancelled(.escape))
+                // As on Windows: back one level, and out of Alt mode from the top level.
+                guard !typed.isEmpty else {
+                    state = .idle
+                    return Result(swallow: true, event: .cancelled(.escape))
+                }
+                let back = Array(typed.dropLast())
+                state = .altMode(typed: back, lastActivity: now)
+                let next = table.nextKeys(after: back)
+                return Result(swallow: true, event: back.isEmpty ? .entered(nextKeys: next) : .progressed(typed: back, nextKeys: next))
             }
+            // As on Windows, a key with no KeyTip is ignored: swallowed, Alt mode stays open.
             guard let key = SequenceTable.normalizeKey(characters) else {
-                state = .cooldown(until: now + cooldown, optionHeld: false)
-                return Result(swallow: true, event: .cancelled(.invalidKey))
+                state = .altMode(typed: typed, lastActivity: now)
+                return Result(swallow: true, event: .ignored(typed: typed))
             }
 
             let sequence = typed + [key]
@@ -442,8 +455,8 @@ public struct AltModeEngine: Sendable {
                 state = .altMode(typed: sequence, lastActivity: now)
                 return Result(swallow: true, event: .progressed(typed: sequence, nextKeys: nextKeys))
             case .invalid:
-                state = .cooldown(until: now + cooldown, optionHeld: false)
-                return Result(swallow: true, event: .cancelled(.invalidKey))
+                state = .altMode(typed: typed, lastActivity: now)
+                return Result(swallow: true, event: .ignored(typed: typed))
             }
         }
     }

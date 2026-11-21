@@ -62,14 +62,17 @@ private func sequence(_ keys: String, tips: [String] = [], enabled: Bool = true)
         let placed = KeyTipLayout.place(items: table.hints(after: ["H"]), after: ["H"], table: table, elements: elements, visible: ribbon)
         #expect(placed.badges == [
             KeyTipBadge(key: "B", isOff: false, anchor: CGPoint(x: 279, y: 169)),
+            // F starts a two-letter KeyTip: like Windows, the badge shows both letters.
+            KeyTipBadge(key: "FP", isOff: false, anchor: CGPoint(x: 101.5, y: 173)),
             KeyTipBadge(key: "O", isOff: false, anchor: CGPoint(x: 909, y: 174)),
         ])
-        // E: its control lies outside the visible ribbon (scrolled away). F: a group with no
-        // control of its own. K: folded away (no size). X: not on the ribbon at all.
-        #expect(placed.panel.map(\.key) == ["E", "F", "K", "X"])
+        // E: its control lies outside the visible ribbon (scrolled away). K: folded away
+        // (no size). X: not on the ribbon at all.
+        #expect(placed.panel.map(\.key) == ["E", "K", "X"])
 
+        // After F, Windows keeps the typed letter on the badge.
         let deeper = KeyTipLayout.place(items: table.hints(after: ["H", "F"]), after: ["H", "F"], table: table, elements: elements, visible: ribbon)
-        #expect(deeper.badges == [KeyTipBadge(key: "P", isOff: false, anchor: CGPoint(x: 101.5, y: 173))])
+        #expect(deeper.badges == [KeyTipBadge(key: "FP", isOff: false, anchor: CGPoint(x: 101.5, y: 173))])
     }
 
     @Test func aControlNamedOnlyByItsDescriptionIsFound() throws {
@@ -141,5 +144,38 @@ private func sequence(_ keys: String, tips: [String] = [], enabled: Bool = true)
         #expect(table.tipAnchor(for: ["H"]) == .tab("Home"))
         #expect(table.tipAnchor(for: ["E"]) == nil)
         #expect(table.tipAnchor(for: ["H", "K"]) == .control(tab: "Home", title: "Comma Style", role: nil))
+    }
+
+    @Test func anOpenDropDownsItemsGetBadgesAndHelpTextTellsTwinsApart() throws {
+        func ribbon(_ keys: String, item: String, tips: [String]) -> KeySequence {
+            KeySequence(keys: keys.split(separator: " ").map(String.init), name: keys,
+                        action: SequenceAction(type: "ribbon", tab: "Home", control: "Borders", item: item), enabled: true, tips: tips)
+        }
+        let table = try SequenceTable(sequences: [
+            ribbon("H B A", item: "All Borders", tips: ["Home", "Borders", "AXMenuItem:All Borders"]),
+            ribbon("H B N", item: "No Border", tips: ["Home", "Borders", "AXMenuItem:No Border"]),
+            KeySequence(keys: ["P", "V", "G"], name: "view gridlines", action: SequenceAction(type: "log"), enabled: true,
+                        tips: ["Page Layout", "", "AXCheckBox:View@View Gridlines"]),
+        ])
+        #expect(table.dropDown(after: ["H", "B"])?.control == "Borders")
+        #expect(table.dropDown(after: ["H"]) == nil)
+        let items = [
+            RibbonElement(title: "All Borders", role: "AXMenuItem", frame: CGRect(x: 300, y: 200, width: 150, height: 20), tab: "Home"),
+            RibbonElement(title: "No Border", role: "AXMenuItem", frame: CGRect(x: 300, y: 220, width: 150, height: 20), tab: "Home"),
+            // A ribbon control with an item's title is not an item.
+            RibbonElement(title: "All Borders", role: "AXButton", frame: CGRect(x: 10, y: 120, width: 30, height: 30), tab: "Home"),
+        ]
+        let window = CGRect(x: 0, y: 0, width: 1400, height: 900)
+        let placed = KeyTipLayout.place(items: table.hints(after: ["H", "B"]), after: ["H", "B"], table: table, elements: items, visible: window)
+        #expect(placed.badges.map(\.key) == ["A", "N"])
+        #expect(placed.badges[0].anchor == CGPoint(x: 314, y: 218))
+        #expect(placed.panel.isEmpty)
+
+        let checkboxes = [
+            RibbonElement(title: "View", help: "View Gridlines", role: "AXCheckBox", frame: CGRect(x: 600, y: 120, width: 40, height: 16), tab: "Page Layout"),
+            RibbonElement(title: "View", help: "View Headings", role: "AXCheckBox", frame: CGRect(x: 700, y: 120, width: 40, height: 16), tab: "Page Layout"),
+        ]
+        let sheet = KeyTipLayout.place(items: table.hints(after: ["P"]), after: ["P"], table: table, elements: checkboxes, visible: window)
+        #expect(sheet.badges == [KeyTipBadge(key: "VG", isOff: false, anchor: CGPoint(x: 620, y: 136))])
     }
 }

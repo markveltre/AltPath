@@ -24,6 +24,7 @@ public enum ActionRoute: Equatable, Sendable {
         case .ribbon(_, _, _, .press): "Ribbon button"
         case .ribbon(_, _, _, .openMenu): "Ribbon drop-down"
         case .ribbon(_, _, _, .chooseItem): "Ribbon drop-down item"
+        case .ribbon(_, _, _, .focus): "Ribbon box"
         case .unavailable: "None"
         }
     }
@@ -79,6 +80,9 @@ public enum RibbonUse: Equatable, Sendable {
     case openMenu
     /// Open the control's drop-down and choose the item with this title.
     case chooseItem(String)
+    /// Put the keyboard in the control (the Font or Zoom box), ready to type into, as
+    /// Windows does. Nothing changes until the user types and presses Return.
+    case focus
 }
 
 public struct SequenceAction: Codable, Equatable, Sendable {
@@ -91,11 +95,14 @@ public struct SequenceAction: Codable, Equatable, Sendable {
     public var role: String?
     public var item: String?
     public var opensMenu: Bool?
+    public var focus: Bool?
 
     public init(
         type: String, builtin: String? = nil, menu: [String]? = nil, then: [String]? = nil,
-        tab: String? = nil, control: String? = nil, role: String? = nil, item: String? = nil, opensMenu: Bool? = nil
+        tab: String? = nil, control: String? = nil, role: String? = nil, item: String? = nil, opensMenu: Bool? = nil,
+        focus: Bool? = nil
     ) {
+        self.focus = focus
         self.type = type
         self.builtin = builtin
         self.role = role
@@ -125,6 +132,9 @@ public struct SequenceAction: Codable, Equatable, Sendable {
             return filled(menu).map { .menu(path: $0, then: then ?? []) }
         case "ribbon":
             guard let tab, let control, !tab.isEmpty, !control.isEmpty, role?.isEmpty != true else { return nil }
+            if focus == true {
+                return item == nil && opensMenu != true ? .ribbon(tab: tab, control: control, role: role, use: .focus) : nil
+            }
             switch (item, opensMenu ?? false) {
             case (nil, false): return .ribbon(tab: tab, control: control, role: role, use: .press)
             case (nil, true): return .ribbon(tab: tab, control: control, role: role, use: .openMenu)
@@ -210,6 +220,7 @@ extension KeySequence {
         add("role", action.role.map { [$0] })
         add("item", action.item.map { [$0] })
         add("opensMenu", action.opensMenu.map { [String($0)] })
+        add("focus", action.focus.map { [String($0)] })
         if case .builtIn(let builtIn)? = action.route { add("script", builtIn.script) }
         return SHA256.hash(data: Data(parts.joined(separator: "\u{1E}").utf8)).map { String(format: "%02x", $0) }.joined()
     }
@@ -251,6 +262,10 @@ public struct SelfTestResults: Codable, Equatable, Sendable {
     }
 
     public static let passed = "pass", dialogVerified = "dialog verified"
+    /// A plain ribbon button, or a drop-down or box it only opens or puts the keyboard in,
+    /// found exactly once on its tab without pressing it: the action is pressing that
+    /// very control, which is what the badge on it says it does.
+    public static let located = "located"
 
     public var records: [Record]
     /// The parts of SELFTEST.md that are not per sequence (workbook lists, KeyTip table...), by heading.
@@ -270,6 +285,12 @@ public struct SelfTestResults: Codable, Equatable, Sendable {
 
     public func passes(_ sequence: KeySequence, check: String, runner: String) -> Bool {
         let result = record(for: sequence, check: check, runner: runner)?.result
+        if result == Self.located {
+            // Never enough for a drop-down item or anything outside the ribbon.
+            guard case .ribbon(_, _, _, let use)? = sequence.action.route else { return false }
+            if case .chooseItem = use { return false }
+            return true
+        }
         return result == Self.passed || result == Self.dialogVerified
     }
 }
@@ -318,8 +339,14 @@ public struct SequenceTable: Sendable {
     /// signature) and the action-running code at its current version (`runner`).
     /// Everything else is recognised but never run.
     public func gated(by results: SelfTestResults?, runner: String, check: (KeySequence) -> String) -> SequenceTable {
+        gated(by: results, runnerFor: { _ in runner }, check: check)
+    }
+
+    /// As above, with the action-running code's version given per sequence (it can differ
+    /// by route, so a change to how ribbon controls are pressed leaves menu passes standing).
+    public func gated(by results: SelfTestResults?, runnerFor runner: (KeySequence) -> String, check: (KeySequence) -> String) -> SequenceTable {
         SequenceTable(unchecked: sequences.map { sequence in
-            guard sequence.enabled, results?.passes(sequence, check: check(sequence), runner: runner) != true else { return sequence }
+            guard sequence.enabled, results?.passes(sequence, check: check(sequence), runner: runner(sequence)) != true else { return sequence }
             return KeySequence(
                 keys: sequence.keys, name: sequence.name, action: sequence.action, enabled: false,
                 reason: Self.untestedReason, tips: sequence.tips)

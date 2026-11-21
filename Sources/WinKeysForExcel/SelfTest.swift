@@ -182,8 +182,8 @@ enum SelfTest {
             func record(_ result: String, _ detail: String) -> SelfTestResults.Record {
                 let check = Check.signature(sequence)
                 return SelfTestResults.Record(
-                    keys: sequence.keys.joined(separator: " "), fingerprint: sequence.fingerprint(check: check, runner: ActionRunner.version),
-                    check: check, runner: ActionRunner.version, result: result, detail: detail)
+                    keys: sequence.keys.joined(separator: " "), fingerprint: sequence.fingerprint(check: check, runner: ActionRunner.version(for: sequence)),
+                    check: check, runner: ActionRunner.version(for: sequence), result: result, detail: detail)
             }
             if let row = rerun[sequence.keys] { return record(row.result, row.detail) }
             return Self.record(in: earlier, for: sequence) ?? record(notRun, "Not tested since this entry, its check or the action-running code last changed")
@@ -221,7 +221,7 @@ enum SelfTest {
 
     /// The result earned by this entry, its check and the action-running code as they all are now.
     private static func record(in results: SelfTestResults, for sequence: KeySequence) -> SelfTestResults.Record? {
-        results.record(for: sequence, check: Check.signature(sequence), runner: ActionRunner.version)
+        results.record(for: sequence, check: Check.signature(sequence), runner: ActionRunner.version(for: sequence))
     }
 
     static func workbookNames() -> Result<String, ActionRunner.ScriptFailure> {
@@ -330,6 +330,18 @@ struct Session {
         }
         guard !aborted else { return row(SelfTest.notRun, "The self-test stopped early: an earlier dialog could not be closed") }
         guard let check = Check.all.first(where: { $0.keys.contains(keys) }) else {
+            // A plain ribbon button, drop-down or box with no check of its own: the badge is
+            // on that control and the action presses it, so finding it exactly once is the test.
+            if case .ribbon(let tab, let control, let role, let use) = route {
+                if case .chooseItem = use { return row(SelfTest.notRun, "No check has been written for this drop-down item") }
+                guard waitUntilScratchHasFocus() else { return row(SelfTest.notRun, "The scratch workbook was not in front") }
+                do {
+                    _ = try ExcelAX.ribbonControl(excelPID, tab: tab, control: control, role: role)
+                    return row(SelfTestResults.located, "\"\(control)\" found exactly once on the \(tab) tab; not pressed")
+                } catch {
+                    return row(SelfTest.failed, (error as? AXFailure)?.message ?? "\(error)")
+                }
+            }
             return row(SelfTest.notRun, "No check has been written for this sequence")
         }
         let first = run(check, of: sequence, route: route)
@@ -796,8 +808,11 @@ struct Session {
                 }
             case .ribbon(let tab, let control, let role, _)?:
                 checked += 1
-                let roles: Set<String> = role.map { [$0] } ?? ExcelAX.pressableRoles.union(["AXMenuButton"])
-                let count = snapshots[tab]?.elements.count { !$0.isTab && $0.tab == tab && $0.title == control && roles.contains($0.role) }
+                let roles: Set<String> = role.map { [$0] } ?? ExcelAX.pressableRoles.union(["AXMenuButton", "AXComboBox", "AXPopUpButton"])
+                let name = RibbonControlName(control)
+                let count = snapshots[tab]?.elements.count {
+                    !$0.isTab && $0.tab == tab && roles.contains($0.role) && name.matches(title: $0.title, description: $0.description, help: $0.help)
+                }
                 if count != 1 {
                     problems.append("| \(keys) | \(control) (\(tab) tab) | \(count.map { "\($0) matches" } ?? "the tab could not be read") |")
                 }

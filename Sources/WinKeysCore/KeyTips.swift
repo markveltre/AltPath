@@ -1,9 +1,30 @@
 import CoreGraphics
 
+/// A ribbon control's name as written in sequences.json: its title, optionally followed by
+/// "@" and its help text, for the few controls whose title is shared with another control
+/// of the same role ("View@View Gridlines" and "View@View Headings" on Page Layout).
+public struct RibbonControlName: Equatable, Sendable {
+    public let title: String
+    public let help: String?
+
+    public init(_ written: String) {
+        let parts = written.split(separator: "@", maxSplits: 1).map(String.init)
+        title = parts.first ?? ""
+        help = parts.count == 2 ? parts[1] : nil
+    }
+
+    /// Some controls (the Zoom and Font boxes) carry their name as a description only.
+    public func matches(title: String, description: String, help: String) -> Bool {
+        let named = title == self.title || (title.isEmpty && description == self.title)
+        return named && (self.help == nil || self.help == help)
+    }
+}
+
 /// Where on Excel's ribbon the badge for a key belongs.
 public enum TipAnchor: Equatable, Sendable {
     case tab(String)
-    /// `role`: only set when two controls on the tab share the title.
+    /// `role`: only set when two controls on the tab share the title. A role of
+    /// "AXMenuItem" is an item of a ribbon drop-down that is open at the time.
     case control(tab: String, title: String, role: String?)
 
     public var tab: String {
@@ -15,7 +36,7 @@ public enum TipAnchor: Equatable, Sendable {
 
 extension SequenceTable {
     /// The ribbon home of the last key of `path`, taken from the first sequence that
-    /// starts with `path` and names one. Nil: the key is shown in the floating panel.
+    /// starts with `path` and names one. Nil: the key has no badge of its own.
     public func tipAnchor(for path: [String]) -> TipAnchor? {
         guard let level = path.indices.last else { return nil }
         for sequence in sequences where sequence.keys.starts(with: path) && sequence.tips.count > level && !sequence.tips[level].isEmpty {
@@ -28,6 +49,54 @@ extension SequenceTable {
         }
         return nil
     }
+
+    /// True when the last key of `path` is the first letter of a two-letter KeyTip (as
+    /// "F" is in Windows' "FP" for Format Painter): it has no badge of its own, and a
+    /// sequence going on from it names a ribbon home for a later key.
+    public func isJoined(_ path: [String]) -> Bool {
+        guard let level = path.indices.last, level > 0, tipAnchor(for: path) == nil else { return false }
+        return sequences.contains { sequence in
+            sequence.keys.starts(with: path) && sequence.tips.count > level + 1 && sequence.tips[level] == ""
+                && sequence.tips[(level + 1)...].contains { !$0.isEmpty }
+        }
+    }
+
+    /// The keys typed so far that belong to a KeyTip not finished yet: "F" after H F.
+    /// Windows keeps showing them on the badges ("FP", "FC") until the KeyTip is complete.
+    public func pendingLetters(_ typed: [String]) -> String {
+        var letters: [String] = []
+        var path = typed
+        while !path.isEmpty, isJoined(path) {
+            letters.insert(path.removeLast(), at: 0)
+        }
+        return letters.joined()
+    }
+
+    /// Every badge that typing `key` next can lead to, with its whole label: one when the
+    /// key has its own ribbon home, or one per second letter when it starts a two-letter
+    /// KeyTip. Empty: the key has no place on the ribbon.
+    public func tipTargets(after typed: [String], key: String) -> [(label: String, anchor: TipAnchor, path: [String])] {
+        func targets(_ path: [String], _ label: String, depth: Int) -> [(label: String, anchor: TipAnchor, path: [String])] {
+            if let anchor = tipAnchor(for: path) { return [(label, anchor, path)] }
+            guard depth < 2, isJoined(path) else { return [] }
+            return nextKeys(after: path).flatMap { targets(path + [$0], label + $0, depth: depth + 1) }
+        }
+        return targets(typed + [key], pendingLetters(typed) + key, depth: 0)
+    }
+
+    /// The ribbon drop-down whose items the next keys choose, when the keys typed so far
+    /// end on one: on Windows the drop-down opens and its items get badges. Only a
+    /// drop-down whose items have `AXMenuItem` homes counts.
+    public func dropDown(after typed: [String]) -> (tab: String, control: String, role: String?)? {
+        let level = typed.count
+        guard level >= 2 else { return nil }
+        for sequence in sequences where sequence.keys.count > level && sequence.keys.starts(with: typed) {
+            guard case .ribbon(let tab, let control, let role, .chooseItem)? = sequence.action.route,
+                  sequence.tips.count > level, sequence.tips[level].hasPrefix("AXMenuItem:") else { continue }
+            return (tab, control, role)
+        }
+        return nil
+    }
 }
 
 /// One thing read from Excel's ribbon through Accessibility. Frames are in screen
@@ -35,16 +104,18 @@ extension SequenceTable {
 public struct RibbonElement: Equatable, Sendable {
     public let title: String
     public let description: String
+    public let help: String
     public let role: String
     public let frame: CGRect
     public let isTab: Bool
     /// For a control: the title of the ribbon tab it was read from.
     public let tab: String
 
-    public init(title: String, description: String = "", role: String, frame: CGRect, isTab: Bool = false, tab: String = "") {
+    public init(title: String, description: String = "", help: String = "", role: String, frame: CGRect, isTab: Bool = false, tab: String = "") {
         self.tab = tab
         self.title = title
         self.description = description
+        self.help = help
         self.role = role
         self.frame = frame
         self.isTab = isTab
@@ -55,42 +126,64 @@ public struct RibbonElement: Equatable, Sendable {
         case .tab(let name):
             return isTab && title == name
         case .control(let wantedTab, let wanted, let wantedRole):
-            // Some controls (the Zoom box) carry their name as a description only.
-            let named = title == wanted || (title.isEmpty && description == wanted)
-            return !isTab && tab == wantedTab && named && (wantedRole == nil || wantedRole == role)
+            // An open drop-down's items only match an anchor that asks for a menu item.
+            guard (role == "AXMenuItem") == (wantedRole == "AXMenuItem") else { return false }
+            return !isTab && tab == wantedTab && RibbonControlName(wanted).matches(title: title, description: description, help: help)
+                && (wantedRole == nil || wantedRole == role)
         }
     }
 }
 
 public struct KeyTipBadge: Equatable, Sendable {
+    /// What the badge says: the key, or the whole KeyTip when it has two letters ("FP").
     public let key: String
     public let isOff: Bool
-    /// Middle of the control's bottom edge, where Windows puts a KeyTip.
+    /// Middle of the control's bottom edge, where Windows puts a KeyTip; for an item of
+    /// an open drop-down, just inside its left edge.
     public let anchor: CGPoint
+
+    public init(key: String, isOff: Bool, anchor: CGPoint) {
+        self.key = key
+        self.isOff = isOff
+        self.anchor = anchor
+    }
 }
 
 public enum KeyTipLayout {
     /// Splits the next keys into those that get a badge on the ribbon and those left for
-    /// the floating panel. A key is only badged when exactly one control on its own tab
-    /// matches, has a real size and lies inside the visible ribbon; so every key always
-    /// ends up in exactly one of the two places.
+    /// the floating panel. A badge goes only where exactly one control on its own tab
+    /// matches, has a real size and lies inside the visible area; a key with no badge at
+    /// all is listed in the panel, so every key always shows up somewhere.
     public static func place(
         items: [HintItem], after typed: [String], table: SequenceTable, elements: [RibbonElement], visible: CGRect
     ) -> (badges: [KeyTipBadge], panel: [HintItem]) {
         var badges: [KeyTipBadge] = []
         var panel: [HintItem] = []
         for item in items {
-            let matching = table.tipAnchor(for: typed + [item.key]).map { anchor in elements.filter { $0.matches(anchor) } } ?? []
-            if matching.count == 1, let element = matching.first, isShown(element.frame, in: visible) {
-                badges.append(KeyTipBadge(key: item.key, isOff: item.kind == .off, anchor: CGPoint(x: element.frame.midX, y: element.frame.maxY)))
-            } else {
-                panel.append(item)
+            var placed = false
+            for target in table.tipTargets(after: typed, key: item.key) {
+                let matching = elements.filter { $0.matches(target.anchor) }
+                guard matching.count == 1, let element = matching.first, isShown(element.frame, in: visible) else { continue }
+                let off = !table.anyRuns(startingWith: target.path)
+                let point = element.role == "AXMenuItem"
+                    ? CGPoint(x: element.frame.minX + 14, y: element.frame.midY + 8)
+                    : CGPoint(x: element.frame.midX, y: element.frame.maxY)
+                badges.append(KeyTipBadge(key: target.label, isOff: off, anchor: point))
+                placed = true
             }
+            if !placed { panel.append(item) }
         }
         return (badges, panel)
     }
 
     static func isShown(_ frame: CGRect, in visible: CGRect) -> Bool {
         frame.width >= 4 && frame.height >= 4 && visible.contains(CGPoint(x: frame.midX, y: frame.midY))
+    }
+}
+
+extension SequenceTable {
+    /// True when at least one sequence going on from `path` would do something.
+    public func anyRuns(startingWith path: [String]) -> Bool {
+        sequences.contains { $0.keys.starts(with: path) && $0.enabled }
     }
 }

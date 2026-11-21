@@ -41,6 +41,8 @@ final class KeyTipOverlay {
 
     init() {
         panel.hasShadow = false
+        // Above an open ribbon drop-down too, whose items get badges.
+        panel.level = NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue + 1)
         panel.contentView = canvas
     }
 

@@ -266,24 +266,77 @@ enum ExcelAX {
         return (nil, true)
     }
 
-    static func pressRibbon(_ pid: pid_t, tab: String, control: String, role: String?, use: RibbonUse, gate: ActionGate) throws {
-        let ribbon = try selectRibbonTab(pid, tab: tab, gate: gate)
+    /// Every control on the shown commands of `tab` that fits this name and these roles.
+    private static func ribbonControls(_ ribbon: AXUIElement, tab: String, control: String, roles: Set<String>) -> [AXUIElement] {
+        let name = RibbonControlName(control)
+        // Only the commands of the wanted tab: the area is swapped a moment after the tab press.
+        var level = children(ribbon).filter {
+            string($0, "AXRole") == "AXScrollArea" && (string($0, "AXDescription") ?? "").hasPrefix(tab + " Tab")
+        }
+        var found: [AXUIElement] = []
+        for _ in 0...3 {
+            var next: [AXUIElement] = []
+            for element in level {
+                let role = string(element, "AXRole") ?? ""
+                if roles.contains(role), name.matches(
+                    title: string(element, "AXTitle") ?? "", description: string(element, "AXDescription") ?? "",
+                    help: string(element, "AXHelp") ?? "") {
+                    found.append(element)
+                }
+                if role == "AXGroup" || role == "AXScrollArea" { next += children(element) }
+            }
+            level = next
+        }
+        return found
+    }
 
-        let roles: Set<String> = role.map { [$0] } ?? pressableRoles.union(["AXMenuButton"])
+    private static func roles(for role: String?) -> Set<String> {
+        role.map { [$0] } ?? pressableRoles.union(["AXMenuButton", "AXComboBox", "AXPopUpButton"])
+    }
+
+    /// The one control the name points at on `tab`, which is shown first. Nothing is pressed
+    /// on it. Throws unless exactly one control fits.
+    static func ribbonControl(_ pid: pid_t, tab: String, control: String, role: String?, gate: ActionGate? = nil) throws -> AXUIElement {
+        let ribbon = try selectRibbonTab(pid, tab: tab, gate: gate)
         let deadline = now + 1.5
         var found: [AXUIElement] = []
         repeat {
-            // Only the commands of the wanted tab: the area is swapped a moment after the tab press.
-            let commands = children(ribbon).filter {
-                string($0, "AXRole") == "AXScrollArea" && (string($0, "AXDescription") ?? "").hasPrefix(tab + " Tab")
-            }
-            found = commands.flatMap { matches(title: control, roles: roles, under: $0, maxDepth: 3) }
+            found = ribbonControls(ribbon, tab: tab, control: control, roles: roles(for: role))
             if found.isEmpty { Thread.sleep(forTimeInterval: 0.05) }
         } while found.isEmpty && mayWait(until: deadline)
         guard !found.isEmpty else {
             throw AXFailure(message: "The \(tab) tab shows no \"\(control)\" control (is the ribbon collapsed or the window narrow?)")
         }
-        let target = try only(found, "\"\(control)\" on the \(tab) tab")
+        return try only(found, "\"\(control)\" on the \(tab) tab")
+    }
+
+    /// Opens a ribbon drop-down so its items can get KeyTip badges, as typing the
+    /// drop-down's letters does on Windows. Returns the open menu and its items; nil when
+    /// the control is not found exactly once or the drop-down does not show as a menu.
+    static func openDropDown(_ pid: pid_t, tab: String, control: String, role: String?) -> (menu: AXUIElement, items: [RibbonElement])? {
+        guard let target = try? ribbonControl(pid, tab: tab, control: control, role: role),
+              attribute(target, "AXEnabled") as? Bool != false else { return nil }
+        if menu(in: target).menu == nil { try? perform("AXShowMenu", on: target) }
+        let deadline = now + 0.8
+        var reading = menu(in: target)
+        while reading.menu == nil, mayWait(until: deadline) {
+            Thread.sleep(forTimeInterval: 0.03)
+            reading = menu(in: target)
+        }
+        guard let open = reading.menu else { return nil }
+        let items = children(open).compactMap { item -> RibbonElement? in
+            guard let title = string(item, "AXTitle"), !title.isEmpty else { return nil }
+            return RibbonElement(title: title, role: "AXMenuItem", frame: frame(attribute(item, "AXFrame")), tab: tab)
+        }
+        return (open, items)
+    }
+
+    static func closeMenu(_ menu: AXUIElement) {
+        try? perform("AXCancel", on: menu)
+    }
+
+    static func pressRibbon(_ pid: pid_t, tab: String, control: String, role: String?, use: RibbonUse, gate: ActionGate) throws {
+        let target = try ribbonControl(pid, tab: tab, control: control, role: role, gate: gate)
         guard attribute(target, "AXEnabled") as? Bool != false else {
             throw AXFailure(message: "\"\(control)\" is greyed out right now")
         }
@@ -291,11 +344,24 @@ enum ExcelAX {
         case .press:
             try gate.press("AXPress", on: target)
         case .openMenu:
-            try gate.press("AXShowMenu", on: target)
+            // Already open (its letters were just typed): leave it open.
+            if menu(in: target).menu == nil { try gate.press("AXShowMenu", on: target) }
+        case .focus:
+            guard gate.mayPress else {
+                throw AXFailure(message: "Excel was not ready in time (or the wait was ended), so nothing more was pressed")
+            }
+            gate.markCommandSent()
+            let result = AXUIElementSetAttributeValue(target, "AXFocused" as CFString, kCFBooleanTrue)
+            guard result == .success else { throw AXFailure(message: "Excel did not put the keyboard in \"\(control)\" (\(result.rawValue))") }
         case .chooseItem(let title):
-            try gate.press("AXShowMenu", on: target)
-            // The open drop-down appears as a menu inside its button.
+            // The drop-down is usually open already: typing its letters opened it to show
+            // the items' badges. Pressing it again would close it.
             var reading = menu(in: target)
+            if reading.menu == nil {
+                try gate.press("AXShowMenu", on: target)
+                reading = menu(in: target)
+            }
+            // The open drop-down appears as a menu inside its button.
             let menuDeadline = now + 1.5
             while reading.menu == nil, mayWait(until: menuDeadline) {
                 Thread.sleep(forTimeInterval: 0.03)
@@ -371,7 +437,7 @@ enum ExcelAX {
             return values
         }
         func elements(_ value: Any) -> [AXUIElement] { value as? [AXUIElement] ?? [] }
-        let facts = ["AXRole", "AXTitle", "AXDescription", "AXFrame", "AXChildren", "AXValue"]
+        let facts = ["AXRole", "AXTitle", "AXDescription", "AXFrame", "AXChildren", "AXValue", "AXHelp"]
 
         guard stillWanted() else { return nil }
         let app = AXUIElementCreateApplication(pid)
@@ -441,7 +507,7 @@ enum ExcelAX {
                 } else {
                     result.append(RibbonElement(
                         title: elementFacts[1] as? String ?? "", description: elementFacts[2] as? String ?? "",
-                        role: role, frame: frame(elementFacts[3]), tab: tab))
+                        help: elementFacts[6] as? String ?? "", role: role, frame: frame(elementFacts[3]), tab: tab))
                 }
             }
             level = next
