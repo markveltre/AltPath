@@ -256,9 +256,17 @@ private func json(_ entries: String) -> Data {
         let results = try JSONDecoder().decode(
             SelfTestResults.self, from: Data(contentsOf: Self.root.appendingPathComponent("Resources/selftest-results.json")))
         #expect(table.sequences.contains { $0.enabled })
-        let unproven = table.sequences.filter { $0.enabled && !results.passes($0) }.map { $0.keys.joined(separator: " ") }
+        // The version of the action-running code as the app has it; the check signatures
+        // live in the app too, so here each record's own is taken (the app compares it
+        // with the check as now written when it starts).
+        let runnerSource = try String(contentsOf: Self.root.appendingPathComponent("Sources/WinKeysForExcel/ActionRunner.swift"), encoding: .utf8)
+        let runner = try #require(runnerSource.firstMatch(of: /static let version = "([^"]+)"/)).1
+        let checks = Dictionary(results.records.map { ($0.keys, $0.check) }, uniquingKeysWith: { first, _ in first })
+        let check = { (sequence: KeySequence) in checks[sequence.keys.joined(separator: " ")] ?? "" }
+        let unproven = table.sequences.filter { $0.enabled && !results.passes($0, check: check($0), runner: String(runner)) }
+            .map { $0.keys.joined(separator: " ") }
         #expect(unproven.isEmpty, "on without a passing self-test for the entry as it is now: \(unproven)")
-        #expect(table.gated(by: results).sequences.map(\.enabled) == table.sequences.map(\.enabled))
+        #expect(table.gated(by: results, runner: String(runner), check: check).sequences.map(\.enabled) == table.sequences.map(\.enabled))
     }
 
     @Test func theBuildScriptShipsTheResultsFileTheAppConsults() throws {
@@ -293,7 +301,24 @@ private func json(_ entries: String) -> Data {
         action: SequenceAction(type: "menu", menu: ["Edit", "Paste Special..."], then: ["Values", "OK"]), enabled: true)
 
     private func results(_ sequence: KeySequence, _ result: String = "pass") -> SelfTestResults {
-        SelfTestResults(records: [.init(keys: sequence.keys.joined(separator: " "), fingerprint: sequence.fingerprint, result: result, detail: "")])
+        SelfTestResults(records: [.init(keys: sequence.keys.joined(separator: " "), fingerprint: sequence.fingerprint(check: "c", runner: "r"), check: "c", runner: "r", result: result, detail: "")])
+    }
+
+    /// A pass counts only for the check and the action-running code it was earned with.
+    @Test func aChangedCheckOrANewRunnerVersionVoidsEveryPass() throws {
+        let passed = results(paste), table = try SequenceTable(sequences: [paste])
+        #expect(table.gated(by: passed, runner: "r", check: { _ in "c" }).sequences[0].enabled)
+        #expect(!table.gated(by: passed, runner: "r", check: { _ in "c, edited" }).sequences[0].enabled)
+        #expect(!table.gated(by: passed, runner: "r2", check: { _ in "c" }).sequences[0].enabled)
+        #expect(paste.fingerprint(check: "c", runner: "r") != paste.fingerprint(check: "c2", runner: "r"))
+        #expect(paste.fingerprint(check: "c", runner: "r") != paste.fingerprint(check: "c", runner: "r2"))
+    }
+
+    @Test func aResultsFileFromBeforeChecksWereFingerprintedLoadsButPassesNothing() throws {
+        let old = #"{"notes":{},"records":[{"keys":"H V V","fingerprint":"abc","result":"pass","detail":""}]}"#
+        let results = try JSONDecoder().decode(SelfTestResults.self, from: Data(old.utf8))
+        #expect(results.records.count == 1)
+        #expect(!results.passes(paste, check: "", runner: ""))
     }
 
     private func edited(_ change: (inout SequenceAction) -> Void, keys: [String]? = nil) -> KeySequence {
@@ -304,10 +329,10 @@ private func json(_ entries: String) -> Data {
 
     @Test func aPassSwitchesOnOnlyTheEntryItWasEarnedBy() throws {
         let passed = results(paste)
-        #expect(passed.passes(paste))
-        #expect(try SequenceTable(sequences: [paste]).gated(by: passed).sequences[0].enabled)
+        #expect(passed.passes(paste, check: "c", runner: "r"))
+        #expect(try SequenceTable(sequences: [paste]).gated(by: passed, runner: "r", check: { _ in "c" }).sequences[0].enabled)
         // The name and the hints are not part of what the action does.
-        #expect(passed.passes(KeySequence(keys: paste.keys, name: "Other label", action: paste.action, enabled: true, tips: ["Home", "Paste"])))
+        #expect(passed.passes(KeySequence(keys: paste.keys, name: "Other label", action: paste.action, enabled: true, tips: ["Home", "Paste"]), check: "c", runner: "r"))
     }
 
     @Test func anyEditToTheActionOrKeysVoidsThePass() throws {
@@ -322,8 +347,8 @@ private func json(_ entries: String) -> Data {
             edited({ _ in }, keys: ["H", "V", "X"]),
         ]
         for changed in changes {
-            #expect(!passed.passes(changed), "\(changed.action)")
-            let gated = try SequenceTable(sequences: [changed]).gated(by: passed).sequences[0]
+            #expect(!passed.passes(changed, check: "c", runner: "r"), "\(changed.action)")
+            let gated = try SequenceTable(sequences: [changed]).gated(by: passed, runner: "r", check: { _ in "c" }).sequences[0]
             #expect(!gated.enabled)
             #expect(gated.reason == SequenceTable.untestedReason)
             #expect(!gated.runsAction)
@@ -335,7 +360,7 @@ private func json(_ entries: String) -> Data {
         let ribbon = KeySequence(
             keys: ["H", "B", "A"], name: "x",
             action: SequenceAction(type: "ribbon", tab: "Home", control: "Borders", item: "All Borders"), enabled: true)
-        var seen: Set<String> = [ribbon.fingerprint, paste.fingerprint]
+        var seen: Set<String> = [ribbon.fingerprint(check: "c", runner: "r"), paste.fingerprint(check: "c", runner: "r")]
         let variants: [(inout SequenceAction) -> Void] = [
             { $0.tab = "Insert" }, { $0.control = "Shading" }, { $0.role = "AXMenuButton" }, { $0.item = "No Border" },
             { $0.item = nil }, { $0.item = nil; $0.opensMenu = true }, { $0.item = nil; $0.opensMenu = false },
@@ -343,27 +368,27 @@ private func json(_ entries: String) -> Data {
         for change in variants {
             var action = ribbon.action
             change(&action)
-            let fingerprint = KeySequence(keys: ribbon.keys, name: "x", action: action, enabled: true).fingerprint
+            let fingerprint = KeySequence(keys: ribbon.keys, name: "x", action: action, enabled: true).fingerprint(check: "c", runner: "r")
             #expect(seen.insert(fingerprint).inserted, "\(action)")
         }
-        #expect(ribbon.fingerprint == KeySequence(keys: ribbon.keys, name: "y", action: ribbon.action, enabled: false).fingerprint)
+        #expect(ribbon.fingerprint(check: "c", runner: "r") == KeySequence(keys: ribbon.keys, name: "y", action: ribbon.action, enabled: false).fingerprint(check: "c", runner: "r"))
     }
 
     @Test func onlyAPassOrAVerifiedDialogCounts() throws {
         for result in ["FAIL", "unverified", "not run", ""] {
-            #expect(!results(paste, result).passes(paste))
+            #expect(!results(paste, result).passes(paste, check: "c", runner: "r"))
         }
-        #expect(results(paste, "dialog verified").passes(paste))
+        #expect(results(paste, "dialog verified").passes(paste, check: "c", runner: "r"))
         // No results file at all: nothing runs.
         let table = try SequenceTable(sequences: [paste])
-        #expect(!table.gated(by: nil).sequences[0].enabled)
-        #expect(!table.gated(by: SelfTestResults()).sequences[0].enabled)
+        #expect(!table.gated(by: nil, runner: "r", check: { _ in "c" }).sequences[0].enabled)
+        #expect(!table.gated(by: SelfTestResults(), runner: "r", check: { _ in "c" }).sequences[0].enabled)
     }
 
     @Test func gatingLeavesSwitchedOffEntriesAndTheirReasonsAlone() throws {
         let off = KeySequence(keys: ["M", "P"], name: "Trace", action: SequenceAction(type: "builtin", builtin: "tracePrecedents"), enabled: false, reason: "unverifiable")
         let table = try SequenceTable(sequences: [paste, off], groups: ["H": "Home"])
-        let gated = table.gated(by: results(off))
+        let gated = table.gated(by: results(off), runner: "r", check: { _ in "c" })
         #expect(gated.sequences[1] == off)
         #expect(gated.groups == ["H": "Home"])
         #expect(gated.lookup(["H", "V", "V"]) != .invalid)

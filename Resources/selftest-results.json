@@ -7,66 +7,61 @@
       "",
       "| Keys so far | Badge goes on | Result |",
       "|-------------|---------------|--------|",
-      "| H | the Home tab | found at 7,73 62x26 |",
-      "| H V | Paste (Home tab) | found at 17,108 50x66 |",
-      "| H O | Format (Home tab) | found at 1184,108 50x66 |",
-      "| H I | Insert (Home tab) | found at 1084,108 50x66 |",
-      "| H D | Delete (Home tab) | found at 1134,108 50x66 |",
-      "| H B | Borders (Home tab) | found at 260,143 38x26 |",
-      "| H H | Shading (Home tab) | found at 313,143 38x26 |",
-      "| H F C | Font Color (Home tab) | found at 351,143 38x26 |",
-      "| H F P | Format (Home tab) | found at 67,151 69x22 |",
-      "| H F D | Find & Select (Home tab) | found at 1390,108 50x66 |",
-      "| H 1 | Bold (Home tab) | found at 155,143 26x26 |",
-      "| H 2 | Italic (Home tab) | found at 181,143 26x26 |",
-      "| H 3 | Underline (Home tab) | found at 207,143 38x26 |",
-      "| H K | Comma Style (Home tab) | found at 789,143 26x26 |",
-      "| H P | Percent Style (Home tab) | found at 763,143 26x26 |",
-      "| H A N | Accounting Number Format (Home tab) | found at 725,143 38x26 |",
-      "| H 0 | Increase Decimal (Home tab) | found at 830,143 26x26 |",
-      "| H 9 | Decrease Decimal (Home tab) | found at 856,143 26x26 |",
-      "| H A L | Align Left (Home tab) | found at 425,143 26x26 |",
-      "| H A C | Center (Home tab) | found at 451,143 26x26 |",
-      "| H A R | Align Right (Home tab) | found at 477,143 26x26 |",
-      "| H A T | Top Align (Home tab) | found at 425,111 26x26 |",
-      "| H A M | Middle Align (Home tab) | found at 451,111 26x26 |",
-      "| H A B | Bottom Align (Home tab) | found at 477,111 26x26 |",
-      "| H M | Merge & Center (Home tab) | found at 585,143 121x26 |",
-      "| H W | Wrap Text (Home tab) | found at 585,111 93x26 |",
-      "| H E | Clear (Home tab) | found at 1253,151 68x22 |",
-      "| H S | Sort & Filter (Home tab) | found at 1340,108 50x66 |",
-      "| A | the Data tab | found at 362,73 54x26 |",
-      "| A S A | Sort A to Z (Data tab) | found at 707,111 26x26 |",
-      "| A S D | Sort Z to A (Data tab) | found at 707,143 26x26 |",
-      "| A S S | Sort (Data tab) | found at 733,108 38x66 |",
-      "| A T | Filter (Data tab) | found at 771,108 38x66 |",
-      "| A C | Clear (Data tab) | found at 809,107 59x22 |",
-      "| A G | Group (Data tab) | found at 1343,107 73x22 |",
-      "| A U | Ungroup (Data tab) | found at 1343,129 85x22 |",
-      "| A J | Show Detail (Data tab) | found at 1429,111 26x26 |",
-      "| A H | Hide Detail (Data tab) | found at 1429,143 26x26 |",
-      "| A V | Data Validation (Data tab) | found at 1137,111 118x26 |",
-      "| A E | Text to Columns (Data tab) | found at 911,108 50x66 |",
-      "| A M | Remove Duplicates (Data tab) | found at 1007,139 130x26 |",
-      "| M | the Formulas tab | found at 281,73 83x26 |",
-      "| M H | Show Formulas (Formulas tab) | found at 903,108 52x66 |",
-      "| M N | Name Manager (Formulas tab) | found at 566,108 50x66 |",
-      "| M M | Define Name (Formulas tab) | found at 616,107 107x22 |",
-      "| N | the Insert tab | found at 67,73 61x26 |",
-      "| N V | PivotTable (Insert tab) | found at 18,108 58x66 |",
-      "| N C | Column (Insert tab) | found at 765,107 36x22 |",
-      "| N N | Line (Insert tab) | found at 765,126 36x22 |",
-      "| N Q | Pie (Insert tab) | found at 765,145 36x22 |",
-      "| W | the View tab | found at 481,73 55x26 |",
-      "| W F | Freeze Panes (View tab) | found at 1076,108 50x66 |",
-      "| W V G | Gridlines (View tab) | found at 547,129 75x22 |",
-      "| W Q | Zoom (View tab) | found at 810,111 101x26 |",
-      "| W J | Zoom to 100% (View tab) | found at 767,143 107x26 |",
-      "| W G | Zoom to Selection (View tab) | found at 911,108 53x66 |",
-      "| P | the Page Layout tab | found at 181,73 102x26 |",
-      "| P S P | Page Setup (Page Layout tab) | found at 530,108 38x66 |",
+      "| H | the Home tab | found at 7,75 62x26 |",
+      "| H V | Paste (Home tab) | found at 17,110 50x66 |",
+      "| H O | Format (Home tab) | found at 1184,110 50x66 |",
+      "| H I | Insert (Home tab) | found at 1084,110 50x66 |",
+      "| H D | Delete (Home tab) | found at 1134,110 50x66 |",
+      "| H B | Borders (Home tab) | found at 260,145 38x26 |",
+      "| H H | Shading (Home tab) | found at 313,145 38x26 |",
+      "| H F C | Font Color (Home tab) | found at 351,145 38x26 |",
+      "| H F P | Format (Home tab) | found at 67,153 69x22 |",
+      "| H F D | Find & Select (Home tab) | found at 1390,110 50x66 |",
+      "| H 1 | Bold (Home tab) | found at 155,145 26x26 |",
+      "| H 2 | Italic (Home tab) | found at 181,145 26x26 |",
+      "| H 3 | Underline (Home tab) | found at 207,145 38x26 |",
+      "| H K | Comma Style (Home tab) | found at 789,145 26x26 |",
+      "| H P | Percent Style (Home tab) | found at 763,145 26x26 |",
+      "| H A N | Accounting Number Format (Home tab) | found at 725,145 38x26 |",
+      "| H 0 | Increase Decimal (Home tab) | found at 830,145 26x26 |",
+      "| H 9 | Decrease Decimal (Home tab) | found at 856,145 26x26 |",
+      "| H A L | Align Left (Home tab) | found at 425,145 26x26 |",
+      "| H A C | Center (Home tab) | found at 451,145 26x26 |",
+      "| H A R | Align Right (Home tab) | found at 477,145 26x26 |",
+      "| H A T | Top Align (Home tab) | found at 425,113 26x26 |",
+      "| H A M | Middle Align (Home tab) | found at 451,113 26x26 |",
+      "| H A B | Bottom Align (Home tab) | found at 477,113 26x26 |",
+      "| H M | Merge & Center (Home tab) | found at 585,145 121x26 |",
+      "| H E | Clear (Home tab) | found at 1253,153 68x22 |",
+      "| H S | Sort & Filter (Home tab) | found at 1340,110 50x66 |",
+      "| A | the Data tab | found at 362,75 54x26 |",
+      "| A S S | Sort (Data tab) | found at 733,110 38x66 |",
+      "| A G | Group (Data tab) | found at 1344,109 73x22 |",
+      "| A U | Ungroup (Data tab) | found at 1344,131 85x22 |",
+      "| A J | Show Detail (Data tab) | found at 1430,113 26x26 |",
+      "| A H | Hide Detail (Data tab) | found at 1430,145 26x26 |",
+      "| A V | Data Validation (Data tab) | found at 1137,113 118x26 |",
+      "| A E | Text to Columns (Data tab) | found at 911,110 50x66 |",
+      "| A M | Remove Duplicates (Data tab) | found at 1007,141 130x26 |",
+      "| M | the Formulas tab | found at 281,75 83x26 |",
+      "| M H | Show Formulas (Formulas tab) | found at 903,110 52x66 |",
+      "| M N | Name Manager (Formulas tab) | found at 566,110 50x66 |",
+      "| M M | Define Name (Formulas tab) | found at 616,109 107x22 |",
+      "| N | the Insert tab | found at 67,75 61x26 |",
+      "| N V | PivotTable (Insert tab) | found at 18,110 58x66 |",
+      "| N C | Column (Insert tab) | found at 765,109 36x22 |",
+      "| W | the View tab | found at 481,75 55x26 |",
+      "| W F | Freeze Panes (View tab) | found at 1077,110 50x66 |",
+      "| W V G | Gridlines (View tab) | found at 548,131 75x22 |",
+      "| W Q | Zoom (View tab) | found at 811,113 101x26 |",
+      "| W J | Zoom to 100% (View tab) | found at 768,145 107x26 |",
+      "| W G | Zoom to Selection (View tab) | found at 912,110 53x66 |",
+      "| P | the Page Layout tab | found at 181,75 102x26 |",
+      "| P S P | Page Setup (Page Layout tab) | found at 530,110 38x66 |",
       "",
-      "KeyTips: 58 of 58 badge positions found on the ribbon; the other 0 fall back to the floating panel."
+      "KeyTips: 51 of 51 badge positions found on the ribbon; the other 0 fall back to the floating panel.",
+      "",
+      "Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.02 s, Data 0.17 s, Formulas 0.15 s, Insert 0.15 s, View 0.17 s, Page Layout 0.16 s."
     ],
     "locators" : [
       "## Locators",
@@ -76,830 +71,1102 @@
       "Locators: 123 of 123 menu paths and ribbon controls match exactly one thing in Excel."
     ],
     "run" : [
-      "Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 2:30 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
+      "Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 3:48 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
       "- Open workbooks before: Book4",
-      "- Scratch workbook created by the test: Book25",
-      "- Open workbooks after: Book4, Book25",
-      "- ATTENTION: the list of open workbooks changed. Check Excel.",
+      "- Scratch workbook created by the test: Book29",
+      "- Open workbooks after: Book4",
+      "- The scratch workbook was closed without saving and the list of open workbooks is unchanged.",
       "- Hint panel and KeyTip overlay: OK: panel shown=true, overlay shown=true with 17 badges, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, a hint window became key or the app became active=false, flash hid itself=true"
     ]
   },
   "records" : [
     {
+      "check" : "procedure 2, 1 check 393ef8ea3b345f86",
       "detail" : "read back \"3|General|false\" (before: \"|General|false\"); \"Undo Paste Special\" put the sheet back",
-      "fingerprint" : "a58eba0561575abad43edf6d7c099c37fef9947b4fa905058a767f75abeacc2f",
+      "fingerprint" : "67cf7289b678a0e7970ce1115632d6ba714a347fce17dc29416fd0289082c446",
       "keys" : "H V V",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 25abd2500e80d1d5",
       "detail" : "read back \"=C1+D1|General|false\" (before: \"|General|false\"); \"Undo Paste Special\" put the sheet back",
-      "fingerprint" : "dc67c5ad95ede974a357f6d5e96d44777faf88649e6dcd7a235d1e1a5565c999",
+      "fingerprint" : "5eaddf24c8c5370f2a92a8f41d99dd7328656937a597ba1e39807120f33d70a5",
       "keys" : "H V F",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 6ba6ff1116d70717",
       "detail" : "read back \"0.00|true\" (before: \"General|true\"); \"Undo Paste Special\" put the sheet back",
-      "fingerprint" : "45b9fc62b8289b7f1962271c0b464ce1a2d4ee2200abfbc72719393ff62dff1b",
+      "fingerprint" : "e3075a23b22fca2c9d6746f960b2c0f9151b6f1268d3943e1a5afe9737877e84",
       "keys" : "H V R",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 0ef63ff22d65ab44",
       "detail" : "read back \"true|\" (before: \"false|\"); \"Undo Paste Special\" put the sheet back",
-      "fingerprint" : "8b468fe58e63dbde5c50446c0008ad1536530d1c9a6ce4492a9db45ea8025291",
+      "fingerprint" : "457e6b79ccc67bdfd4c5c3326d4aa6f2d303e1ed7db30a8b3a86416085134b50",
       "keys" : "H V T",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 264df856ab75c1bc",
       "detail" : "\"Paste Special\" opened; read back \"\" (before: \"\")",
-      "fingerprint" : "16e546b175f12e9055735fcbf23505ab17ba81dd14659e3f27439ee13ee64d76",
+      "fingerprint" : "dd126be22a8c40312e3cb60279fc01231d2f910cdb6a73b9f14026a26f5383b5",
       "keys" : "H V S",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 78469813da2cec54",
       "detail" : "read back \"true|true\" (before: \"false|true\"); \"Undo Column Width\" put the sheet back",
-      "fingerprint" : "ed021b0a548a3f7127f7a1230b482a131dab4aaca1554f562fb5be061af19cc2",
+      "fingerprint" : "9922da430254fd7e03d4723c3aa37b9adbe5a4e31a0a85b448d8939742221aab",
       "keys" : "H O I",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check e54857d72f539060",
       "detail" : "read back \"true|true\" (before: \"false|true\"); \"Undo Row Height\" put the sheet back",
-      "fingerprint" : "405e58128734bccc1f788c25d0723d4dcc45cd55a76be1a6889fceb9a599d52b",
+      "fingerprint" : "dd920d378c83aa215dd6e8756b2f268347e9112420bcd91a9402d94f7c9752ce",
       "keys" : "H O A",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check a6d2ba8322227d67",
       "detail" : "\"Column Width\" opened",
-      "fingerprint" : "9175e3bb644ef90f5ffce5a1e550196f64ace32bdfeb19ccfb4f01c835447b9e",
+      "fingerprint" : "96b7dc5bd332fc56d09c4fcffcd2530e50acac2421949beee61f0167018532cf",
       "keys" : "H O W",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 45f45a9828e12ab9",
       "detail" : "\"Row Height\" opened",
-      "fingerprint" : "6cd8eca7608ed73d30f10382725b73dbe3d4071df628b98ad6b68bcff79e75e9",
+      "fingerprint" : "76c3c603e2e333396f6d8e173c90166edce5dab9688f89b1a9e34e3f6dc6cf7f",
       "keys" : "H O H",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 326:330: execution error: Can’t make name of «class X128» \"Sheet11\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700). Second try: Setting up the test sheet failed: 326:330: execution error: Can’t make name of «class X128» \"Sheet12\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700)",
-      "fingerprint" : "bc26dc3daf628814df84a14fd53ab9d8197559e2e862f7d1ccae7882f2051103",
+      "check" : "procedure 2, 1 check 4158c5b0932e4ce9",
+      "detail" : "an edit box took the keyboard; read back \"T13\" (before: \"T13\")",
+      "fingerprint" : "04a87e8ede09f65546ad677588b62bcd8a567697f966924599f9804b29115386",
       "keys" : "H O R",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 85b2b5e1b7939620",
       "detail" : "\"Format Cells\" opened",
-      "fingerprint" : "b45a7ac9b572b0b7e3303295d81b0d35e88369fcc652d3c4f6237fb755841203",
+      "fingerprint" : "2b1906fbf28f4d6736c6c4febaf34a0d14568398106b9d00d982b31c159517fc",
       "keys" : "H O E",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 9a57b96dca28c8d4",
       "detail" : "read back \"truetruefalsefalse\" (before: \"falsefalsefalsefalse\"); \"Undo Row Height\" put the sheet back",
-      "fingerprint" : "42721b0a0e50b2b987a0e0281203c28401a79d8209effc25ff71ec4dc141d729",
+      "fingerprint" : "12ce890e0880429c9ba1d27bf47a5d91f577a2e414288babaa88fa64af0701b6",
       "keys" : "H O U R",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 54f17311678c37f2",
       "detail" : "read back \"truefalsefalse\" (before: \"falsefalsefalse\"); \"Undo Column Width\" put the sheet back",
-      "fingerprint" : "e04f9628a45dbe57640bea8f19d28fcedf8be5f4e18022285daf0d9deeb10b98",
+      "fingerprint" : "d32d05720d538f5aaad82cf5ca5a2b915d13c69e3ac2412b18774989c1709f3f",
       "keys" : "H O U C",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check bd4385b2320bd114",
       "detail" : "read back \"falsetrue\" (before: \"truetrue\"); \"Undo Row Height\" put the sheet back",
-      "fingerprint" : "7d1453e9d7ce4bdfb962b6f0096f45c03ac8bd1f3311c1d8db1f7e5694fa2124",
+      "fingerprint" : "f8046e750e6ede5dfd8e08438c82761fe19f1f578fc5aaf8a7cfc0bd1fcc31b2",
       "keys" : "H O U O",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check dc04bcc923f35dcd",
       "detail" : "read back \"truefalse\" (before: \"truetrue\"); \"Undo Column Width\" put the sheet back",
-      "fingerprint" : "4a7db8763dc99c1dd9b94c64ab9ec6bc2d9897bb95ba51050fe785144558ed07",
+      "fingerprint" : "e7d1dd7131f55c857039a40ad975fbcdbc5730afbafaafdd470e81d5fc3382e6",
       "keys" : "H O U L",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 0f1e3e613120e046",
       "detail" : "read back \"|a2b2c2\" (before: \"a2b2c2|a3b3c3\"); \"Undo Insert Rows\" put the sheet back",
-      "fingerprint" : "baf1d8c81665e0771f47227a250a4e69e6f0a327bbd4b100cd642f74500ec00f",
+      "fingerprint" : "3800afb5c756df3ebd665c4de6623db2952d3fefc32d96103b3d5a3234338c58",
       "keys" : "H I R",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check d34cfeb0bb4b96ac",
       "detail" : "read back \"|b1b2b3\" (before: \"b1b2b3|c1c2c3\"); \"Undo Insert Columns\" put the sheet back",
-      "fingerprint" : "1af7229842731f7de90218edab92cf9da61728b1289856b4e41a1477a86c7131",
+      "fingerprint" : "3883b7cc101602bdec02c6143e7c04c631d4e3c098fe40ebf4d6ef03909d650e",
       "keys" : "H I C",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check b41902d0eb062cb2",
       "detail" : "\"Insert\" opened",
-      "fingerprint" : "e3328773cae39f6a5112112d1a1d3252942dc576ca804e4c57cf177cac400b5f",
+      "fingerprint" : "2cfd24e5b61eda308c93b22ca9e44466ba2fc80c49b71fd0c2e3b7c4d3482f7d",
       "keys" : "H I I",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "read back \"1\" (before: \"0\"); \"Undo Insert Worksheet\" put the sheet back",
-      "fingerprint" : "a26fcb3f8cb761e9d9c3aabf25a1b3c0efc7b78ad50265768472742ffc3f7060",
+      "check" : "procedure 2, 1 check cf8dcf59c02b0fc8",
+      "detail" : "read back \"1 more sheet, 1 more worksheet\" (before: \"0 more sheet, 0 more worksheet\"); \"Undo Insert Worksheet\" put the sheet back",
+      "fingerprint" : "5b09e4ecc02b0b09c274813b46174be1875feafc9e6e94fe31e9e534ad809f82",
       "keys" : "H I S",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Delete Cells..., Delete Sheet Rows, Delete Sheet Columns, Delete Table Rows, Delete Table Columns, Delete Sheet. Second try: Something unexpected opened: drop-down showing: Delete Cells..., Delete Sheet Rows, Delete Sheet Columns, Delete Table Rows, Delete Table Columns, Delete Sheet",
-      "fingerprint" : "244bd4b91f42b69678950f0e50149b1c0777b76a6982d422fd83c37b7d0f45ea",
+      "check" : "procedure 2, 1 check fc74231cace3b37a",
+      "detail" : "read back \"a3b3c3|\" (before: \"a2b2c2|a3b3c3\"); \"Undo Delete\" put the sheet back",
+      "fingerprint" : "f59bee173a4d3162b22970b3fd22a31b54eb0b2a6db84ad8ba918ab7e6a8191b",
       "keys" : "H D R",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check d280f1d763dc3d73",
       "detail" : "read back \"c1c2c3|\" (before: \"b1b2b3|c1c2c3\"); \"Undo Delete\" put the sheet back",
-      "fingerprint" : "1d8a76f6e4d0d157c5f215bb99dce3ea016a30cc7200f7fd591c5a2fe9f84ab7",
+      "fingerprint" : "79a8408feeb8acdb50d8dbc3d9c97065afba49580f7633b55991a81dadd1f42e",
       "keys" : "H D C",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 9c626e0377f2511f",
       "detail" : "\"Delete\" opened",
-      "fingerprint" : "94edd721bec2768074e8c84188aac46ce54d4c7caff20da00a570d10c47caaaf",
+      "fingerprint" : "d7c0e0f32a75ff045d5d133f166f10e3f8b9eabd47d2ad61acd0bcc29dc262f2",
       "keys" : "H D D",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: This check proves nothing: the sheet already read \"deleted, true\" before the action. Second try: This check proves nothing: the sheet already read \"deleted, true\" before the action",
-      "fingerprint" : "cfeed4bc84c61cd0c3bc563b58f76617880cd5e734eb82644a7985ee8f1f017a",
+      "check" : "procedure 2, 1 check f8556be9c452939b",
+      "detail" : "read back \"deleted, true\" (before: \"still there\"); no undo: Excel cannot undo deleting a sheet (nor can it on Windows) (the Edit menu shows \"Can't Undo\")",
+      "fingerprint" : "728405d6578939a77292b54e66a30d7f4f6db7b4a7a6f569cdc9ed6abc1ecda9",
       "keys" : "H D S",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot. Second try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot",
-      "fingerprint" : "ec0aeab5cd9bb5f32cfe7c0a6d32fe47fc53d56c3fd287014ceeb870046d931a",
+      "check" : "procedure 2, 1 check 95990b8c5bfde500",
+      "detail" : "read back \"continuous|continuous|border weight thin|border weight thin\" (before: \"line style none|line style none|border weight thin|border weight thin\"); \"Undo Borders\" put the sheet back",
+      "fingerprint" : "97583f32500a27be2d7b6c2ba9228c422312b26bfac1da5b474cf155ae4cd58c",
       "keys" : "H B A",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 5a40f5f67a4bcdc3",
       "detail" : "read back \"continuous|border weight thin|continuous|border weight thin|line style none\" (before: \"line style none|border weight thin|line style none|border weight thin|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "0bf3c09fcc4060b104761b0f6ee5399745bbf284648bc03f4f0bab5db69dcde2",
+      "fingerprint" : "b3aac4b0a4c840e1ef599348a8ed4d67b28e16309d02eadceb82deb70e2373c7",
       "keys" : "H B S",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 8c01ccc92490f087",
       "detail" : "read back \"continuous|border weight medium|border weight medium|line style none\" (before: \"line style none|border weight thin|border weight thin|line style none\"); \"Undo Borders\" put the sheet back",
-      "fingerprint" : "835de1b5a49d02a6519a9b78afcb88bcc7230d07dac8383c6a7231cb12fd5ffe",
+      "fingerprint" : "4a19da52d4d4a6819da6203c34dbf43d6a3f5565d176590b36019882a9ea1aca",
       "keys" : "H B T",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot. Second try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot",
-      "fingerprint" : "7920fd148df092513f30816e72717c883297c302af4cbd1b62490012effc1a48",
+      "check" : "procedure 2, 1 check fa0c12a69445254f",
+      "detail" : "read back \"continuous|continuous|border weight thin|line style none|line style none\" (before: \"line style none|line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
+      "fingerprint" : "7fdc010a8740382452fb657567cbb14299b22c5dead45b60de6fbecb7cf1e96d",
       "keys" : "H B P",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot. Second try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot",
-      "fingerprint" : "7a3a874d80c7784ac6690050bf66bb742e495758b6d248500266c80bfcc88b62",
+      "check" : "procedure 2, 1 check 5a9a5dab061a9518",
+      "detail" : "read back \"continuous|continuous|border weight thin|line style none|line style none\" (before: \"line style none|line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
+      "fingerprint" : "ecfbd124e930d644c1ede484ea166cce9c1dfb57a18810cb300623f840b885d7",
       "keys" : "H B O",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot. Second try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot",
-      "fingerprint" : "4a82ea14f688c9f22e0d532f10ad7452549174299fc01a924be3c9ffc2a46d30",
+      "check" : "procedure 2, 1 check 52235d7a82e05dfa",
+      "detail" : "read back \"continuous|continuous|border weight thin|line style none|line style none\" (before: \"line style none|line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
+      "fingerprint" : "9fccbb0197daa09f1746fed40a536a3e683e1665b521c7c068d0bbc8e79b4331",
       "keys" : "H B L",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot. Second try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot",
-      "fingerprint" : "893b40ee0324871cbb8008d3567a91461cf5313bac3de823485aea15a541effe",
+      "check" : "procedure 2, 1 check 587f2d57a5c1615c",
+      "detail" : "read back \"continuous|continuous|border weight thin|line style none|line style none\" (before: \"line style none|line style none|border weight thin|line style none|line style none\"); \"Undo Borders\" put the sheet back",
+      "fingerprint" : "d4eec4592a5be9a525dedc00c0778e7bd8de6f72014e147edf1b8816a768afa3",
       "keys" : "H B R",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot. Second try: Something unexpected opened: drop-down showing: Borders, Bottom Border, Top Border, Left Border, Right Border, No Border, All Borders, Outside Borders, Thick Box Border, Bottom Double Border, Thick Bottom Border, Top and Bottom Border, Top and Thick Bottom Border, Top and Double Bottom Border, Draw Borders, Draw Border, Draw Border Grid, Erase Border, Line Color, Line Style, More Borders..., More Colors..., Color Picker, Line St&yle, None, Thin, Hair, Dotted, Dashed, DashDot",
-      "fingerprint" : "bccdbab888c95d87cd5f58949e74ffe4358dfe8e1e89963a895a08a327b8da13",
+      "check" : "procedure 2, 1 check b29f0f420efe352e",
+      "detail" : "read back \"line style none|line style none|line style none|line style none\" (before: \"continuous|continuous|continuous|continuous\"); \"Undo Borders\" put the sheet back",
+      "fingerprint" : "8f0e4b5813b9af6b08b2636a51ed5008bdc051f3093832e1999cdd1c77786c1a",
       "keys" : "H B N",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 5b805109c139bbfa",
       "detail" : "drop-down with \"No Fill\" opened",
-      "fingerprint" : "d0f77cbdb4930cf196d8808ca1ca782dc3c79ff408635d6dd7215ebea650b86a",
+      "fingerprint" : "549f80b255e79333b984f02944a36a19da10fcf7b7d34ac3a318ce6a160ab17c",
       "keys" : "H H",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 65cddcce31b138ec",
       "detail" : "drop-down with \"Automatic\" opened",
-      "fingerprint" : "f768eaaeb377dc97a9a9938d923455aec62335328dfecf6cc05a3bddcba12d76",
+      "fingerprint" : "b3a177e33c388e6e1531952108f5f1fc379d34ae9dd6b21e6a96cd8773b36857",
       "keys" : "H F C",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 8f8807380253e286",
       "detail" : "ribbon button \"Format\" switched on",
-      "fingerprint" : "3b6d535893e0f7d4b13c90426065cceaaa75c3f81a073646acaf3766ecae9891",
+      "fingerprint" : "9057d245f219eb25deb48f31380f9e083039febd926f490224df4081f71459dd",
       "keys" : "H F P",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 37d28d5bbb14c5a9",
       "detail" : "\"Find & Replace\" opened with \"Find\" selected",
-      "fingerprint" : "d530956c705ee657c945844a974ce6fe285b2f09f8bd449bc5cbb1ca8509d23f",
+      "fingerprint" : "e78b1019b8c2fecd256bb88d2726c118910770e9de4deaf526ede5c68c2edcbf",
       "keys" : "H F D F",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check f50fda848a0faf55",
       "detail" : "\"Find & Replace\" opened with \"Replace\" selected",
-      "fingerprint" : "078d90dc0b4c154ad19493bce20ef880f19719da5e0b3d449415dcd099918a89",
+      "fingerprint" : "abbc250ddd85cb23587530c1ed3601b391122748d6eadb7ec75e643b88d67eb4",
       "keys" : "H F D R",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check af090643dacc7e8b",
       "detail" : "\"Go To\" opened",
-      "fingerprint" : "4d2ec0bda15d3d5bd76d3cecbf800dc0b86b2840422774637aa0c0d0e092c4d6",
+      "fingerprint" : "ee4ca266fefeb6a5e03e20c7e2fee073f13705816852f9aff0b0f1b40e77792e",
       "keys" : "H F D G",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 5125637cb8ff10c7",
       "detail" : "\"Go To Special\" opened",
-      "fingerprint" : "93121e3afa784a73f337f407214d36b1ca6ebf6f0957b574c8d89758a4332115",
+      "fingerprint" : "886fdb7bd026e56601226824ba4ddcf3e8981eef7175f7d68cc87bcf4f337b55",
       "keys" : "H F D S",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 2 checks 940697eca815fe6d",
       "detail" : "on: read back \"true|false|underline style none\" (before: \"false|false|underline style none\"); \"Undo Bold\" put the sheet back; off: read back \"false|false|underline style none\" (before: \"true|false|underline style none\"); \"Undo Bold\" put the sheet back",
-      "fingerprint" : "c5c41c3b34e51fdd755e72a97abc7c6472005feffc932d31c11af5d68a36e1b9",
+      "fingerprint" : "de0e3083dc483a3c73f417abe8bea8d95f0e340e5402485bf17708a4d0f5d17a",
       "keys" : "H 1",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check b62599b557b2f383",
       "detail" : "read back \"false|true|underline style none\" (before: \"false|false|underline style none\"); \"Undo Italic\" put the sheet back",
-      "fingerprint" : "119b9522b9ff725639beb6394e8df8eca497b1f6b136e5199cc0ff65edff54e6",
+      "fingerprint" : "80f507521a28d25378587842c0be9a32ddc853108d5d23236304878b0437cdf1",
       "keys" : "H 2",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 2 checks 6d2db4d726402a7b",
       "detail" : "on: read back \"false|false|underline style single\" (before: \"false|false|underline style none\"); \"Undo Underline\" put the sheet back; off: read back \"false|false|underline style none\" (before: \"false|false|underline style single\"); \"Undo Underline\" put the sheet back",
-      "fingerprint" : "e58e77ac355f19cdc202c19bc70c41bb87bdac80adc13f8304f4edf20a87dea6",
+      "fingerprint" : "09dc58c272477636b09b82742b2502f6ff97625c6bbd962ffa986029f82c5585",
       "keys" : "H 3 U",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 5747ac4fb35857a8",
       "detail" : "read back \"_(* #,##0.00_);_(* (#,##0.00);_(* \"-\"??_);_(@_)\" (before: \"General\"); \"Undo Style\" put the sheet back",
-      "fingerprint" : "16fd82435609dfd1b8580c268dcbf774cb15b7c6a5c50003c37a52a1359a7a89",
+      "fingerprint" : "f2bb11fdfe8337077b64e585d01cbaa7dd782c87e60cb5dce4bf872203fdaeec",
       "keys" : "H K",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 660c88d1442ea8f0",
       "detail" : "read back \"0%\" (before: \"General\"); \"Undo Style\" put the sheet back",
-      "fingerprint" : "f9253535f6c32fa7b7b7fdb8829f22151475235bdf86434c0d43122af76b9d10",
+      "fingerprint" : "37ba70a4e7585c25d010e1f37cc8249ca046b439d728053fc3037d2466f1033d",
       "keys" : "H P",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check e43bfd0002b8c7a0",
       "detail" : "drop-down with \"More Accounting Formats...\" opened",
-      "fingerprint" : "94011cda1d30adf26d01977807e83668672a223adac158c00969653b4ef3b388",
+      "fingerprint" : "a6be583da5db04bff516019370740bbd0ec0b0eb131652dba4dcad14b667633b",
       "keys" : "H A N",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check df3a9f4430751326",
       "detail" : "read back \"0.00\" (before: \"0.0\"); \"Undo Format Cells\" put the sheet back",
-      "fingerprint" : "3d9863cbd4a100515e1c7a584e497826b46cebcdedc0308155ffdac138034a5b",
+      "fingerprint" : "4763095a192af5f4a008c94a7851e54e02b0d12c986ce130ae25c16fa464cf3e",
       "keys" : "H 0",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 76d20b66791479a6",
       "detail" : "read back \"0\" (before: \"0.0\"); \"Undo Format Cells\" put the sheet back",
-      "fingerprint" : "be778cfaace6e3355f22d9ae776d61a7c292b36953bac214fa448f741b8e6a71",
+      "fingerprint" : "da17b78f73b484c5a3ee87fca020708ac9c022c13ed7a9acc092bc670233c0b1",
       "keys" : "H 9",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 4b6aab99ae892f38",
       "detail" : "read back \"horizontal align left|false\" (before: \"horizontal align general|false\"); \"Undo Left Alignment\" put the sheet back",
-      "fingerprint" : "ebf1da57e5b92a6d125386992364d3b069a91fd1f1db46c4605cdca71d3fccc0",
+      "fingerprint" : "c8e58182890600116bf7697e1b020ae79e41b13a5dc540ece0893a4a1bf7d13f",
       "keys" : "H A L",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 2696d530449ff2ac",
       "detail" : "read back \"horizontal align center|false\" (before: \"horizontal align general|false\"); \"Undo Center Alignment\" put the sheet back",
-      "fingerprint" : "66ba85379d645c1e1a3fe6c8f8f1b0545098d6c0496ac2622e4f15adbb1bd989",
+      "fingerprint" : "89e2ece2769491e40f183a3194f0c7a608013d7d2df52b9798e5ff92442e94cf",
       "keys" : "H A C",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check e1d3a2610ebaab0a",
       "detail" : "read back \"horizontal align right|false\" (before: \"horizontal align general|false\"); \"Undo Right Alignment\" put the sheet back",
-      "fingerprint" : "176aa20341ebc2419df422652c5f420c646045b7d62d154b1286c0d1205fbcfe",
+      "fingerprint" : "44a6bd9186e4dea6b95f0f872df9e841c73703763c79c34e830f7b75ab4e3334",
       "keys" : "H A R",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 1d7839ff4b1a0912",
       "detail" : "read back \"vertical alignment top\" (before: \"vertical alignment bottom\"); \"Undo Top Alignment\" put the sheet back",
-      "fingerprint" : "99384628ef604d5435d50e9d69d4dc3f39ebfd5c7c95a2a4e7e34e1300cf8550",
+      "fingerprint" : "7343cb557bc0afafb3e1d0b0908f913de402ca59890f36f6af0e34768af7ad8b",
       "keys" : "H A T",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check c78f247abdd4b75f",
       "detail" : "read back \"vertical alignment center\" (before: \"vertical alignment bottom\"); \"Undo Center Vertically Alignment\" put the sheet back",
-      "fingerprint" : "a4b56658bdcdd6e394e6ed0d789e5205f5a460cf9949322a464b7334fe9e2bff",
+      "fingerprint" : "352719db3894b6fcb7a4c21a3efbf20f5933a68966937e851b64974ad31a0ced",
       "keys" : "H A M",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 282da5e3e48ceca4",
       "detail" : "read back \"vertical alignment bottom\" (before: \"vertical alignment top\"); \"Undo Bottom Alignment\" put the sheet back",
-      "fingerprint" : "d1da022b8b4ce04a91eece358babe6c6c20a188dae3d5c0d56bdf0210f42f8e1",
+      "fingerprint" : "1f98b7d48d0760e5e67cb5e62eb81cc9f4cb05f92e6fdb1c1af3a2f0dd724d7a",
       "keys" : "H A B",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 2 checks 31287e7c0fa72e74",
       "detail" : "on: read back \"true|horizontal align center|t\" (before: \"false|horizontal align general|t\"); \"Undo Merge Cells\" put the sheet back; off: read back \"false\" (before: \"true\"); \"Undo Merge Cells\" put the sheet back",
-      "fingerprint" : "d0e5d988fe838f44ee5cc510e44674c6d87f1dc8eff35d192640c238c71a15a4",
+      "fingerprint" : "34efcc8a90ee1a9b9b7ba25da61459b694a01489ec46f0e52e1339c74ea7fae2",
       "keys" : "H M C",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Merge & Center, Merge Across, Merge Cells, Unmerge Cells, Center Across Selection. Second try: Something unexpected opened: drop-down showing: Merge & Center, Merge Across, Merge Cells, Unmerge Cells, Center Across Selection",
-      "fingerprint" : "a61ac2a714c8258ebe65dc6780546e2864fced26e318f4e667223fcbc96ae4e2",
+      "check" : "procedure 2, 1 check a7b27a7a2fd8a510",
+      "detail" : "read back \"false\" (before: \"true\"); \"Undo Merge Cells\" put the sheet back",
+      "fingerprint" : "b43dbaf46ac440a8206b0c3a48d230906c862bdabe68946ced560b13aa396678",
       "keys" : "H M U",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Wrap Text, Shrink Text to Fit. Second try: Something unexpected opened: drop-down showing: Wrap Text, Shrink Text to Fit",
-      "fingerprint" : "1eabda45d054f7a7411ea8727dbc686d9ac47ca384ebf6da5d3e1692fde4301a",
+      "check" : "procedure 2, 2 checks 5bc4e73e9ca989d8",
+      "detail" : "on: read back \"true|false\" (before: \"false|false\"); \"Undo Wrap Text\" put the sheet back; off: read back \"false\" (before: \"true\"); \"Undo Wrap Text\" put the sheet back",
+      "fingerprint" : "c341447aa4250399e24e6e38e5d1f53d64155811b2c1a74f87c4e355a95b4f75",
       "keys" : "H W",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 3b34fd3b6c6ea9ee",
       "detail" : "read back \"|General\" (before: \"5.0|0.00\"); \"Undo Clear\" put the sheet back",
-      "fingerprint" : "a0cbe14f16f6df90347a966df9786d4f174f486578d20b35b23303d908e4bafb",
+      "fingerprint" : "09f7ba985570d8b529a8868f4266ac6a13f23f6581dcb5149aa64feecf56b75f",
       "keys" : "H E A",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 6c879bde13bc87ea",
       "detail" : "read back \"true|General\" (before: \"true|0.00\"); \"Undo Clear\" put the sheet back",
-      "fingerprint" : "f710898e12e5f0c4b4fb9757b9b035a9372170181fd27fb1fdcc2498d9480bb6",
+      "fingerprint" : "79b893fcf95660801c1fb94c24073b0dfd0c9f6a6df2bc26c7b6b0f60f470252",
       "keys" : "H E F",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 37964567d3cb3577",
       "detail" : "read back \"|0.00\" (before: \"5.0|0.00\"); \"Undo Clear\" put the sheet back",
-      "fingerprint" : "9962d9445f241cde9602f31fa2bc0108187b465a38928e173cc887f1c9938a0f",
+      "fingerprint" : "e4f4d678fddd8f6eadd423cc90fe937d6dad8391905e3efe7637e33df32cf598",
       "keys" : "H E C",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Sort A to Z, Sort Z to A, Custom Sort..., Filter, Clear, Reapply. Second try: Something unexpected opened: drop-down showing: Sort A to Z, Sort Z to A, Custom Sort..., Filter, Clear, Reapply",
-      "fingerprint" : "f21e5ec190e78c03ed4e68833bf9d72c9dbe5940b85568601db8f2ba401511d8",
+      "check" : "procedure 2, 1 check 39de4871f238fbc5",
+      "detail" : "read back \"nameabctrue\" (before: \"namecabfalse\"); \"Undo Sort\" put the sheet back",
+      "fingerprint" : "f29e6714d870a722457d55eca295a74ec23b368b0a631ec1137e2ed0db179430",
       "keys" : "H S S",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Sort A to Z, Sort Z to A, Custom Sort..., Filter, Clear, Reapply. Second try: Something unexpected opened: drop-down showing: Sort A to Z, Sort Z to A, Custom Sort..., Filter, Clear, Reapply",
-      "fingerprint" : "a73a43c55d322d283815c13acebb042203be58f01ff4db350e719a5f9df1afa5",
+      "check" : "procedure 2, 1 check b38dbc43e94676e6",
+      "detail" : "read back \"namecbatrue\" (before: \"nameacbfalse\"); \"Undo Sort\" put the sheet back",
+      "fingerprint" : "e10f71b7110c3763d4afedc4e3a975916dfa7cdfb5f24b8cac9717ea13ea6e77",
       "keys" : "H S O",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 88de4c7e6805894d",
       "detail" : "\"Sort\" opened",
-      "fingerprint" : "343636a8cfe60d7627e31589d25bc3aa2bb5417e27f7012045763c0d83d97fad",
+      "fingerprint" : "0fa6e7d936b59fbf1160f6a758ec11ae3043c695364282483ddda5912014c44a",
       "keys" : "H S U",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 410:425: execution error: Can’t make «class 1732» of «class X128» \"Sheet68\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700). Second try: Setting up the test sheet failed: 410:425: execution error: Can’t make «class 1732» of «class X128» \"Sheet69\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700)",
-      "fingerprint" : "77a93e640721a244d8df23953b28461d7ebabc34d3afc044f07fb45aec14b9a5",
+      "check" : "procedure 2, 2 checks be428be19cbf0627",
+      "detail" : "on: read back \"true\" (before: \"false\"); \"Undo AutoFilter On\" put the sheet back; off: read back \"false\" (before: \"true\"); \"Undo AutoFilter Off\" put the sheet back",
+      "fingerprint" : "0ec619a68a58eb14236e52a72cbd65403b15d96d0b48a6825b7b97a08219942c",
       "keys" : "H S F",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 497:512: execution error: Can’t make «class 1732» of «class X128» \"Sheet70\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700). Second try: Setting up the test sheet failed: 497:512: execution error: Can’t make «class 1732» of «class X128» \"Sheet71\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700)",
-      "fingerprint" : "eb0ae8f5b322747f4678ddd75c1dda365f05984784bc5c3f81772f76b94daef8",
+      "check" : "procedure 2, 1 check c595b8a75c7f7614",
+      "detail" : "read back \"falsetrue\" (before: \"truetrue\"); \"Undo Show All\" put the sheet back",
+      "fingerprint" : "0f395a6cafedee3a84ec33c6fab88eed7a0a816a2b6e39ff3ee8c46990225333",
       "keys" : "H S C",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Sort A to Z, Sort Z to A, Custom Sort..., Filter, Clear, Reapply. Second try: Something unexpected opened: drop-down showing: Sort A to Z, Sort Z to A, Custom Sort..., Filter, Clear, Reapply",
-      "fingerprint" : "4d400b2226ba7cc8e21fb9ce09917334e7c75b6a7e7cf948ecbc169e92fd34c8",
+      "check" : "procedure 2, 1 check 39de4871f238fbc5",
+      "detail" : "read back \"nameabctrue\" (before: \"namecabfalse\"); \"Undo Sort\" put the sheet back",
+      "fingerprint" : "a1678e252034699bdf669214f80aab6754f6e80d4e78b7124c42a37835bbe403",
       "keys" : "A S A",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Something unexpected opened: drop-down showing: Sort A to Z, Sort Z to A, Custom Sort..., Filter, Clear, Reapply. Second try: Something unexpected opened: drop-down showing: Sort A to Z, Sort Z to A, Custom Sort..., Filter, Clear, Reapply",
-      "fingerprint" : "e0340ec4c653149affa7e20a28d8b56caa33f6b91bb2a06f64a57c37fdd0a88b",
+      "check" : "procedure 2, 1 check b38dbc43e94676e6",
+      "detail" : "read back \"namecbatrue\" (before: \"nameacbfalse\"); \"Undo Sort\" put the sheet back",
+      "fingerprint" : "e4f7868353164360b5a7aa0536046ef31a6b594205cd361c142d3f7e519a3b25",
       "keys" : "A S D",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 88de4c7e6805894d",
       "detail" : "\"Sort\" opened",
-      "fingerprint" : "447e043a4361f0b367a770127ece797725640f2818d10f8bfa9703a5b15d7c62",
+      "fingerprint" : "8bd950fc54d02c66fbb73254ef9b4347ecaf678bbb40d2d31d824cd4122c72bb",
       "keys" : "A S S",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 410:425: execution error: Can’t make «class 1732» of «class X128» \"Sheet77\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700). Second try: Setting up the test sheet failed: 410:425: execution error: Can’t make «class 1732» of «class X128» \"Sheet78\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700)",
-      "fingerprint" : "bad9059d1666e0482ebd928e697382e152012144f74cc225813aaf29c9f5c181",
+      "check" : "procedure 2, 2 checks be428be19cbf0627",
+      "detail" : "on: read back \"true\" (before: \"false\"); \"Undo AutoFilter On\" put the sheet back; off: read back \"false\" (before: \"true\"); \"Undo AutoFilter Off\" put the sheet back",
+      "fingerprint" : "6e4aa0ddca23a458cbf9728a57e873d6b5ce69ba000a6799b88e2419374a19e2",
       "keys" : "A T",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 497:512: execution error: Can’t make «class 1732» of «class X128» \"Sheet79\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700). Second try: Setting up the test sheet failed: 497:512: execution error: Can’t make «class 1732» of «class X128» \"Sheet80\" of «class X141» \"Book25\" of application \"Microsoft Excel\" into type Unicode text. (-1700)",
-      "fingerprint" : "e6ffe5b77264432c6449a23a6f6d90157f4421084f756f5959a4151e5d854809",
+      "check" : "procedure 2, 1 check c595b8a75c7f7614",
+      "detail" : "read back \"falsetrue\" (before: \"truetrue\"); \"Undo Show All\" put the sheet back",
+      "fingerprint" : "fdb4ef89a9e04d992175fac3e046d6d6e72c38eade9ff969fffcfafa68313612",
       "keys" : "A C",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 54a83773e6a8fccd",
       "detail" : "\"Group\" opened",
-      "fingerprint" : "cb8de68ea70b36614d6671c27a96e2419a4f05d88ffa95e3da38fa76a737afab",
+      "fingerprint" : "acfc3bf8d99dbb24d7101c168489bf4c3981df4ec321750ea761c1d7e01bb79a",
       "keys" : "A G G",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 203323670702e883",
       "detail" : "\"Ungroup\" opened",
-      "fingerprint" : "8fb525b6aa00946427f9767640d555dcbb6fcd88c8a2826b06ac30d3bb36d471",
+      "fingerprint" : "1196e25053776c5af1b6fccc26d3472d45eadbf5d4b1700d2d46b2166eb943a5",
       "keys" : "A U U",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check d55ee49f3759c773",
       "detail" : "read back \"falsefalse\" (before: \"truetrue\"); \"Undo Show/Hide Detail\" put the sheet back",
-      "fingerprint" : "e02e8ae83650a8ad634bf09bcb47c6fdee32330691d139a9c20e041c29e83650",
+      "fingerprint" : "c5ddf6751aa2bddc1c6f5675b911dcdd2e2a40cdd32aecadaf2b9e6a3dd75669",
       "keys" : "A J",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check f568864bf1600ec5",
       "detail" : "read back \"truetruefalse\" (before: \"falsefalsefalse\"); \"Undo Expand/Collapse\" put the sheet back",
-      "fingerprint" : "5326aac63d5e586fb378513acb3563cffd3e657d26f7af2b5ce4b1908b6f33f9",
+      "fingerprint" : "8e850c11177004a57a12e881e47cbd71958be7099247802a48ddf678d7f2e832",
       "keys" : "A H",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 8e709794a41be2f3",
       "detail" : "\"Data Validation\" opened",
-      "fingerprint" : "4379a91b57e3be6c168a50971cf41f8d9abcd64f33fb01fd44b7c78a350aaec0",
+      "fingerprint" : "c63d937272fa4e6d7140538e691fb424012a1d08f28075000e4038145321a74a",
       "keys" : "A V V",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 2b7529513ced68f0",
       "detail" : "\"Convert Text to Columns Wizard - Step 1 of 3\" opened",
-      "fingerprint" : "66af6ec29c267fe5506b9c31719df2d6ac1b66c792fcc436cdfe1cead5049422",
+      "fingerprint" : "bd23658d2e36ad62cccee16fa45c86d6d741004fd26ba6a7eabc92c84045fb9b",
       "keys" : "A E",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 2aad223bc7548756",
       "detail" : "\"Remove Duplicates\" opened",
-      "fingerprint" : "a46ec20d83967d56e0ef9a8844dbd15358a99864119f4ff63b76dfa312b804c4",
+      "fingerprint" : "f74255166e2a69e5dd5ea24ee09cae7976df0f8174789d1e19dae440444b979e",
       "keys" : "A M",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check e9c8abab9f872149",
       "detail" : "ran without an error; tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac); read back \"=A1+B11\" (before: \"=A1+B11\")",
-      "fingerprint" : "f50509aa6628deb5225ffede99d7ccb41b5d0eeccd648de4a15c0573fffb43c2",
+      "fingerprint" : "8aad5c1fafd526697598683b569e913067f5be71ebd163f01023f85ff99dc5cf",
       "keys" : "M P",
-      "result" : "unverified"
+      "result" : "unverified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 6e38d79f2f7a90be",
       "detail" : "ran without an error; tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac); read back \"=A1+B11\" (before: \"=A1+B11\")",
-      "fingerprint" : "ac48ac563ba18cb11cdb55ade6d3107c75a0ea603c8aef0267ebec506f947216",
+      "fingerprint" : "dc2b57f6efb9bb29c640ef38d94dd28d3c4113473b1a9eb4e6f36c3d65271074",
       "keys" : "M D",
-      "result" : "unverified"
+      "result" : "unverified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 87ab191ad605c526",
       "detail" : "ran without an error; tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac); read back \"=A1+B11\" (before: \"=A1+B11\")",
-      "fingerprint" : "1fe6c0a22483a3f1a225e1ec96e5d3fc20ee6b61f49b070f940bc3529acb7c7a",
+      "fingerprint" : "ac542d5fd5e43802f59360fc32f943a3f3acfbeca857a10be96cd76ee396b7c5",
       "keys" : "M A A",
-      "result" : "unverified"
+      "result" : "unverified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 2 checks 43d12b84e82b7825",
       "detail" : "on: read back \"true\" (before: \"false\"); a view setting: not on Excel's undo list (nor is it on Windows); off: read back \"false\" (before: \"true\"); a view setting: not on Excel's undo list (nor is it on Windows)",
-      "fingerprint" : "50bc1b98dfadcdbac0025402bfe21773bf74edf95700d9536241cfc05be9010f",
+      "fingerprint" : "ccdaa410175cdb295cef54b639b7ba829d3a88878e7e25c551585e76238e2466",
       "keys" : "M H",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check c30724e4ba9c6728",
       "detail" : "\"Name Manager\" opened",
-      "fingerprint" : "1d273e3cebcd70f33690cb0e5efe7830010575462b61ff5998e8ff6c87bd2b78",
+      "fingerprint" : "2163d289dc8b1af091c29d7ce6e629eab6223ade03a959d139851ef97b511ef4",
       "keys" : "M N",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check e1915f7edd7b965b",
       "detail" : "\"New Name\" opened",
-      "fingerprint" : "2d0602dd197d24365a3b239571e21d2d76773a65eac9ac9c17e3f66bb6434a14",
+      "fingerprint" : "420317937e6aa34b702b1cf52b53568606a5d13d255da1fc4fd2b254a0bd9def",
       "keys" : "M M D",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 1838e1156f8b2057",
       "detail" : "\"Create PivotTable\" opened",
-      "fingerprint" : "b2ac66aa3569c0d9d16debec194f86868ad32428813b23776582f7d54342d096",
+      "fingerprint" : "0bbdb58f9949a8391a9d00db7b45b0bb3bc9f4377d37a42a7355105df599e44f",
       "keys" : "N V T",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check f5401a130b153aaa",
       "detail" : "read back \"1 chart: column clustered\" (before: \"no chart\"); \"Undo Insert Chart\" put the sheet back",
-      "fingerprint" : "51a6600a4c2d4d68cab8a92fbb4f867aacdb854ee296ad7c0c00de6ecf5eac14",
+      "fingerprint" : "016d5562241b7794476bfacac76a3e8c9681c99d145cc65715a8160d6a43d295",
       "keys" : "N C 1",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Read back \"1 chart: line chart\", expected \"1 chart: line\" (before the action: \"no chart\"). Second try: Read back \"1 chart: line chart\", expected \"1 chart: line\" (before the action: \"no chart\")",
-      "fingerprint" : "623837e867dbc3fd9ccc91b123314c3dce6cd74a237b40fb942b97ed08e2af6a",
+      "check" : "procedure 2, 1 check b6ec213f5a14e10e",
+      "detail" : "read back \"1 chart: line chart\" (before: \"no chart\"); \"Undo Insert Chart\" put the sheet back",
+      "fingerprint" : "a49be3adcf876fab9165c5ef9f7746a3d5e7982ce8f3a85b881676cecc1f079c",
       "keys" : "N N 1",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Read back \"1 chart: pie chart\", expected \"1 chart: pie\" (before the action: \"no chart\"). Second try: Read back \"1 chart: pie chart\", expected \"1 chart: pie\" (before the action: \"no chart\")",
-      "fingerprint" : "275409a5cbc05beeea36560616033f62c410bab3116aa97ae68937a95f7aad7c",
+      "check" : "procedure 2, 1 check 4653fd480af31242",
+      "detail" : "read back \"1 chart: pie chart\" (before: \"no chart\"); \"Undo Insert Chart\" put the sheet back",
+      "fingerprint" : "9b2d26fcd134985645df19ed32056797c224031586c53b069f7e99521994e0b8",
       "keys" : "N Q",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 2 checks 0149030a0c094622",
       "detail" : "on: read back \"true21\" (before: \"false00\"); a view setting: not on Excel's undo list (nor is it on Windows); off: read back \"false\" (before: \"true\"); a view setting: not on Excel's undo list (nor is it on Windows)",
-      "fingerprint" : "e7923af627ebb72bfb449c9a4cb80c406145c9a5479a2601f0891e3036f48afe",
+      "fingerprint" : "fefc8e1dfab1b55225246528fffdb1d50e90529b441ca64ca012afc39e6e8383",
       "keys" : "W F F",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check b547f034292f4898",
       "detail" : "read back \"true10\" (before: \"false00\"); a view setting: not on Excel's undo list (nor is it on Windows)",
-      "fingerprint" : "404a5b8fb62f8207fd25fba8e2ea8b5d8fe596db8a1d9570ee8cf84a5a759664",
+      "fingerprint" : "35cebfa463a6d70d451f0113c943b48a11511a024803c81979bcf94cf8020b66",
       "keys" : "W F R",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check fde3f88dd4696944",
       "detail" : "read back \"true01\" (before: \"false00\"); a view setting: not on Excel's undo list (nor is it on Windows)",
-      "fingerprint" : "30c215c2a702793f888eb1dcdac026d824661972edc0f8b0a69bd6794da59d2f",
+      "fingerprint" : "f5951372e02e2f6a82bff26ea1beb412842f798234448776270575f9ac7bac97",
       "keys" : "W F C",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 2 checks 1c953c21db067e41",
       "detail" : "on: read back \"falsetrue\" (before: \"truetrue\"); a view setting: not on Excel's undo list (nor is it on Windows); off: read back \"truetrue\" (before: \"falsetrue\"); a view setting: not on Excel's undo list (nor is it on Windows)",
-      "fingerprint" : "f84377d8f2549eb1060d9e1c7624783240161d22a3150a15c3d51eeee0066415",
+      "fingerprint" : "f756240f84fc53f9590a55afce107b532507a5abb76da424dddcc0f3e7f5546f",
       "keys" : "W V G",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check c229131fa44cf1e0",
       "detail" : "\"Zoom\" opened",
-      "fingerprint" : "7fbae1e6f6c871c65e3456b1cebc38d6795fe1efd53dd20e87c9278ae1da4fb7",
+      "fingerprint" : "ecb116eb1c85be8eb6face8e24991c5b9975d57a6eeb2117d5c0de58069218a1",
       "keys" : "W Q",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 01ff79d1abaaa8d6",
       "detail" : "read back \"true\" (before: \"false\"); a view setting: not on Excel's undo list (nor is it on Windows)",
-      "fingerprint" : "b44ae643725bf27032908d335b2117873f14092ffa41caf50d91a4aac97ba9f5",
+      "fingerprint" : "87945a0d22805ea17151328a4e7d4e32e3a73e9eaddb978416d065ad92b3f0e1",
       "keys" : "W J",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check eec7ff51124f66db",
       "detail" : "read back \"true\" (before: \"false\"); a view setting: not on Excel's undo list (nor is it on Windows)",
-      "fingerprint" : "8e76cd72a1ebac971282947d5e5e11e4652ad99006b85e9ecdbb3540206d0184",
+      "fingerprint" : "c7c85115a441e0f0e3471bf5f18729ffa2b09fff6240a7da02f8df99adbc5d7c",
       "keys" : "W G",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 0169f9eea483bc6c",
       "detail" : "\"Page Setup\" opened",
-      "fingerprint" : "96653f8953b1133e285b1d41d9adeaa613ca903995fa5c0564c67ad4abee2359",
+      "fingerprint" : "1d51a6691d9af85626b32055016bfab611597408d804a749b9af9decb8a777d1",
       "keys" : "P S P",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 8d7e2945431c04bc",
       "detail" : "\"Print\" opened",
-      "fingerprint" : "da256902ccc744544910a46ef441533f8f1cbac1b73558f093c0b3c4e75acd9c",
+      "fingerprint" : "67f221c3fcd5606137f42b791ab7f740f1adf4bc0390aa1baa653adc60005673",
       "keys" : "F P",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 3ac5343fcaa6c07d",
       "detail" : "\"Paste Special\" opened with \"Values\" selected; read back \"3|General|false\" (before: \"|General|false\"); \"Undo Paste Special\" put the sheet back",
-      "fingerprint" : "865d14ce4c3a7f3f6fdfe25cd695ebd7590a6477e6a98a19db2fc436c39a12a8",
+      "fingerprint" : "1a37d7dd682c5e16d82c4e5fb2227ee1fc8c6806b2cfcf1b6923642a237962e1",
       "keys" : "E S V",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 903ffba2f92cca79",
       "detail" : "\"Paste Special\" opened with \"Formulas\" selected; read back \"=C1+D1|General|false\" (before: \"|General|false\"); \"Undo Paste Special\" put the sheet back",
-      "fingerprint" : "9aa82c245e5b45185821da5fb87a1f13a8da63efdd966302e5ef1e42ca077bc6",
+      "fingerprint" : "04c5f8bcfb71c0a516167cef53df89a23dc75357cf3ef0abb6e6af723231d295",
       "keys" : "E S F",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 99d577ab41d662d6",
       "detail" : "\"Paste Special\" opened with \"Formats\" selected; read back \"0.00|true\" (before: \"General|true\"); \"Undo Paste Special\" put the sheet back",
-      "fingerprint" : "67b9dfacb701d4ee653360d9d7492f7d0ad0112a9d9ceaf548daf8ae2c6ec9cb",
+      "fingerprint" : "d12f1efe26d966ef44fb02f13946c083aaaa07a98d6fcffe9f494f2094d093dd",
       "keys" : "E S T",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check ffd21e7144902ce7",
       "detail" : "\"Paste Special\" opened with \"Column widths\" selected; read back \"true|\" (before: \"false|\"); \"Undo Paste Special\" put the sheet back",
-      "fingerprint" : "f5026d126d2b83d8a9225ffca7e6c1058ec288f880feb8bc4c93449982d43ce5",
+      "fingerprint" : "88816e6eda3beb159514a61780f659a0b69381c44a5858f6190563c56f3cbed7",
       "keys" : "E S W",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 64f00fc51ce06d5c",
       "detail" : "\"Paste Special\" opened with \"Transpose\" selected; read back \"true|\" (before: \"false|\"); \"Undo Paste Special\" put the sheet back",
-      "fingerprint" : "8c91413c757b3c07646ede8d91d617927550341cef1444010874ad8077e7f6a5",
+      "fingerprint" : "a3c2967c855b40a6a578abe62274d5e437fc3e1844d85fa8e813908a93ee4bee",
       "keys" : "E S E",
-      "result" : "pass"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "25c0a28ec66426da5fd77e681187627b5c90644fed9c42eec887fa9fbfdac616",
+      "check" : "procedure 2, 1 check 9c626e0377f2511f",
+      "detail" : "\"Delete\" opened",
+      "fingerprint" : "f966b5789162a289d19dc99dba76425665fc54c8f4bf4708cd56d31045c13e60",
       "keys" : "E D",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "63adfe81745977a7c52419bd19aaa9d3cc20b7d401ef72538b6675c43740e2e0",
+      "check" : "procedure 2, 1 check 3b34fd3b6c6ea9ee",
+      "detail" : "read back \"|General\" (before: \"5.0|0.00\"); \"Undo Clear\" put the sheet back",
+      "fingerprint" : "1f6b9b55069db66163abb1c04951b83a9628fa1b3042620f88403a427c25db3d",
       "keys" : "E A A",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "ebc64ad96f138000301ff949b4d087eae6035953c2423080ae6aed302998f1db",
+      "check" : "procedure 2, 1 check 6c879bde13bc87ea",
+      "detail" : "read back \"true|General\" (before: \"true|0.00\"); \"Undo Clear\" put the sheet back",
+      "fingerprint" : "9610048e959861ee91064b860411f4755ea2418f971067d2ca4d17f63af9cc68",
       "keys" : "E A F",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "1879f01b79de83f4f8a2cdfcb55d7b3215ecaee7e2e28f33487b7e68fec98559",
+      "check" : "procedure 2, 1 check 37964567d3cb3577",
+      "detail" : "read back \"|0.00\" (before: \"5.0|0.00\"); \"Undo Clear\" put the sheet back",
+      "fingerprint" : "d3d80ee49f3dbf83bd499cbe4c6fc83923c863d76cfbe7d2ed3388c7db11c7b2",
       "keys" : "E A C",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "9c0de78a0e6b000f54024af7756f9d175a07c723fc4e67c202ad9ebd2bcb467f",
+      "check" : "procedure 2, 1 check f8556be9c452939b",
+      "detail" : "read back \"deleted, true\" (before: \"still there\"); no undo: Excel cannot undo deleting a sheet (nor can it on Windows) (the Edit menu shows \"Can't Undo\")",
+      "fingerprint" : "7c7f014272d955eef7b5a90fa30abc86a03d62d0641bdbdd28b68f892c6ac009",
       "keys" : "E L",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "a4eda8f0aa612dabd88637cf380902a42109f72612f389d3dcb9f3e31ddf0741",
+      "check" : "procedure 2, 1 check 0a5a87396bba945e",
+      "detail" : "\"Move or Copy\" opened",
+      "fingerprint" : "1a072199ccceb4acbb0454cd62865e79ffa291e98d9349ed39f64842414a98a1",
       "keys" : "E M",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "61d6a1835e170b0b942ed211ec6d3025f579d6b17820727221fa00c5484a5964",
+      "check" : "procedure 2, 1 check 404ae2d63c31f263",
+      "detail" : "read back \"true||\" (before: \"false||\"); \"Undo Fill\" put the sheet back",
+      "fingerprint" : "08cdfb64b0a447b7762adc5fe7a0f856ef745bdc6b9c16008bdd4b191815abbf",
       "keys" : "E I D",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "6cbb493a3f135e2afdde92bbad1e1ebf47f20bfc0561de759989db05f4e12120",
+      "check" : "procedure 2, 1 check 0e0defd08b9dc722",
+      "detail" : "read back \"true||\" (before: \"false||\"); \"Undo Fill\" put the sheet back",
+      "fingerprint" : "cfccf1b27fd25a85ae03a003617c99e2ca8bfd4719d0afb6f43ab31abd25098a",
       "keys" : "E I R",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check 37d28d5bbb14c5a9",
       "detail" : "\"Find & Replace\" opened with \"Find\" selected",
-      "fingerprint" : "c66b2bb0837cb3a2ec058dd016b24421adafe014ef90273420d47a6017b59b50",
+      "fingerprint" : "1aebb2fc86003a99e44bc650f3c96d43d2f288e82819fe6f4b71da29aff05497",
       "keys" : "E F",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
+      "check" : "procedure 2, 1 check f50fda848a0faf55",
       "detail" : "\"Find & Replace\" opened with \"Replace\" selected",
-      "fingerprint" : "d90d4500d19b1da5c5b25e06c2980803aef4e5490cf20d312e48dfed9dadf4b0",
+      "fingerprint" : "501d7df69332bc4dc164ca786d08e7dc655bacf8b8f9fbbb5d36bc355f5a2d5d",
       "keys" : "E E",
-      "result" : "dialog verified"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "d043765de5387a49437afa37df599deb7406ccda9e71a8b60c319e6f5c7294be",
+      "check" : "procedure 2, 1 check af090643dacc7e8b",
+      "detail" : "\"Go To\" opened",
+      "fingerprint" : "50a0106ddaaf85a959cfedfeb3ec1e6e8615c35e208a56b4d2c4a85838eed40a",
       "keys" : "E G",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "c96fb48d0a901fd94a6887aead79503b561fb22fa0b9694b7f3c5dde9d4deae7",
+      "check" : "procedure 2, 1 check 0f1e3e613120e046",
+      "detail" : "read back \"|a2b2c2\" (before: \"a2b2c2|a3b3c3\"); \"Undo Insert Rows\" put the sheet back",
+      "fingerprint" : "e6b7ac8f9b7960943a6e8f3f3a439786f19e641719d6dff52f5a8d7072047173",
       "keys" : "I R",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "f69c3b0f20fa1037850161d34aff859f2789a568102e394d59dcefdb651f64e3",
+      "check" : "procedure 2, 1 check d34cfeb0bb4b96ac",
+      "detail" : "read back \"|b1b2b3\" (before: \"b1b2b3|c1c2c3\"); \"Undo Insert Columns\" put the sheet back",
+      "fingerprint" : "19f5e76941c239ed159eb5ee8036d0a75724b2d1107ef02b4503761ff3a868a1",
       "keys" : "I C",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "8fd1039f7a7744cb0c0ffe78008606aeeea0212100a927ebc8cef94863a91f9b",
+      "check" : "procedure 2, 1 check cf8dcf59c02b0fc8",
+      "detail" : "read back \"1 more sheet, 1 more worksheet\" (before: \"0 more sheet, 0 more worksheet\"); \"Undo Insert Worksheet\" put the sheet back",
+      "fingerprint" : "1c5b34cc55aefef39af398adaeb0ed7d68f45cc94b9926cc7f530b214ccd5bb8",
       "keys" : "I W",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "f0de5938a80eb604ddf4afe252660f690a69bbf99191249af6f6a36ce4505e9f",
+      "check" : "procedure 2, 1 check b41902d0eb062cb2",
+      "detail" : "\"Insert\" opened",
+      "fingerprint" : "e605bdedd42d2b3a684a38d702e957ef1f770abac1aaa35635c4c432e096cfc1",
       "keys" : "I E",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "1abb248b9d60929b0f06723f3b68b48a50e9d5c10c937c7641784254d3e70c47",
+      "check" : "procedure 2, 1 check e1915f7edd7b965b",
+      "detail" : "\"New Name\" opened",
+      "fingerprint" : "251fae19a0b2cf1fc1b9f49a85d6f201ec21c4a38a193f29d3329cfa8ad1df59",
       "keys" : "I N D",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "43beed97afd1e20b6b72ab0e7d1df904e98a8cedaf3316d3b95f6246bb92fb86",
+      "check" : "procedure 2, 1 check 85b2b5e1b7939620",
+      "detail" : "\"Format Cells\" opened",
+      "fingerprint" : "59871c1fd144114945485ebee9094695d541c1a0012a54caaae522a09eaaba9d",
       "keys" : "O E",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "f2c0bcbe0fd66eca5e6103e64ac5c2bd20fdaf5c40b4e4508441f8bc75152e8e",
+      "check" : "procedure 2, 1 check 78469813da2cec54",
+      "detail" : "read back \"true|true\" (before: \"false|true\"); \"Undo Column Width\" put the sheet back",
+      "fingerprint" : "c7cde56a96ce2890d8c60bdb90a7ec33cd611eb457d3ca0cd3fbf7bdd29a6dd1",
       "keys" : "O C A",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "b648457da4ce8f1eca1d1f82f7ebd850e6bb571a16024827174d8afdcea00f5c",
+      "check" : "procedure 2, 1 check a6d2ba8322227d67",
+      "detail" : "\"Column Width\" opened",
+      "fingerprint" : "67e25552baa216a7aa1435cf27c47c65f8af3c621962d7439123ba604c179b22",
       "keys" : "O C W",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "e204d6806e6793589343c6abcc7faa7f988370d144e06879c6cc075cb04860b0",
+      "check" : "procedure 2, 1 check 54f17311678c37f2",
+      "detail" : "read back \"truefalsefalse\" (before: \"falsefalsefalse\"); \"Undo Column Width\" put the sheet back",
+      "fingerprint" : "97a2ae403ca3bb3e91326356bb5b3ed3ccb87edafa6fa83d66457d1b0d360f79",
       "keys" : "O C H",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "3be504071ada906849804771210569ff1dce9ad754274453ba975383ec13cc0e",
+      "check" : "procedure 2, 1 check dc04bcc923f35dcd",
+      "detail" : "read back \"truefalse\" (before: \"truetrue\"); \"Undo Column Width\" put the sheet back",
+      "fingerprint" : "6be7004c12fe836737c3584b58e8b9514ec1902d17a1b9fc29b04e4ff5744321",
       "keys" : "O C U",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "eba692a10e2b0dbc81ad79b86caa29a9ad6906ccd9ab8152ba41acaafde38dac",
+      "check" : "procedure 2, 1 check e54857d72f539060",
+      "detail" : "read back \"true|true\" (before: \"false|true\"); \"Undo Row Height\" put the sheet back",
+      "fingerprint" : "23d3789d745305802359a762d62d73d37a51011f162eb258742a3b66b0017a3a",
       "keys" : "O R A",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "b5e6660d6fa7b7e80dcc6694b0c555607f67726f32c3c07a394ffd2dd1fbed31",
+      "check" : "procedure 2, 1 check 45f45a9828e12ab9",
+      "detail" : "\"Row Height\" opened",
+      "fingerprint" : "c8f234cb87456dfe92417463680e9ab06553a0d25a4fb4a26f1b81863a6fba4e",
       "keys" : "O R E",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "7d633da114bd1bec0af2c449d2213a7a44243ac39795a828d945425a294cd751",
+      "check" : "procedure 2, 1 check 9a57b96dca28c8d4",
+      "detail" : "read back \"truetruefalsefalse\" (before: \"falsefalsefalsefalse\"); \"Undo Row Height\" put the sheet back",
+      "fingerprint" : "cf21b699cbceda17ce192d3dfcd7df6c6837156f5d7af79cb70d1c94261d93ee",
       "keys" : "O R H",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "d2299a4b3698c02edbe50d521cc047b63e2cad4159de9830b5ed005d2a32204b",
+      "check" : "procedure 2, 1 check bd4385b2320bd114",
+      "detail" : "read back \"falsetrue\" (before: \"truetrue\"); \"Undo Row Height\" put the sheet back",
+      "fingerprint" : "40fa532514351e5a7f710fcd879c8ff179ec2f210f47b4e222033736b806a864",
       "keys" : "O R U",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "690a0c2ca6be5e5fcbd6f79b7aaa06a1c8d9c9617f13cdf16a0290131cd5f04b",
+      "check" : "procedure 2, 1 check 4158c5b0932e4ce9",
+      "detail" : "an edit box took the keyboard; read back \"T154\" (before: \"T154\")",
+      "fingerprint" : "c7ba7fa321c5f479999cde42b3f66041b50eec91c3d9bc3d07bacdc807f34763",
       "keys" : "O H R",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "e0fa08a94f2c861e8878c77ed10d334e1af9bb2954f52460d95442d5162335a7",
+      "check" : "procedure 2, 1 check 88de4c7e6805894d",
+      "detail" : "\"Sort\" opened",
+      "fingerprint" : "204f3fd679e726b4fdbf307bb7da9ab6bb538fc56921b472a90d2b48649065e9",
       "keys" : "D S",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "410c8d10ad0bbf5845b43bb60c68cb77eb002d32a36dc0ed9f63dbafdb20cd08",
+      "check" : "procedure 2, 2 checks be428be19cbf0627",
+      "detail" : "on: read back \"true\" (before: \"false\"); \"Undo AutoFilter On\" put the sheet back; off: read back \"false\" (before: \"true\"); \"Undo AutoFilter Off\" put the sheet back",
+      "fingerprint" : "31e558b78afb1f290f0db2a93727d54cb9aad39e4d020c2cdc49967dee7ade49",
       "keys" : "D F F",
-      "result" : "FAIL"
+      "result" : "pass",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "e61a32a7240a7cdb4745ae9b5c568d1e922fed17edc6c1c6c4aadca20c5dfb4f",
+      "check" : "procedure 2, 1 check 8e709794a41be2f3",
+      "detail" : "\"Data Validation\" opened",
+      "fingerprint" : "0a95f6f118d95aa58889e8128c9848888338080fe6bdc6e7d4d8075aca830b89",
       "keys" : "D L",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "be25c40be64c1a443e5f78bca98cc8986f09a68331d2b19dea4cbc64845b1e64",
+      "check" : "procedure 2, 1 check 2b7529513ced68f0",
+      "detail" : "\"Convert Text to Columns Wizard - Step 1 of 3\" opened",
+      "fingerprint" : "704de9ee0913155b454d1ccbc58d3bb5ccaab4d645c76d6604af5e8e4ed33dc6",
       "keys" : "D E",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "5231d741783e4009764d3b122e0b7abd94127a126d40a4b3f667eef9d7f6803f",
+      "check" : "procedure 2, 1 check 54a83773e6a8fccd",
+      "detail" : "\"Group\" opened",
+      "fingerprint" : "82f6a58a7a599200053a975ddda32db202cec4afd41db5f11b9b0d047f3dd605",
       "keys" : "D G G",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "6409ec94cdbb46e54aadf8a76db52ac69c14810afcf694dfaea953e35ec806cb",
+      "check" : "procedure 2, 1 check 203323670702e883",
+      "detail" : "\"Ungroup\" opened",
+      "fingerprint" : "9efb997ca356a8b326066492d1a4d4db36d8e929c50283545bbe6fbcc2c9fa3c",
       "keys" : "D G U",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "9fe1e6f6798c89809973ad212b40294bdb72479026e7cc0ec60a20b400c096a0",
+      "check" : "procedure 2, 1 check 1838e1156f8b2057",
+      "detail" : "\"Create PivotTable\" opened",
+      "fingerprint" : "aff921dcb9124844c825e01dd339b036cdafef8aafced8ca2db3fe6b3e58f065",
       "keys" : "D P",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "adae3f2742e16b7a5d70173ee5faa3f0e0536f69beae70ef88ba3c9915755f6e",
+      "check" : "procedure 2, 1 check c229131fa44cf1e0",
+      "detail" : "\"Zoom\" opened",
+      "fingerprint" : "46358fc1d6430c3fd214ccc023d49e412e3b55f052474e01ce6bc99ac7f2902d",
       "keys" : "V Z",
-      "result" : "FAIL"
+      "result" : "dialog verified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "42a688c6978566bf1e70d9548303c5e45177c9a85179b0c0693eea034db3eb63",
+      "check" : "procedure 2, 1 check e9c8abab9f872149",
+      "detail" : "ran without an error; tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac); read back \"=A1+B11\" (before: \"=A1+B11\")",
+      "fingerprint" : "ae5f32fdc54ecf1d41f324a019c3b3339288651cf924ec94e711e664f74d5e97",
       "keys" : "T U T",
-      "result" : "FAIL"
+      "result" : "unverified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "d1afa65b37f2d0b5d7052ccbbdc4637c4f03835786020c26d2edb12082594061",
+      "check" : "procedure 2, 1 check 6e38d79f2f7a90be",
+      "detail" : "ran without an error; tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac); read back \"=A1+B11\" (before: \"=A1+B11\")",
+      "fingerprint" : "916e45fe675ff0e865da8ec257db029f7936d1265899eecb1f09d19c439a8d09",
       "keys" : "T U D",
-      "result" : "FAIL"
+      "result" : "unverified",
+      "runner" : "2"
     },
     {
-      "detail" : "First try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50). Second try: Setting up the test sheet failed: 233:264: execution error: Microsoft Excel got an error: Parameter error. (-50)",
-      "fingerprint" : "941ae818f1413837fffea2d99348759d1cc54e5f039bfb7acdef0a6a659b3c50",
+      "check" : "procedure 2, 1 check 87ab191ad605c526",
+      "detail" : "ran without an error; tracer arrows cannot be read back from Excel (its \"navigate arrow\" command returns a parameter error on the Mac); read back \"=A1+B11\" (before: \"=A1+B11\")",
+      "fingerprint" : "a7a7373787f699a1551b90d55e6b685b268dbf6e2620ce694abc4a65b47d805b",
       "keys" : "T U A",
-      "result" : "FAIL"
+      "result" : "unverified",
+      "runner" : "2"
     }
   ]
 }

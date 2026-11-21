@@ -1,3 +1,7 @@
+import CryptoKit
+import Foundation
+import WinKeysCore
+
 /// What an action is expected to open instead of changing the sheet directly.
 struct Opens {
     enum Kind {
@@ -32,6 +36,27 @@ struct Check {
     /// Set when Excel itself cannot undo this command: why. Every other command that goes
     /// through the menu bar or the ribbon must be undone by Edit > Undo to pass.
     var cannotUndo: String?
+
+    /// Bump when the code that carries a check out (`Session.run` and what it calls in
+    /// SelfTest.swift) changes what a pass means. Every earlier pass then stops counting.
+    static let procedureVersion = "2"
+
+    /// Everything this check does and expects, so that editing any of it changes the signature.
+    private var written: String {
+        let opened = opens.map { "\($0.kind)|\($0.showing)|\($0.selected ?? "")|\($0.confirm ?? "")|\($0.standardWindow)" } ?? ""
+        return ([keys.joined(separator: ","), opened, expect, unverifiable ?? "", cannotUndo ?? ""] + setup + ["read"] + read)
+            .joined(separator: "\u{1F}")
+    }
+
+    /// Goes into the self-test fingerprint of a sequence: which checks tried it out, what
+    /// exactly they did and expected, and the version of the checking procedure. A pass
+    /// earned with a different check does not switch the sequence on.
+    static func signature(_ sequence: KeySequence) -> String {
+        let keys = sequence.keys.joined(separator: " ")
+        let checks = (all + offChecks).filter { $0.keys.contains(keys) }.map(\.written)
+        let digest = SHA256.hash(data: Data(checks.joined(separator: "\u{1E}").utf8)).map { String(format: "%02x", $0) }.joined()
+        return "procedure \(procedureVersion), \(checks.count) check\(checks.count == 1 ? "" : "s") \(digest.prefix(16))"
+    }
 
     private static let numbers = [
         #"set value of range "A1:B1" of ws to {{1, 2}}"#,
@@ -125,8 +150,11 @@ struct Check {
         Check(keys: ["H I R", "I R"], setup: block, read: [rows2and3], expect: "|a2b2c2"),
         Check(keys: ["H I C", "I C"], setup: block, read: [columnsBandC], expect: "|b1b2b3"),
         dialog(["H I I", "I E"], "Insert"),
-        Check(keys: ["H I S", "I W"], setup: [#"set value of range "A1" of ws to (count of sheets of wb)"#, #"select range "A1" of ws"#],
-              read: [#"return "" & ((count of sheets of wb) - ((value of range "A1" of ws) as integer))"#], expect: "1"),
+        // One more sheet of any kind and one more worksheet: a chart, macro or dialog sheet would not count as the latter.
+        Check(keys: ["H I S", "I W"],
+              setup: [#"set value of range "A1" of ws to (count of sheets of wb)"#, #"set value of range "A2" of ws to (count of worksheets of wb)"#, #"select range "A1" of ws"#],
+              read: [#"return "" & ((count of sheets of wb) - ((value of range "A1" of ws) as integer)) & " more sheet, " & ((count of worksheets of wb) - ((value of range "A2" of ws) as integer)) & " more worksheet""#],
+              expect: "1 more sheet, 1 more worksheet"),
         Check(keys: ["H D R"], setup: block, read: [rows2and3], expect: "a3b3c3|"),
         Check(keys: ["H D C"], setup: block, read: [columnsBandC], expect: "c1c2c3|"),
         dialog(["H D D", "E D"], "Delete"),

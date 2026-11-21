@@ -98,7 +98,7 @@ enum SelfTest {
         let sequences = table.sequences.filter { sequence in
             let keys = sequence.keys.joined(separator: " ")
             if keyTipsOnly { return false }
-            if onlyFailed, let old = earlier.record(for: sequence), old.result != failed, old.result != notRun { return false }
+            if onlyFailed, let old = record(in: earlier, for: sequence), old.result != failed, old.result != notRun { return false }
             return filters.isEmpty || filters.contains { keys == $0 || keys.hasPrefix($0 + " ") }
         }
         guard !sequences.isEmpty || keyTipsOnly else {
@@ -179,12 +179,14 @@ enum SelfTest {
         // A row not run this time keeps its earlier result only if its entry is still exactly the same.
         let rerun = Dictionary(uniqueKeysWithValues: rows.map { ($0.sequence.keys, $0) })
         let records = table.sequences.map { sequence in
-            let keys = sequence.keys.joined(separator: " ")
-            if let row = rerun[sequence.keys] {
-                return SelfTestResults.Record(keys: keys, fingerprint: sequence.fingerprint, result: row.result, detail: row.detail)
+            func record(_ result: String, _ detail: String) -> SelfTestResults.Record {
+                let check = Check.signature(sequence)
+                return SelfTestResults.Record(
+                    keys: sequence.keys.joined(separator: " "), fingerprint: sequence.fingerprint(check: check, runner: ActionRunner.version),
+                    check: check, runner: ActionRunner.version, result: result, detail: detail)
             }
-            return earlier.record(for: sequence) ?? SelfTestResults.Record(
-                keys: keys, fingerprint: sequence.fingerprint, result: notRun, detail: "Not tested since this entry was last changed")
+            if let row = rerun[sequence.keys] { return record(row.result, row.detail) }
+            return Self.record(in: earlier, for: sequence) ?? record(notRun, "Not tested since this entry, its check or the action-running code last changed")
         }
         let version = (try? ActionRunner.runAppleScript(ExcelScript.source(lines: ["return version"])).get()) ?? "unknown"
         let results = SelfTestResults(records: records, notes: [
@@ -217,6 +219,11 @@ enum SelfTest {
         return untouched ? 0 : 1
     }
 
+    /// The result earned by this entry, its check and the action-running code as they all are now.
+    private static func record(in results: SelfTestResults, for sequence: KeySequence) -> SelfTestResults.Record? {
+        results.record(for: sequence, check: Check.signature(sequence), runner: ActionRunner.version)
+    }
+
     static func workbookNames() -> Result<String, ActionRunner.ScriptFailure> {
         ActionRunner.runAppleScript(ExcelScript.source(lines: [
             "set AppleScript's text item delimiters to \", \"",
@@ -247,7 +254,7 @@ enum SelfTest {
             "|------|--------------|-------|--------|--------|",
         ]
         for sequence in table.sequences {
-            guard let record = results.record(for: sequence) else { continue }
+            guard let record = record(in: results, for: sequence) else { continue }
             lines.append("| \(record.keys) | \(cell(sequence.name)) | \(sequence.action.route?.summary ?? "?") | \(record.result) | \(cell(record.detail)) |")
         }
         return (lines + [""] + (results.notes["locators"] ?? []) + [""] + (results.notes["keytips"] ?? [])).joined(separator: "\n") + "\n"
@@ -389,8 +396,9 @@ struct Session {
         }
         expectedWindowTitle = check.opens?.standardWindow == true ? check.opens?.showing : nil
         defer { expectedWindowTitle = nil }
-        let outcome = ActionRunner.perform(route, excelPID: excelPID, requireWorkbook: workbook)
-        if case .failed(let why) = outcome {
+        // Under the time limits a key press gets, so a pass here is a pass at the keyboard's pace.
+        let outcome = ActionRunner.perform(route, excelPID: excelPID, gate: .timedLikeTheKeyboard(), requireWorkbook: workbook)
+        if let why = outcome.problem {
             // If the scratch workbook lost the front, whatever is open now is the user's: leave it alone.
             guard scratchOrItsDialogHasFocus() else {
                 mayHaveLeftDialogOpen = true
@@ -414,9 +422,9 @@ struct Session {
                 aborted = true
                 return row(SelfTest.failed, "It opened, but could not be closed again")
             }
-        } else if let unexpected = waitForOpen(timeout: 0.4) {
+        } else if waitForOpen(timeout: 0.4) != nil, let unexpected = stillOpenAfterAMoment() {
             if !dismissAnything(preferring: nil) { aborted = true }
-            return row(SelfTest.failed, "Something unexpected opened: \(unexpected)")
+            return row(SelfTest.failed, "Something unexpected opened and stayed open: \(unexpected)")
         } else {
             // As on Windows, typing straight after a command must still go to the worksheet.
             let focus = focusedElement().flatMap { ExcelAX.string($0, "AXRole") } ?? "nothing"
@@ -476,7 +484,7 @@ struct Session {
         repeat {
             if ExcelAX.isFrontmost(excelPID), let window = ExcelAX.focusedWindow(excelPID),
                ExcelAX.string(window, "AXTitle") == workbook, ExcelAX.string(window, "AXSubrole") == "AXStandardWindow",
-               ExcelAX.openDialog(excelPID) == nil {
+               case .none = ExcelAX.dialog(excelPID) {
                 return true
             }
             Thread.sleep(forTimeInterval: 0.05)
@@ -530,23 +538,25 @@ struct Session {
         return nil
     }
 
-    /// Excel keeps a closed drop-down's menu in its ribbon button, items and all. It is
-    /// open only if its first item is really what is on screen at that item's position.
+    /// Excel keeps a closed drop-down's menu in its ribbon button, items, frames and all,
+    /// and still answers for them. It is open only if the window server is really showing
+    /// a menu window of Excel's where the first item says it is.
     private func isOnScreen(_ menu: AXUIElement) -> Bool {
         guard let item = ExcelAX.children(menu).first, let value = ExcelAX.attribute(item, "AXFrame"),
               CFGetTypeID(value as CFTypeRef) == AXValueGetTypeID() else { return false }
         var frame = CGRect.zero
         AXValueGetValue(value as! AXValue, .cgRect, &frame)
         guard frame.width > 2, frame.height > 2 else { return false }
-        var hit: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(ExcelAX.application(excelPID), Float(frame.midX), Float(frame.midY), &hit) == .success,
-              var current = hit else { return false }
-        for _ in 0..<4 {
-            if CFEqual(current, menu) || CFEqual(current, item) { return true }
-            guard let parent = ExcelAX.element(ExcelAX.attribute(current, "AXParent")) else { return false }
-            current = parent
+        let middle = CGPoint(x: frame.midX, y: frame.midY)
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[CFString: Any]] ?? []
+        return windows.contains { window in
+            // Menus and pop-ups sit in layers above ordinary windows (layer 0). Excel also
+            // keeps an invisible strip over the menu bar, where a closed menu's items claim to be.
+            guard window[kCGWindowOwnerPID] as? pid_t == excelPID, (window[kCGWindowLayer] as? Int ?? 0) > 0,
+                  (window[kCGWindowAlpha] as? Double ?? 0) > 0,
+                  let bounds = window[kCGWindowBounds] as? NSDictionary, let rect = CGRect(dictionaryRepresentation: bounds) else { return false }
+            return rect.contains(middle)
         }
-        return false
     }
 
     /// Only ever true for the scratch window: an edit box in any other window is the user's.
@@ -584,6 +594,13 @@ struct Session {
         }
         if isEditingText() { return "an edit box has the keyboard" }
         return nil
+    }
+
+    /// The drop-down an action has just chosen from is still fading out for a moment after
+    /// the choice; only what is open once that moment has passed was left open.
+    private func stillOpenAfterAMoment() -> String? {
+        Thread.sleep(forTimeInterval: 0.8)
+        return describeOpen()
     }
 
     private func waitForOpen(timeout: TimeInterval) -> String? {
@@ -690,6 +707,9 @@ struct Session {
 
     // MARK: - KeyTips
 
+    /// How long each tab's reading took, for the report.
+    private static var readTimes: [String] = []
+
     /// Reads the real ribbon once per tab that any badge or ribbon action uses.
     func ribbonSnapshots(table: SequenceTable) -> [String: ExcelAX.RibbonSnapshot] {
         guard waitUntilScratchHasFocus() else { return [:] }
@@ -699,7 +719,13 @@ struct Session {
             if case .ribbon(let tab, _, _, _)? = sequence.action.route, !tabs.contains(tab) { tabs.append(tab) }
         }
         var snapshots: [String: ExcelAX.RibbonSnapshot] = [:]
-        for tab in tabs { snapshots[tab] = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: 2) }
+        Self.readTimes = []
+        for tab in tabs {
+            // Exactly the reading the live hints do, tab switch included, in the time they get.
+            let started = Date()
+            snapshots[tab] = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: HintTiming.ribbonReadAllowance)
+            Self.readTimes.append("\(tab) \(String(format: "%.2f", Date().timeIntervalSince(started))) s\(snapshots[tab] == nil ? " (NOT READ in time)" : "")")
+        }
         _ = ExcelAX.ribbonSnapshot(excelPID, showing: "Home", within: 2)
         return snapshots
     }
@@ -749,7 +775,8 @@ struct Session {
             lines.append("| \(path.joined(separator: " ")) | \(target) | \(result) |")
         }
         let summary = "KeyTips: \(found) of \(paths.count) badge positions found on the ribbon; the other \(paths.count - found) fall back to the floating panel"
-        return (summary, lines + ["", summary + "."])
+        let times = "Each tab was shown and read the way the live hints do it, within their \(HintTiming.ribbonReadAllowance) s allowance. Measured: \(Self.readTimes.joined(separator: ", "))."
+        return (summary, lines + ["", summary + ".", "", times])
     }
 
     /// Checks, without pressing anything, that every menu path and ribbon control named in

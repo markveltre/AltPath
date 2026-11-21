@@ -112,16 +112,28 @@ else is touched.
 ## While a command is running
 
 From the moment the last key of a sequence is typed until Excel has finished the command
-(or refused it), the keys you press are swallowed: they are not typed, and they are not
-kept for later. So Down pressed straight after Alt H D R cannot move the selection
-before the row is deleted. Modifier keys are never swallowed, Esc ends the hold at once,
-and it ends by itself after 2 seconds whatever happens. For a sequence that opens a
-dialog the hold ends as soon as the dialog is up; a fast typist can lose the first
-character typed into it. Sequences that are switched off hold nothing.
+(or refused it), every key you press is swallowed: not typed, and not kept for later. So
+Down pressed straight after Alt H D R cannot move the selection before the row is
+deleted. That includes the repeats of a key you were already holding down before you
+tapped Option. Modifier keys are never swallowed, Esc ends the hold at once, and it ends
+by itself after 2 seconds whatever happens. For a sequence that opens a dialog the hold
+ends as soon as the dialog is up; a fast typist can lose the first character typed into
+it. Sequences that are switched off hold nothing.
+
+A command has 1.7 seconds, counted from that last key, to send its last press to Excel.
+If Excel is not ready by then, or you pressed Esc first, the command is given up before
+it presses anything and the panel says "Did not run: ...". It never presses something
+late, after your typing has started to flow again.
 
 If a sequence has to give up half-way through a dialog (Alt H V V when Paste Special
 turns out to be the other kind, with no "Values" in it), it cancels that dialog before
-reporting "Did not work", so nothing is left open for Return to act on.
+reporting "Did not work", so nothing is left open for Return to act on. If Excel has
+stopped answering at that point, the app cannot tell whether the dialog is open, or
+about to open. It then keeps your keys held back for up to 6 seconds in all while it
+keeps trying to find and cancel the dialog, and if it still cannot be sure it says
+"Check Excel: a dialog or menu may be open". Look at Excel before typing when you see
+that. A command is likewise not started at all when Excel does not answer the question
+"is a dialog open?".
 
 ## The key hints (KeyTips)
 
@@ -157,7 +169,7 @@ per key, the ribbon tab's title first, then the title of a control on that tab
 
 ## The sequences
 
-136 sequences are in the list; 77 are switched on. Tap Option, then type the keys.
+136 sequences are in the list; 130 are switched on. Tap Option, then type the keys.
 
 "Can undo": "Yes" means the self-test chose Edit > Undo after the command and found the sheet
 back as it was. "Dialog" means the sequence opens Excel's own dialog or menu and you carry on
@@ -176,7 +188,7 @@ from there, as on Windows.
 | H O A | AutoFit row height | Excel menu | Yes | Yes |
 | H O W | Column width dialog | Excel menu | Dialog | Yes |
 | H O H | Row height dialog | Excel menu | Dialog | Yes |
-| H O R | Rename sheet | Excel menu | - | No: Failed the self-test |
+| H O R | Rename sheet | Excel menu | Dialog | Yes |
 | H O E | Format Cells dialog | Excel menu | Dialog | Yes |
 | H O U R | Hide rows | Excel menu | Yes | Yes |
 | H O U C | Hide columns | Excel menu | Yes | Yes |
@@ -186,18 +198,18 @@ from there, as on Windows.
 | H I C | Insert sheet columns | Excel menu | Yes | Yes |
 | H I I | Insert cells dialog | Excel menu | Dialog | Yes |
 | H I S | Insert sheet | Excel menu | Yes | Yes |
-| H D R | Delete sheet rows | Ribbon | - | No: Not re-tested since the checks were tightened |
+| H D R | Delete sheet rows | Ribbon | Yes | Yes |
 | H D C | Delete sheet columns | Ribbon | Yes | Yes |
 | H D D | Delete cells dialog | Excel menu | Dialog | Yes |
-| H D S | Delete sheet (Excel asks first if it has data) | Excel menu | - | No: Failed the self-test |
-| H B A | All borders | Ribbon | - | No: Not re-tested since the checks were tightened |
+| H D S | Delete sheet (Excel asks first if it has data) | Excel menu | No (nor on Windows) | Yes |
+| H B A | All borders | Ribbon | Yes | Yes |
 | H B S | Outside borders | Ribbon | Yes | Yes |
 | H B T | Thick outside borders | Ribbon | Yes | Yes |
-| H B P | Top border | Ribbon | - | No: Not re-tested since the checks were tightened |
-| H B O | Bottom border | Ribbon | - | No: Not re-tested since the checks were tightened |
-| H B L | Left border | Ribbon | - | No: Not re-tested since the checks were tightened |
-| H B R | Right border | Ribbon | - | No: Not re-tested since the checks were tightened |
-| H B N | No border | Ribbon | - | No: Not re-tested since the checks were tightened |
+| H B P | Top border | Ribbon | Yes | Yes |
+| H B O | Bottom border | Ribbon | Yes | Yes |
+| H B L | Left border | Ribbon | Yes | Yes |
+| H B R | Right border | Ribbon | Yes | Yes |
+| H B N | No border | Ribbon | Yes | Yes |
 | H H | Fill colour menu | Ribbon | Dialog | Yes |
 | H F C | Font colour menu | Ribbon | Dialog | Yes |
 | H F P | Format painter | Ribbon | Dialog | Yes |
@@ -220,26 +232,26 @@ from there, as on Windows.
 | H A M | Align middle | Ribbon | Yes | Yes |
 | H A B | Align bottom | Ribbon | Yes | Yes |
 | H M C | Merge and centre on/off | Ribbon | Yes | Yes |
-| H M U | Unmerge cells | Ribbon | - | No: Not re-tested since the checks were tightened |
-| H W | Wrap text on/off | Ribbon | - | No: Not re-tested since the checks were tightened |
+| H M U | Unmerge cells | Ribbon | Yes | Yes |
+| H W | Wrap text on/off | Ribbon | Yes | Yes |
 | H E A | Clear all | Excel menu | Yes | Yes |
 | H E F | Clear formats | Excel menu | Yes | Yes |
 | H E C | Clear contents | Excel menu | Yes | Yes |
-| H S S | Sort A to Z | Ribbon | - | No: Not re-tested since the checks were tightened |
-| H S O | Sort Z to A | Ribbon | - | No: Not re-tested since the checks were tightened |
+| H S S | Sort A to Z | Ribbon | Yes | Yes |
+| H S O | Sort Z to A | Ribbon | Yes | Yes |
 | H S U | Custom sort dialog | Excel menu | Dialog | Yes |
-| H S F | Filter on/off | Excel menu | - | No: Failed the self-test |
-| H S C | Clear filter | Excel menu | - | No: Failed the self-test |
+| H S F | Filter on/off | Excel menu | Yes | Yes |
+| H S C | Clear filter | Excel menu | Yes | Yes |
 
 **Data tab (Alt A ...)**
 
 | Keys | What it does | Done through | Can undo | Switched on |
 |------|--------------|--------------|----------|-------------|
-| A S A | Sort A to Z | Ribbon | - | No: Not re-tested since the checks were tightened |
-| A S D | Sort Z to A | Ribbon | - | No: Not re-tested since the checks were tightened |
+| A S A | Sort A to Z | Ribbon | Yes | Yes |
+| A S D | Sort Z to A | Ribbon | Yes | Yes |
 | A S S | Sort dialog | Excel menu | Dialog | Yes |
-| A T | Filter on/off | Excel menu | - | No: Failed the self-test |
-| A C | Clear filter | Excel menu | - | No: Failed the self-test |
+| A T | Filter on/off | Excel menu | Yes | Yes |
+| A C | Clear filter | Excel menu | Yes | Yes |
 | A G G | Group dialog | Excel menu | Dialog | Yes |
 | A U U | Ungroup dialog | Excel menu | Dialog | Yes |
 | A J | Show detail | Excel menu | Yes | Yes |
@@ -265,8 +277,8 @@ from there, as on Windows.
 |------|--------------|--------------|----------|-------------|
 | N V T | PivotTable dialog | Excel menu | Dialog | Yes |
 | N C 1 | Insert column chart (the first kind) | Excel menu | Yes | Yes |
-| N N 1 | Insert line chart (the first kind) | Excel menu | - | No: Failed the self-test |
-| N Q | Insert pie chart (the first kind) | Excel menu | - | No: Failed the self-test |
+| N N 1 | Insert line chart (the first kind) | Excel menu | Yes | Yes |
+| N Q | Insert pie chart (the first kind) | Excel menu | Yes | Yes |
 
 **View tab (Alt W ...)**
 
@@ -296,63 +308,63 @@ from there, as on Windows.
 | E S T | Paste Special: Formats (press Return to paste) | Excel menu | Yes | Yes |
 | E S W | Paste Special: Column widths (press Return to paste) | Excel menu | Yes | Yes |
 | E S E | Paste Special: Transpose (press Return to paste) | Excel menu | Yes | Yes |
-| E D | Delete cells dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| E A A | Clear all | Excel menu | - | No: Not tested since the checks were tightened |
-| E A F | Clear formats | Excel menu | - | No: Not tested since the checks were tightened |
-| E A C | Clear contents | Excel menu | - | No: Not tested since the checks were tightened |
-| E L | Delete sheet (Excel asks first if it has data) | Excel menu | - | No: Not tested since the checks were tightened |
-| E M | Move or copy sheet dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| E I D | Fill down | Excel menu | - | No: Not tested since the checks were tightened |
-| E I R | Fill right | Excel menu | - | No: Not tested since the checks were tightened |
+| E D | Delete cells dialog | Excel menu | Dialog | Yes |
+| E A A | Clear all | Excel menu | Yes | Yes |
+| E A F | Clear formats | Excel menu | Yes | Yes |
+| E A C | Clear contents | Excel menu | Yes | Yes |
+| E L | Delete sheet (Excel asks first if it has data) | Excel menu | No (nor on Windows) | Yes |
+| E M | Move or copy sheet dialog | Excel menu | Dialog | Yes |
+| E I D | Fill down | Excel menu | Yes | Yes |
+| E I R | Fill right | Excel menu | Yes | Yes |
 | E F | Find dialog | Excel menu | Dialog | Yes |
 | E E | Replace dialog | Excel menu | Dialog | Yes |
-| E G | Go To dialog | Excel menu | - | No: Not tested since the checks were tightened |
+| E G | Go To dialog | Excel menu | Dialog | Yes |
 
 **Excel 2003 menu keys: Insert (Alt I ...)**
 
 | Keys | What it does | Done through | Can undo | Switched on |
 |------|--------------|--------------|----------|-------------|
-| I R | Insert rows | Excel menu | - | No: Not tested since the checks were tightened |
-| I C | Insert columns | Excel menu | - | No: Not tested since the checks were tightened |
-| I W | Insert sheet | Excel menu | - | No: Not tested since the checks were tightened |
-| I E | Insert cells dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| I N D | Define name dialog | Excel menu | - | No: Not tested since the checks were tightened |
+| I R | Insert rows | Excel menu | Yes | Yes |
+| I C | Insert columns | Excel menu | Yes | Yes |
+| I W | Insert sheet | Excel menu | Yes | Yes |
+| I E | Insert cells dialog | Excel menu | Dialog | Yes |
+| I N D | Define name dialog | Excel menu | Dialog | Yes |
 
 **Excel 2003 menu keys: Format (Alt O ...)**
 
 | Keys | What it does | Done through | Can undo | Switched on |
 |------|--------------|--------------|----------|-------------|
-| O E | Format Cells dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| O C A | AutoFit column width | Excel menu | - | No: Not tested since the checks were tightened |
-| O C W | Column width dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| O C H | Hide columns | Excel menu | - | No: Not tested since the checks were tightened |
-| O C U | Unhide columns | Excel menu | - | No: Not tested since the checks were tightened |
-| O R A | AutoFit row height | Excel menu | - | No: Not tested since the checks were tightened |
-| O R E | Row height dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| O R H | Hide rows | Excel menu | - | No: Not tested since the checks were tightened |
-| O R U | Unhide rows | Excel menu | - | No: Not tested since the checks were tightened |
-| O H R | Rename sheet | Excel menu | - | No: Not tested since the checks were tightened |
+| O E | Format Cells dialog | Excel menu | Dialog | Yes |
+| O C A | AutoFit column width | Excel menu | Yes | Yes |
+| O C W | Column width dialog | Excel menu | Dialog | Yes |
+| O C H | Hide columns | Excel menu | Yes | Yes |
+| O C U | Unhide columns | Excel menu | Yes | Yes |
+| O R A | AutoFit row height | Excel menu | Yes | Yes |
+| O R E | Row height dialog | Excel menu | Dialog | Yes |
+| O R H | Hide rows | Excel menu | Yes | Yes |
+| O R U | Unhide rows | Excel menu | Yes | Yes |
+| O H R | Rename sheet | Excel menu | Dialog | Yes |
 
 **Excel 2003 menu keys: Data (Alt D ...)**
 
 | Keys | What it does | Done through | Can undo | Switched on |
 |------|--------------|--------------|----------|-------------|
-| D S | Sort dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| D F F | Filter on/off | Excel menu | - | No: Not tested since the checks were tightened |
-| D L | Data validation dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| D E | Text to Columns dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| D G G | Group dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| D G U | Ungroup dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| D P | PivotTable dialog | Excel menu | - | No: Not tested since the checks were tightened |
+| D S | Sort dialog | Excel menu | Dialog | Yes |
+| D F F | Filter on/off | Excel menu | Yes | Yes |
+| D L | Data validation dialog | Excel menu | Dialog | Yes |
+| D E | Text to Columns dialog | Excel menu | Dialog | Yes |
+| D G G | Group dialog | Excel menu | Dialog | Yes |
+| D G U | Ungroup dialog | Excel menu | Dialog | Yes |
+| D P | PivotTable dialog | Excel menu | Dialog | Yes |
 
 **Excel 2003 menu keys: View and Tools (Alt V ..., Alt T ...)**
 
 | Keys | What it does | Done through | Can undo | Switched on |
 |------|--------------|--------------|----------|-------------|
-| V Z | Zoom dialog | Excel menu | - | No: Not tested since the checks were tightened |
-| T U T | Trace precedents | Built-in view command | - | No: Not tested since the checks were tightened |
-| T U D | Trace dependents | Built-in view command | - | No: Not tested since the checks were tightened |
-| T U A | Remove all arrows | Built-in view command | - | No: Not tested since the checks were tightened |
+| V Z | Zoom dialog | Excel menu | Dialog | Yes |
+| T U T | Trace precedents | Built-in view command | - | No: Runs without an error and changes no cell |
+| T U D | Trace dependents | Built-in view command | - | No: Runs without an error and changes no cell |
+| T U A | Remove all arrows | Built-in view command | - | No: Runs without an error and changes no cell |
 
 Sequences that are off still swallow their letters (nothing is typed into the cell)
 and the hint panel shows them greyed out. The reason each one is off is in
@@ -410,6 +422,17 @@ A new sequence has no check of its own until one is added to
 `Sources/WinKeysForExcel/SelfTestChecks.swift`; without one the self-test reports "not
 run" and the sequence stays off. `swift test` fails if a sequence is marked on without
 such a pass.
+
+A pass also stops counting when what earned it changes:
+
+- **The check.** Each pass records the check that tried the sequence out: its setup,
+  what it reads back, the value it expects. Edit any of that in `SelfTestChecks.swift`
+  and the sequences that check covers are off until the self-test has passed them
+  again. If you change *how* checks are carried out (the code in `SelfTest.swift`),
+  raise `Check.procedureVersion` in `SelfTestChecks.swift`: that voids every pass.
+- **The code that runs actions.** If you change `ActionRunner.swift` or `ExcelAX.swift`
+  in a way that affects how a command is pressed, raise `ActionRunner.version`. That
+  voids every pass on purpose: run the whole self-test again, then `./build.sh`.
 
 ## The self-test
 

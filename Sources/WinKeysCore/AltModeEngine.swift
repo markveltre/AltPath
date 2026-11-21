@@ -43,7 +43,7 @@ public enum AltEvent: Equatable, Sendable {
 /// The rule behind every exit from Alt mode: unless the user clearly said "I'm done"
 /// (Esc, a mouse click, a Cmd/Ctrl shortcut, switching app, Pause, or the idle timeout),
 /// the keys that follow are swallowed for a short cooldown instead of reaching the cell.
-/// And while a fired sequence's action is still running, fresh key presses are swallowed.
+/// And while a fired sequence's action is still running, every key press is swallowed.
 public struct AltModeEngine: Sendable {
     public enum Input: Equatable, Sendable {
         /// A modifier key went down or up. `modifiers` is what is held after the change;
@@ -104,10 +104,10 @@ public struct AltModeEngine: Sendable {
         /// key presses are swallowed until `until`. `optionHeld`: it ended by pressing Option,
         /// which is still down; the normal cooldown starts when Option is released.
         case cooldown(until: TimeInterval, optionHeld: Bool)
-        /// A sequence has fired and its action is still working in Excel. Fresh key presses
-        /// are swallowed (not kept for later) so they cannot land before the action does.
-        /// Ends when the app reports the action finished, on Esc, or at `until`.
-        case actionHold(until: TimeInterval)
+        /// A sequence has fired and its action is still working in Excel. Every key press,
+        /// repeats included, is swallowed (not kept for later) so none can land before the
+        /// action does. Ends when the app reports this very action finished, on Esc, or at `until`.
+        case actionHold(action: HeldAction, until: TimeInterval)
     }
 
     public var table: SequenceTable
@@ -120,11 +120,15 @@ public struct AltModeEngine: Sendable {
     public let swallowedKeyLifetime: TimeInterval = 3
     /// Longest keys are held back for a running action, whatever the app reports.
     public let actionHoldLimit: TimeInterval = 2
+    /// Longest the hold can be stretched, counted from the firing key, while the app is
+    /// still trying to close a dialog its failed action may have left open.
+    public let actionCleanupLimit: TimeInterval = 6
 
     public private(set) var isPaused = false
     public private(set) var isExcelFrontmost = false
 
     private var state = State.idle
+    private var actionsFired = 0
     /// Keys whose key-down we swallowed, with the time we last heard from them. Their
     /// auto-repeats and key-up are swallowed too, so a held sequence letter never types
     /// into the sheet. Deliberately survives `reset`, pause and leaving Excel; an entry
@@ -158,10 +162,24 @@ public struct AltModeEngine: Sendable {
         if case .actionHold = state { true } else { false }
     }
 
-    /// The app calls this when the action of the sequence that just fired has ended,
-    /// whether it worked, failed or was never started.
-    public mutating func actionFinished() {
-        if case .actionHold = state { state = .idle }
+    /// The action keys are being held back for, if any. Each firing gets its own token.
+    public var heldAction: HeldAction? {
+        if case .actionHold(let action, _) = state { action } else { nil }
+    }
+
+    /// The app calls this when an action has ended, whether it worked, failed or was never
+    /// started. Only the action the hold belongs to can end it: a slow earlier action
+    /// reporting late does not release the keys held for a newer one.
+    public mutating func actionFinished(_ token: Int) {
+        if heldAction?.token == token { state = .idle }
+    }
+
+    /// Keeps the hold on up to `actionCleanupLimit` after the firing key. False: the hold
+    /// for this action is already over (Esc, pause, a newer action), and stays over.
+    public mutating func prolongActionHold(_ token: Int) -> Bool {
+        guard let action = heldAction, action.token == token else { return false }
+        state = .actionHold(action: action, until: action.firedAt + actionCleanupLimit)
+        return true
     }
 
     public mutating func setPaused(_ paused: Bool) -> AltEvent? {
@@ -211,7 +229,7 @@ public struct AltModeEngine: Sendable {
         }
 
         if case .cooldown(let until, _) = state, now >= until { state = .idle }
-        if case .actionHold(let until) = state, now >= until { state = .idle }
+        if case .actionHold(_, let until) = state, now >= until { state = .idle }
 
         if let expired = expireIfIdle(at: now) {
             // This input found Alt mode still open (the idle timer had not run yet), so the
@@ -351,6 +369,11 @@ public struct AltModeEngine: Sendable {
             case .optionDown:
                 state = .idle
                 return .pass
+            case .actionHold:
+                // Not while an action is landing: an arrow key repeating then would move the
+                // selection under it. Only the repeat is dropped; the key-up still reaches
+                // Excel, which has the key-down.
+                return KeyCode.nonTyping.contains(keyCode) ? .pass : .swallowed
             default:
                 return .pass
             }
@@ -408,7 +431,12 @@ public struct AltModeEngine: Sendable {
             let sequence = typed + [key]
             switch table.lookup(sequence) {
             case .complete(let match):
-                state = match.runsAction ? .actionHold(until: now + actionHoldLimit) : .idle
+                if match.runsAction {
+                    actionsFired += 1
+                    state = .actionHold(action: HeldAction(token: actionsFired, firedAt: now), until: now + actionHoldLimit)
+                } else {
+                    state = .idle
+                }
                 return Result(swallow: true, event: .fired(match))
             case .prefix(let nextKeys):
                 state = .altMode(typed: sequence, lastActivity: now)

@@ -828,7 +828,7 @@ extension AltModeEngine {
         #expect(engine.handle(.keyUp(keyCode: downArrow), at: 0.6) == swallowed)
         #expect(engine.type("X", at: 0.7) == swallowed)
         #expect(engine.isHoldingForAction)
-        engine.actionFinished()
+        engine.actionFinished(engine.heldAction?.token ?? 0)
         // Nothing is replayed: the next key is simply ordinary typing again.
         #expect(!engine.isHoldingForAction)
         #expect(engine.press(downArrow, at: 0.8) == .pass)
@@ -837,14 +837,14 @@ extension AltModeEngine {
 
     @Test func theHoldEndsWhenTheAppReportsTheActionFinishedWhetherItWorkedOrNot() throws {
         var engine = try holding()
-        engine.actionFinished()
+        engine.actionFinished(engine.heldAction?.token ?? 0)
         #expect(engine.press(downArrow, at: 0.31) == .pass)
     }
 
     @Test func aKeyStillDownWhenTheActionFinishesStaysSwallowedUntilReleased() throws {
         var engine = try holding()
         #expect(engine.press(downArrow, at: 0.4) == swallowed)
-        engine.actionFinished()
+        engine.actionFinished(engine.heldAction?.token ?? 0)
         #expect(engine.handle(.keyDown(keyCode: downArrow, characters: "", isRepeat: true, modifiers: []), at: 0.5) == swallowed)
         #expect(engine.type("H", at: 0.55) == .pass)
         #expect(engine.handle(.keyUp(keyCode: downArrow), at: 0.6) == swallowed)
@@ -890,7 +890,7 @@ extension AltModeEngine {
     @Test func optionHeldWhenTheHoldEndsIsNotATap() throws {
         var engine = try holding()
         _ = engine.optionDown(at: 0.5)
-        engine.actionFinished()
+        engine.actionFinished(engine.heldAction?.token ?? 0)
         #expect(engine.optionUp(at: 0.6) == .pass)
         #expect(!engine.isInAltMode)
         // A whole tap after the hold works as always.
@@ -911,7 +911,7 @@ extension AltModeEngine {
         #expect(engine.type("V", at: 0.4, modifiers: [.command]) == swallowed)
         #expect(engine.isHoldingForAction)
         _ = engine.release("V", at: 0.45)
-        engine.actionFinished()
+        engine.actionFinished(engine.heldAction?.token ?? 0)
         #expect(engine.type("V", at: 0.5, modifiers: [.command]) == .pass)
     }
 
@@ -957,12 +957,170 @@ extension AltModeEngine {
 
     @Test func reportingAFinishedActionOutsideAHoldChangesNothing() throws {
         var engine = try engine()
-        engine.actionFinished()
+        engine.actionFinished(engine.heldAction?.token ?? 0)
         _ = engine.tapOption(at: 0)
-        engine.actionFinished()
+        engine.actionFinished(engine.heldAction?.token ?? 0)
         #expect(engine.isInAltMode)
         #expect(engine.type("E", at: 0.2).swallow)
         #expect(engine.isInAltMode)
+    }
+
+    // A key held since before the Option tap: Excel has its key-down, so its repeats
+    // normally pass. Not while an action is landing.
+
+    private func repeatOfDownArrow(_ engine: inout AltModeEngine, at time: Double) -> AltModeEngine.Result {
+        engine.handle(.keyDown(keyCode: downArrow, characters: "", isRepeat: true, modifiers: []), at: time)
+    }
+
+    @Test func repeatsOfAKeyHeldSinceBeforeTheTapAreSwallowedDuringTheHoldAndItsKeyUpStillPasses() throws {
+        var engine = try engine()
+        #expect(engine.press(downArrow, at: -0.1) == .pass)
+        _ = engine.tapOption(at: 0)
+        _ = engine.type("E", at: 0.1)
+        _ = engine.release("E", at: 0.12)
+        #expect(engine.type("A", at: 0.15).swallow)
+        _ = engine.release("A", at: 0.17)
+        #expect(engine.isHoldingForAction)
+        // The first repeat arrives only now, with the action still running.
+        #expect(repeatOfDownArrow(&engine, at: 0.2) == swallowed)
+        #expect(repeatOfDownArrow(&engine, at: 0.25) == swallowed)
+        #expect(engine.isHoldingForAction)
+        // Excel has the key-down, so it must get the key-up.
+        #expect(engine.handle(.keyUp(keyCode: downArrow), at: 0.3) == .pass)
+        #expect(engine.isHoldingForAction)
+    }
+
+    @Test func thoseRepeatsPassAgainOnceTheActionHasFinished() throws {
+        var engine = try engine()
+        _ = engine.press(downArrow, at: -0.1)
+        _ = engine.tapOption(at: 0)
+        _ = engine.type("E", at: 0.1)
+        _ = engine.type("A", at: 0.15)
+        #expect(repeatOfDownArrow(&engine, at: 0.2) == swallowed)
+        engine.actionFinished(engine.heldAction?.token ?? 0)
+        #expect(repeatOfDownArrow(&engine, at: 0.3) == .pass)
+        #expect(engine.handle(.keyUp(keyCode: downArrow), at: 0.4) == .pass)
+    }
+
+    /// The documented rule for the same repeat arriving before the sequence is complete:
+    /// Alt mode is cancelled (nothing runs), the repeat passes, and the cooldown follows.
+    @Test func theSameRepeatMidSequenceCancelsAltModeSoNothingRuns() throws {
+        var engine = try engine()
+        _ = engine.press(downArrow, at: -0.1)
+        _ = engine.tapOption(at: 0)
+        _ = engine.type("E", at: 0.1)
+        _ = engine.release("E", at: 0.12)
+        #expect(repeatOfDownArrow(&engine, at: 0.2) == AltModeEngine.Result(swallow: false, event: .cancelled(.heldKey)))
+        #expect(!engine.isInAltMode)
+        // The rest of the sequence is swallowed by the cooldown and fires nothing.
+        #expect(engine.type("A", at: 0.25) == swallowed)
+        #expect(!engine.isHoldingForAction)
+        #expect(engine.handle(.keyUp(keyCode: downArrow), at: 0.3) == .pass)
+    }
+
+    @Test func theLastSequenceLetterHeldDownStaysSwallowedThroughAndPastTheHold() throws {
+        var engine = try engine()
+        _ = engine.tapOption(at: 0)
+        _ = engine.type("E", at: 0.2)
+        _ = engine.release("E", at: 0.25)
+        #expect(engine.type("A", at: 0.3).swallow)
+        var time = 0.8
+        while time < 3 {
+            #expect(engine.type("A", at: time, isRepeat: true) == swallowed, "repeat at \(time)")
+            time += 0.1
+        }
+        #expect(!engine.isHoldingForAction)
+        #expect(engine.release("A", at: 3.05) == swallowed)
+        #expect(engine.type("A", at: 3.1) == .pass)
+    }
+
+    @Test func aKeyPressedDuringTheHoldAndStillDownWhenTheLimitEndsItStaysSwallowedUntilReleased() throws {
+        var engine = try holding()
+        #expect(engine.press(downArrow, at: 2.0) == swallowed)
+        #expect(repeatOfDownArrow(&engine, at: 2.5) == swallowed)
+        #expect(!engine.isHoldingForAction)
+        #expect(engine.type("H", at: 2.6) == .pass)
+        #expect(engine.handle(.keyUp(keyCode: downArrow), at: 2.7) == swallowed)
+        #expect(engine.press(downArrow, at: 2.8) == .pass)
+    }
+
+    @Test func anOptionTapRightAfterTheHoldStartsAltModeAsUsual() throws {
+        var finished = try holding()
+        finished.actionFinished(finished.heldAction?.token ?? 0)
+        _ = finished.tapOption(at: 0.4)
+        #expect(finished.isInAltMode)
+
+        var timedOut = try holding()
+        _ = timedOut.tapOption(at: 2.31)
+        #expect(timedOut.isInAltMode)
+        #expect(timedOut.heldAction == nil)
+    }
+
+    @Test func theHoldIsNotFollowedByACooldownAndDoesNotStartTheIdleTimeout() throws {
+        var engine = try holding()
+        #expect(engine.idleDeadline == nil)
+        #expect(engine.expireIfIdle(at: 5) == nil)
+        engine.actionFinished(engine.heldAction?.token ?? 0)
+        #expect(engine.type("H", at: 0.36) == .pass)
+    }
+
+    // Each firing has its own token; only that action's end releases the keys.
+
+    @Test func aLateReportFromAnEarlierActionDoesNotEndTheHoldOfANewerOne() throws {
+        var engine = try holding()
+        let first = try #require(engine.heldAction)
+        #expect(first.firedAt == 0.3)
+        // The first hold runs out with its action still going; a second sequence fires.
+        _ = engine.tapOption(at: 2.4)
+        _ = engine.type("E", at: 2.5)
+        _ = engine.release("E", at: 2.52)
+        #expect(engine.type("A", at: 2.6).swallow)
+        _ = engine.release("A", at: 2.62)
+        let second = try #require(engine.heldAction)
+        #expect(second.token != first.token)
+        engine.actionFinished(first.token)
+        #expect(engine.isHoldingForAction)
+        #expect(engine.type("X", at: 2.7) == swallowed)
+        engine.actionFinished(second.token)
+        #expect(!engine.isHoldingForAction)
+    }
+
+    @Test func onceEscOrTheLimitHasEndedTheHoldItsActionMayNoLongerPress() throws {
+        var engine = try holding()
+        let action = try #require(engine.heldAction)
+        let limit = engine.actionHoldLimit
+        #expect(ActionTiming.mayPress(action, held: engine.heldAction, now: 0.5, holdLimit: limit))
+        _ = engine.press(KeyCode.escape, at: 0.6)
+        #expect(engine.heldAction == nil)
+        #expect(!ActionTiming.mayPress(action, held: engine.heldAction, now: 0.7, holdLimit: limit))
+
+        // By time: even before any key shows the engine that the limit has passed.
+        var silent = try holding()
+        let other = try #require(silent.heldAction)
+        #expect(!ActionTiming.mayPress(other, held: silent.heldAction, now: 0.3 + limit - ActionTiming.margin, holdLimit: limit))
+        #expect(silent.type("H", at: 2.31) == .pass)
+        #expect(!ActionTiming.mayPress(other, held: silent.heldAction, now: 0.5, holdLimit: limit))
+    }
+
+    @Test func theHoldCanBeStretchedForCleaningUpButOnlyByItsOwnActionAndOnlySoFar() throws {
+        var engine = try holding()
+        let action = try #require(engine.heldAction)
+        let byAnother = engine.prolongActionHold(action.token + 1), byItsOwn = engine.prolongActionHold(action.token)
+        #expect(!byAnother)
+        #expect(byItsOwn)
+        #expect(engine.type("H", at: 3) == swallowed)
+        _ = engine.release("H", at: 3.01)
+        #expect(engine.type("H", at: 0.3 + engine.actionCleanupLimit - 0.01) == swallowed)
+        _ = engine.release("H", at: 0.3 + engine.actionCleanupLimit)
+        #expect(engine.type("H", at: 0.3 + engine.actionCleanupLimit + 0.01) == .pass)
+
+        // Not once it is over: Esc means the user wants the keyboard back.
+        var ended = try holding()
+        let token = try #require(ended.heldAction).token
+        _ = ended.press(KeyCode.escape, at: 0.5)
+        let afterEsc = ended.prolongActionHold(token)
+        #expect(!afterEsc)
+        #expect(!ended.isHoldingForAction)
     }
 
     @Test func theEventTapIsNotKeptOnByAHoldAfterLeavingExcel() throws {

@@ -1,26 +1,50 @@
 import ApplicationServices
 import Foundation
+import os
 import WinKeysCore
 
 struct AXFailure: Error {
     let message: String
+    /// Excel stopped answering after something was pressed, so what the press opened
+    /// (a dialog, a drop-down) could neither be confirmed nor closed.
+    var unsure = false
 }
 
 /// Presses things in Excel through Accessibility. Every function blocks while Excel
 /// answers, so none of this may run on the main thread of the live app.
 enum ExcelAX {
     /// Longest a single Accessibility call may wait on Excel.
-    private static let callTimeout: Float = 1.5
+    private static let callTimeout: TimeInterval = 1.5
+    /// No question asked through `read` waits on Excel past this moment (on the uptime
+    /// clock), and none is asked after it. `ActionRunner` sets it for the length of one
+    /// action, so that an action's waits all end before the key hold does.
+    static let giveUpAt = OSAllocatedUnfairLock(initialState: TimeInterval.infinity)
+
+    static var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
+    /// Whether a wait that is meant to last until `deadline` may go on.
+    static func mayWait(until deadline: TimeInterval) -> Bool {
+        now < min(deadline, giveUpAt.withLock { $0 })
+    }
 
     static func application(_ pid: pid_t) -> AXUIElement {
-        let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, callTimeout)
-        return app
+        AXUIElementCreateApplication(pid)
+    }
+
+    /// One question to Excel, with Excel's own answer code. `.cannotComplete` also when
+    /// there was no time left to ask: either way nothing is known.
+    static func read(_ element: AXUIElement, _ name: String) -> (error: AXError, value: Any?) {
+        guard let allowance = ActionTiming.callAllowance(now: now, deadline: giveUpAt.withLock { $0 }, atMost: callTimeout) else {
+            return (.cannotComplete, nil)
+        }
+        AXUIElementSetMessagingTimeout(element, Float(allowance))
+        var value: CFTypeRef?
+        let error = AXUIElementCopyAttributeValue(element, name as CFString, &value)
+        return (error, error == .success ? value : nil)
     }
 
     static func attribute(_ element: AXUIElement, _ name: String) -> Any? {
-        var value: CFTypeRef?
-        return AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success ? value : nil
+        read(element, name).value
     }
 
     static func string(_ element: AXUIElement, _ name: String) -> String? {
@@ -58,9 +82,13 @@ enum ExcelAX {
             var pid: pid_t = 0
             AXUIElementGetPid(element, &pid)
             let app = AXUIElementCreateApplication(pid)
-            AXUIElementSetMessagingTimeout(app, 0.25)
-            let deadline = Date().addingTimeInterval(3)
-            while attribute(app, "AXFrontmost") == nil, Date() < deadline { Thread.sleep(forTimeInterval: 0.02) }
+            let deadline = now + 3
+            while mayWait(until: deadline) {
+                AXUIElementSetMessagingTimeout(app, 0.25)
+                var value: CFTypeRef?
+                if AXUIElementCopyAttributeValue(app, "AXFrontmost" as CFString, &value) == .success { break }
+                Thread.sleep(forTimeInterval: 0.02)
+            }
         }
     }
 
@@ -108,61 +136,105 @@ enum ExcelAX {
         return current
     }
 
-    static func pressMenu(_ pid: pid_t, path: [String]) throws {
+    static func pressMenu(_ pid: pid_t, path: [String], gate: ActionGate) throws {
         let item = try menuItem(pid, path: path)
         guard attribute(item, "AXEnabled") as? Bool == true else {
             throw AXFailure(message: "\(path.joined(separator: " > ")) is greyed out right now")
         }
-        try perform("AXPress", on: item)
+        try gate.press("AXPress", on: item)
     }
 
     static let pressableRoles: Set<String> = ["AXButton", "AXRadioButton", "AXCheckBox"]
 
     /// Waits for a window other than the plain workbook window (a dialog or a sheet on it)
     /// to take focus and presses the named control in it.
-    static func pressInDialog(_ pid: pid_t, title: String, timeout: TimeInterval = 2) throws {
-        let deadline = Date().addingTimeInterval(timeout)
+    static func pressInDialog(_ pid: pid_t, title: String, gate: ActionGate, timeout: TimeInterval = 2) throws {
+        let deadline = now + timeout
         repeat {
-            if let dialog = openDialog(pid) {
+            if case .open(let dialog) = dialog(pid) {
                 let found = matches(title: title, roles: pressableRoles, under: dialog)
                 if !found.isEmpty {
-                    try perform("AXPress", on: only(found, "\"\(title)\" in the dialog"))
+                    try gate.press("AXPress", on: only(found, "\"\(title)\" in the dialog"))
                     return
                 }
             }
             Thread.sleep(forTimeInterval: 0.05)
-        } while Date() < deadline
+        } while mayWait(until: deadline)
         throw AXFailure(message: "No dialog with \"\(title)\" appeared")
     }
 
-    /// The dialog or sheet that has keyboard focus in Excel, if any.
-    static func openDialog(_ pid: pid_t) -> AXUIElement? {
-        guard let window = focusedWindow(pid) else { return nil }
-        if string(window, "AXSubrole") != "AXStandardWindow" { return window }
-        return children(window).first { string($0, "AXRole") == "AXSheet" }
+    enum DialogReading {
+        case open(AXUIElement)
+        case none
+        /// Excel did not answer. This is never the same as "no dialog": a press Excel has
+        /// not got round to yet may still open one.
+        case unknown
+    }
+
+    /// The dialog or sheet that has keyboard focus in Excel, if Excel says so.
+    static func dialog(_ pid: pid_t) -> DialogReading {
+        let focused = read(application(pid), "AXFocusedWindow")
+        if focused.error == .noValue { return .none }
+        guard focused.error == .success, let window = element(focused.value) else { return .unknown }
+        let subrole = read(window, "AXSubrole")
+        switch subrole.error {
+        case .success: if subrole.value as? String != "AXStandardWindow" { return .open(window) }
+        case .noValue, .attributeUnsupported: return .open(window)
+        default: return .unknown
+        }
+        let inside = read(window, "AXChildren")
+        guard inside.error == .success, let inside = inside.value as? [AXUIElement] else { return .unknown }
+        for child in inside {
+            let role = read(child, "AXRole")
+            guard role.error == .success else { return .unknown }
+            if role.value as? String == "AXSheet" { return .open(child) }
+        }
+        return .none
+    }
+
+    enum Dismissal: Equatable {
+        /// Excel said twice in a row that no dialog is open. `sawDialog`: one was open and was cancelled.
+        case gone(sawDialog: Bool)
+        case stillOpen
+        /// Excel never answered: a dialog may be open, or may still open.
+        case unknown
     }
 
     /// Closes the dialog that has the focus by its Cancel button (or its close button, or
-    /// the cancel action), and says whether no dialog is open afterwards.
-    static func dismissDialog(_ pid: pid_t) -> Bool {
-        for _ in 0..<3 {
-            guard let dialog = openDialog(pid) else { return true }
-            if let cancel = find(title: "Cancel", roles: ["AXButton"], under: dialog) {
-                try? perform("AXPress", on: cancel)
-            } else if let close = element(attribute(dialog, "AXCloseButton")) {
-                try? perform("AXPress", on: close)
-            } else {
-                try? perform("AXCancel", on: dialog)
+    /// the cancel action) and keeps at it until `deadline`: "no answer from Excel" is not
+    /// taken for "no dialog".
+    static func dismissDialog(_ pid: pid_t, until deadline: TimeInterval) -> Dismissal {
+        var sawDialog = false, answeredNone = 0, last = Dismissal.unknown
+        while mayWait(until: deadline) {
+            switch dialog(pid) {
+            case .none:
+                answeredNone += 1
+                if answeredNone == 2 { return .gone(sawDialog: sawDialog) }
+                Thread.sleep(forTimeInterval: 0.1)
+            case .unknown:
+                answeredNone = 0
+                last = .unknown
+                Thread.sleep(forTimeInterval: 0.05)
+            case .open(let dialog):
+                answeredNone = 0
+                sawDialog = true
+                last = .stillOpen
+                if let cancel = find(title: "Cancel", roles: ["AXButton"], under: dialog) {
+                    try? perform("AXPress", on: cancel)
+                } else if let close = element(attribute(dialog, "AXCloseButton")) {
+                    try? perform("AXPress", on: close)
+                } else {
+                    try? perform("AXCancel", on: dialog)
+                }
+                Thread.sleep(forTimeInterval: 0.15)
             }
-            let deadline = Date().addingTimeInterval(1)
-            while openDialog(pid) != nil, Date() < deadline { Thread.sleep(forTimeInterval: 0.05) }
         }
-        return openDialog(pid) == nil
+        return last
     }
 
     /// Shows the named ribbon tab in the focused workbook window and returns the ribbon.
     @discardableResult
-    static func selectRibbonTab(_ pid: pid_t, tab: String) throws -> AXUIElement {
+    static func selectRibbonTab(_ pid: pid_t, tab: String, gate: ActionGate? = nil) throws -> AXUIElement {
         guard let window = focusedWindow(pid), string(window, "AXSubrole") == "AXStandardWindow" else {
             throw AXFailure(message: "No workbook window has the focus")
         }
@@ -172,16 +244,33 @@ enum ExcelAX {
         let tabButton = try only(
             children(ribbon).filter { string($0, "AXRole") == "AXRadioButton" && string($0, "AXTitle") == tab }, "ribbon tab \"\(tab)\"")
         if (attribute(tabButton, "AXValue") as? NSNumber)?.intValue != 1 {
-            try perform("AXPress", on: tabButton)
+            if let gate {
+                // Showing a tab changes nothing in the workbook: it does not count as the command's press.
+                try gate.press("AXPress", on: tabButton, isTheCommand: false)
+            } else {
+                try perform("AXPress", on: tabButton)
+            }
         }
         return ribbon
     }
 
-    static func pressRibbon(_ pid: pid_t, tab: String, control: String, role: String?, use: RibbonUse) throws {
-        let ribbon = try selectRibbonTab(pid, tab: tab)
+    /// What a drop-down button holds right now. `answered` false: Excel did not say.
+    private static func menu(in button: AXUIElement) -> (menu: AXUIElement?, answered: Bool) {
+        let inside = read(button, "AXChildren")
+        guard inside.error == .success || inside.error == .noValue else { return (nil, false) }
+        for child in inside.value as? [AXUIElement] ?? [] {
+            let role = read(child, "AXRole")
+            guard role.error == .success else { return (nil, false) }
+            if role.value as? String == "AXMenu" { return (child, true) }
+        }
+        return (nil, true)
+    }
+
+    static func pressRibbon(_ pid: pid_t, tab: String, control: String, role: String?, use: RibbonUse, gate: ActionGate) throws {
+        let ribbon = try selectRibbonTab(pid, tab: tab, gate: gate)
 
         let roles: Set<String> = role.map { [$0] } ?? pressableRoles.union(["AXMenuButton"])
-        let deadline = Date().addingTimeInterval(1.5)
+        let deadline = now + 1.5
         var found: [AXUIElement] = []
         repeat {
             // Only the commands of the wanted tab: the area is swapped a moment after the tab press.
@@ -190,7 +279,7 @@ enum ExcelAX {
             }
             found = commands.flatMap { matches(title: control, roles: roles, under: $0, maxDepth: 3) }
             if found.isEmpty { Thread.sleep(forTimeInterval: 0.05) }
-        } while found.isEmpty && Date() < deadline
+        } while found.isEmpty && mayWait(until: deadline)
         guard !found.isEmpty else {
             throw AXFailure(message: "The \(tab) tab shows no \"\(control)\" control (is the ribbon collapsed or the window narrow?)")
         }
@@ -200,25 +289,42 @@ enum ExcelAX {
         }
         switch use {
         case .press:
-            try perform("AXPress", on: target)
+            try gate.press("AXPress", on: target)
         case .openMenu:
-            try perform("AXShowMenu", on: target)
+            try gate.press("AXShowMenu", on: target)
         case .chooseItem(let title):
-            try perform("AXShowMenu", on: target)
+            try gate.press("AXShowMenu", on: target)
             // The open drop-down appears as a menu inside its button.
-            var menu: AXUIElement?
-            let menuDeadline = Date().addingTimeInterval(1.5)
-            repeat {
-                menu = children(target).first { string($0, "AXRole") == "AXMenu" }
-                if menu == nil { Thread.sleep(forTimeInterval: 0.03) }
-            } while menu == nil && Date() < menuDeadline
-            guard let menu else { throw AXFailure(message: "The \"\(control)\" drop-down did not open") }
+            var reading = menu(in: target)
+            let menuDeadline = now + 1.5
+            while reading.menu == nil, mayWait(until: menuDeadline) {
+                Thread.sleep(forTimeInterval: 0.03)
+                reading = menu(in: target)
+            }
+            guard let menu = reading.menu else {
+                if reading.answered { throw AXFailure(message: "The \"\(control)\" drop-down did not open") }
+                // Excel has the press but has not answered since: the drop-down may open
+                // any moment, and keys typed into an open drop-down choose from it.
+                gate.beginCleanup()
+                var saidNoMenu = 0
+                while mayWait(until: gate.cleanupDeadline) {
+                    let late = Self.menu(in: target)
+                    if let opened = late.menu {
+                        try? perform("AXCancel", on: opened)
+                        throw AXFailure(message: "The \"\(control)\" drop-down opened too late and was closed again")
+                    }
+                    saidNoMenu = late.answered ? saidNoMenu + 1 : 0
+                    if saidNoMenu == 2 { throw AXFailure(message: "The \"\(control)\" drop-down did not open") }
+                    Thread.sleep(forTimeInterval: 0.1)
+                }
+                throw AXFailure(message: "Excel stopped answering after the \"\(control)\" drop-down was asked for; it may be open", unsure: true)
+            }
             do {
                 let item = try only(children(menu).filter { string($0, "AXTitle") == title }, "\"\(title)\" in the \"\(control)\" drop-down")
                 guard attribute(item, "AXEnabled") as? Bool == true else {
                     throw AXFailure(message: "\"\(title)\" in the \"\(control)\" drop-down is greyed out right now")
                 }
-                try perform("AXPress", on: item)
+                try gate.press("AXPress", on: item)
             } catch {
                 // Never leave a drop-down open behind a failed action.
                 try? perform("AXCancel", on: menu)
@@ -245,16 +351,20 @@ enum ExcelAX {
     /// Reads the ribbon's tabs with their frames and, when `tab` is given, shows that tab
     /// (as typing its letter does on Windows) and reads its controls, for the KeyTip badges.
     /// Every call to Excel made here draws on the one time allowance; nil when the ribbon
-    /// cannot be read within it. `stillWanted` is asked right before the tab is pressed:
-    /// a reading nobody is waiting for any more must not change what Excel shows.
+    /// cannot be read within it. `stillWanted` is asked before every question to Excel and
+    /// right before the tab is pressed: a reading nobody is waiting for any more stops at
+    /// once and must not change what Excel shows. It has to answer without waiting on anything.
     static func ribbonSnapshot(
         _ pid: pid_t, showing tab: String?, within allowance: TimeInterval, stillWanted: () -> Bool = { true }
     ) -> RibbonSnapshot? {
         let deadline = Date().addingTimeInterval(allowance)
         func read(_ element: AXUIElement, _ names: [String]) -> [Any]? {
+            // A question to Excel cannot be taken back once asked, so a reading that has
+            // been superseded stops before its next one, and no single one may take long.
+            guard stillWanted() else { return nil }
             let left = deadline.timeIntervalSinceNow
             guard left > 0.01 else { return nil }
-            AXUIElementSetMessagingTimeout(element, Float(left))
+            AXUIElementSetMessagingTimeout(element, Float(min(left, HintTiming.longestSingleRead)))
             var values: CFArray?
             guard AXUIElementCopyMultipleAttributeValues(element, names as CFArray, [], &values) == .success,
                   let values = values as? [Any], values.count == names.count else { return nil }
@@ -290,10 +400,13 @@ enum ExcelAX {
                 if (childFacts[5] as? NSNumber)?.intValue == 1 {
                     wantedTabIsShowing = true
                 } else {
-                    guard stillWanted(), let now = read(app, ["AXFrontmost"]), now[0] as? Bool == true else { return nil }
+                    guard let front = read(app, ["AXFrontmost"]), front[0] as? Bool == true else { return nil }
                     let left = deadline.timeIntervalSinceNow
                     guard left > 0.05 else { return nil }
-                    AXUIElementSetMessagingTimeout(child, Float(min(0.3, left)))
+                    AXUIElementSetMessagingTimeout(child, Float(min(HintTiming.longestSingleRead, left)))
+                    // Asked last, with nothing that waits on Excel between the answer and the
+                    // press: a reading superseded during the question above must not flip the ribbon.
+                    guard stillWanted() else { return nil }
                     AXUIElementPerformAction(child, "AXPress" as CFString)
                 }
             } else if role == "AXScrollArea", (childFacts[2] as? String ?? "").hasPrefix((tab ?? "") + " Tab") {
@@ -306,7 +419,7 @@ enum ExcelAX {
 
         // After a tab press the commands area is replaced; wait until it is the right one.
         while !wantedTabIsShowing {
-            guard deadline.timeIntervalSinceNow > 0.05 else { return nil }
+            guard stillWanted(), deadline.timeIntervalSinceNow > 0.05 else { return nil }
             Thread.sleep(forTimeInterval: 0.04)
             guard let children = read(ribbon, ["AXChildren"]) else { return nil }
             areas = []
@@ -352,8 +465,8 @@ enum ExcelAX {
     /// offers nothing to undo.
     static func pressUndo(_ pid: pid_t) throws -> String {
         // Excel updates the Edit menu a moment after a change; give it that moment.
-        let deadline = Date().addingTimeInterval(1)
-        while undoMenuTitle(pid)?.hasPrefix("Undo") != true, Date() < deadline { Thread.sleep(forTimeInterval: 0.1) }
+        let deadline = now + 1
+        while undoMenuTitle(pid)?.hasPrefix("Undo") != true, mayWait(until: deadline) { Thread.sleep(forTimeInterval: 0.1) }
         guard let item = undoItem(pid), let title = string(item, "AXTitle") else {
             throw AXFailure(message: "the Edit menu could not be read")
         }

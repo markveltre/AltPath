@@ -193,11 +193,12 @@ extension KeySequence {
         enabled && action.route?.runsAction == true
     }
 
-    /// Identifies exactly what this entry does: its keys and every field of its action
-    /// (for a built-in, the script behind the name too). A self-test result only counts
-    /// for the entry it was earned by, so any edit to the action changes this.
-    public var fingerprint: String {
-        var parts = ["keys=" + keys.joined(separator: " "), "type=" + action.type]
+    /// Identifies exactly what a self-test pass was earned by: this entry's keys and every
+    /// field of its action (for a built-in, the script behind the name too), the check
+    /// that tried it out (`check`: that check's own signature) and the version of the code
+    /// that runs actions (`runner`). Change any of them and the pass no longer counts.
+    public func fingerprint(check: String, runner: String) -> String {
+        var parts = ["keys=" + keys.joined(separator: " "), "type=" + action.type, "check=" + check, "runner=" + runner]
         func add(_ field: String, _ values: [String]?) {
             if let values { parts.append(field + "=" + values.joined(separator: "\u{1F}")) }
         }
@@ -220,14 +221,32 @@ public struct SelfTestResults: Codable, Equatable, Sendable {
     public struct Record: Codable, Equatable, Sendable {
         public var keys: String
         public var fingerprint: String
+        /// The signature of the check and the version of the action-running code the
+        /// result was earned with, as they went into the fingerprint.
+        public var check: String
+        public var runner: String
         public var result: String
         public var detail: String
 
-        public init(keys: String, fingerprint: String, result: String, detail: String) {
+        public init(keys: String, fingerprint: String, check: String, runner: String, result: String, detail: String) {
             self.keys = keys
             self.fingerprint = fingerprint
+            self.check = check
+            self.runner = runner
             self.result = result
             self.detail = detail
+        }
+
+        /// A file written before checks and the runner were part of the fingerprint still
+        /// loads; none of its records can match anything.
+        public init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            keys = try values.decode(String.self, forKey: .keys)
+            fingerprint = try values.decode(String.self, forKey: .fingerprint)
+            check = try values.decodeIfPresent(String.self, forKey: .check) ?? ""
+            runner = try values.decodeIfPresent(String.self, forKey: .runner) ?? ""
+            result = try values.decode(String.self, forKey: .result)
+            detail = try values.decode(String.self, forKey: .detail)
         }
     }
 
@@ -242,14 +261,15 @@ public struct SelfTestResults: Codable, Equatable, Sendable {
         self.notes = notes
     }
 
-    /// The record earned by this entry as it is now, if there is one.
-    public func record(for sequence: KeySequence) -> Record? {
-        let keys = sequence.keys.joined(separator: " "), fingerprint = sequence.fingerprint
+    /// The record earned by this entry as it is now, with the check and the runner as
+    /// they are now, if there is one.
+    public func record(for sequence: KeySequence, check: String, runner: String) -> Record? {
+        let keys = sequence.keys.joined(separator: " "), fingerprint = sequence.fingerprint(check: check, runner: runner)
         return records.first { $0.keys == keys && $0.fingerprint == fingerprint }
     }
 
-    public func passes(_ sequence: KeySequence) -> Bool {
-        let result = record(for: sequence)?.result
+    public func passes(_ sequence: KeySequence, check: String, runner: String) -> Bool {
+        let result = record(for: sequence, check: check, runner: runner)?.result
         return result == Self.passed || result == Self.dialogVerified
     }
 }
@@ -294,10 +314,12 @@ public struct SequenceTable: Sendable {
     public static let untestedReason = "No passing self-test result for this action as it is now written"
 
     /// The table the app actually uses: an entry stays on only if the self-test passed
-    /// exactly this entry. Everything else is recognised but never run.
-    public func gated(by results: SelfTestResults?) -> SequenceTable {
+    /// exactly this entry, with the check as it is now written (`check` gives its
+    /// signature) and the action-running code at its current version (`runner`).
+    /// Everything else is recognised but never run.
+    public func gated(by results: SelfTestResults?, runner: String, check: (KeySequence) -> String) -> SequenceTable {
         SequenceTable(unchecked: sequences.map { sequence in
-            guard sequence.enabled, results?.passes(sequence) != true else { return sequence }
+            guard sequence.enabled, results?.passes(sequence, check: check(sequence), runner: runner) != true else { return sequence }
             return KeySequence(
                 keys: sequence.keys, name: sequence.name, action: sequence.action, enabled: false,
                 reason: Self.untestedReason, tips: sequence.tips)

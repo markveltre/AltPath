@@ -29,7 +29,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private let log = Logger(subsystem: "local.WinKeysForExcel", category: "app")
     private let tap = KeyboardTap()
-    private var engine = AltModeEngine(table: .empty)
+    private var engine = AltModeEngine(table: .empty) {
+        didSet {
+            let held = engine.heldAction
+            heldAction.withLock { $0 = held }
+        }
+    }
+    /// The engine's `heldAction`, readable from the thread an action runs on: a running
+    /// action asks before every press whether the keys are still being held back for it.
+    private let heldAction = OSAllocatedUnfairLock<HeldAction?>(initialState: nil)
     private var userPaused = false
     private var status: AppStatus?
     private var excelPID: pid_t?
@@ -42,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let excelQueue = DispatchQueue(label: "local.WinKeysForExcel.excel")
     /// Counts hint changes. A ribbon reading asked for under an older count is no longer
     /// wanted: it must not switch a tab and its answer is dropped. Read off the main thread.
-    private let hintTicket = OSAllocatedUnfairLock(initialState: 0)
+    private let hintTicket = RequestTicket()
     private var actionRunning = false
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -166,6 +174,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// callback, so the hint panel and the action are only scheduled here, never done here.
     private func report(_ event: AltEvent?) {
         guard let event else { return }
+        // At once, not when the main queue gets to it: a ribbon reading under way for the
+        // hints just replaced must stop before its next question to Excel.
+        hintTicket.advance()
 
         idleTimer?.invalidate()
         idleTimer = nil
@@ -198,10 +209,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
             }
         case .fired(let sequence):
+            let held = engine.heldAction
             DispatchQueue.main.async {
                 self.hideKeyTips()
                 self.hints.flash(sequence.firedMessage, for: 1.2, excelPID: excelPID)
-                self.run(sequence)
+                self.run(sequence, held: held)
             }
         }
     }
@@ -218,10 +230,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let tab = typed.first.flatMap { table.tipAnchor(for: [$0])?.tab }
         guard let excelPID, tab != nil || items.contains(where: { table.tipAnchor(for: typed + [$0.key]) != nil }) else { return }
 
-        let ticket = hintTicket, generation = hintTicket.withLock { $0 }
+        // Every later hint change, a fired sequence, Pause and Excel leaving the front all
+        // advance the ticket, so "still wanted" covers each of them without asking Excel.
+        let ticket = hintTicket, number = hintTicket.advance()
         excelQueue.async {
-            let stillWanted = { ticket.withLock { $0 } == generation }
-            let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: 0.7, stillWanted: stillWanted)
+            let stillWanted = { ticket.isCurrent(number) }
+            let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: HintTiming.ribbonReadAllowance, stillWanted: stillWanted)
             DispatchQueue.main.async {
                 guard stillWanted(), let snapshot else { return }
                 let placed = KeyTipLayout.place(
@@ -239,7 +253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Also cancels any ribbon reading still waiting or under way.
     private func hideKeyTips() {
-        hintTicket.withLock { $0 += 1 }
+        hintTicket.advance()
         keyTips.hide()
     }
 
@@ -247,46 +261,66 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         report(engine.expireIfIdle(at: ProcessInfo.processInfo.systemUptime))
     }
 
-    /// The engine swallows fresh key presses from the moment an enabled sequence fires
-    /// until `engine.actionFinished()`; every way out of here has to call it.
-    private func run(_ sequence: KeySequence) {
+    /// The engine swallows key presses from the moment an enabled sequence fires until
+    /// `engine.actionFinished` is called for that firing; every way out of here calls it.
+    private func run(_ sequence: KeySequence, held: HeldAction?) {
         let keys = sequence.keys.joined(separator: " ")
-        guard sequence.enabled, let route = sequence.action.route else {
-            engine.actionFinished()
-            log.notice("Matched Alt \(keys, privacy: .public) (\(sequence.name, privacy: .public)): disabled, nothing done")
-            return
+        func finish() {
+            if let held { engine.actionFinished(held.token) }
         }
-        guard let excelPID else {
-            engine.actionFinished()
-            log.notice("Alt \(keys, privacy: .public): Excel is no longer in front, nothing done")
-            return
-        }
-        // Never queue a second action behind a slow one: it would run late, on whatever
-        // is selected by then.
-        guard !actionRunning else {
-            engine.actionFinished()
-            log.notice("Alt \(keys, privacy: .public): the previous action is still running, nothing done")
-            hints.flash("Excel is still busy: not run", for: 1.5, excelPID: excelPID)
+        let decision = FireDecision.decide(
+            runsAction: sequence.runsAction && held != nil, excelInFront: excelPID != nil, actionRunning: actionRunning)
+        guard decision == .run, let route = sequence.action.route, let excelPID, let held else {
+            finish()
+            switch decision {
+            case .excelNotInFront:
+                log.notice("Alt \(keys, privacy: .public): Excel is no longer in front, nothing done")
+            case .excelBusy:
+                log.notice("Alt \(keys, privacy: .public): the previous action is still running, nothing done")
+                hints.flash("Excel is still busy: not run", for: 1.5, excelPID: excelPID)
+            case .nothingToRun, .run:
+                log.notice("Matched Alt \(keys, privacy: .public) (\(sequence.name, privacy: .public)): disabled, nothing done")
+            }
             return
         }
         actionRunning = true
-        let name = sequence.name
+        let name = sequence.name, heldAction = heldAction
+        let holdLimit = engine.actionHoldLimit, cleanupLimit = engine.actionCleanupLimit
         excelQueue.async {
             let started = Date()
-            let outcome = ActionRunner.perform(route, excelPID: excelPID)
+            let gate = ActionGate(
+                deadline: ActionTiming.pressDeadline(firedAt: held.firedAt, holdLimit: holdLimit),
+                cleanupDeadline: ActionTiming.cleanupDeadline(firedAt: held.firedAt, cleanupLimit: cleanupLimit),
+                stillWanted: {
+                    ActionTiming.mayPress(held, held: heldAction.withLock { $0 }, now: ProcessInfo.processInfo.systemUptime, holdLimit: holdLimit)
+                },
+                cleanupBegins: {
+                    DispatchQueue.main.async { _ = self.engine.prolongActionHold(held.token) }
+                })
+            let outcome = ActionRunner.perform(route, excelPID: excelPID, gate: gate)
             DispatchQueue.main.async {
                 self.actionRunning = false
-                self.engine.actionFinished()
+                self.engine.actionFinished(held.token)
                 let took = String(format: "%.2f", Date().timeIntervalSince(started))
+                let trouble: ActionTrouble
                 switch outcome {
                 case .done:
                     self.log.notice("Alt \(keys, privacy: .public) (\(name, privacy: .public)) ran via \(route.summary, privacy: .public) in \(took, privacy: .public) s")
+                    return
+                case .notRun(let why):
+                    self.log.error("Alt \(keys, privacy: .public) (\(name, privacy: .public)) was not run (\(took, privacy: .public) s): \(why, privacy: .public)")
+                    trouble = .notRun
                 case .failed(let why):
                     self.log.error("Alt \(keys, privacy: .public) (\(name, privacy: .public)) failed after \(took, privacy: .public) s: \(why, privacy: .public)")
-                    // Not over the hints of an Alt mode started since, and not over another app.
-                    if !self.engine.isInAltMode, self.excelPID == excelPID {
-                        self.hints.flash("Did not work: \(name)", for: 2, excelPID: excelPID)
-                    }
+                    trouble = .failed
+                case .unsure(let why):
+                    self.log.error("Alt \(keys, privacy: .public) (\(name, privacy: .public)) may have left something open after \(took, privacy: .public) s: \(why, privacy: .public)")
+                    trouble = .unsure
+                }
+                if let text = ActionNotice.text(
+                    for: trouble, name: name, paused: self.userPaused, inAltMode: self.engine.isInAltMode,
+                    sameExcelStillInFront: self.excelPID == excelPID) {
+                    self.hints.flash(text, for: ActionNotice.duration(for: trouble), excelPID: excelPID)
                 }
             }
         }
@@ -301,7 +335,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let results = Bundle.main.url(forResource: "selftest-results", withExtension: "json")
                 .flatMap { try? Data(contentsOf: $0) }
                 .flatMap { try? JSONDecoder().decode(SelfTestResults.self, from: $0) }
-            let table = try SequenceTable(jsonData: Data(contentsOf: url)).gated(by: results)
+            let table = try SequenceTable(jsonData: Data(contentsOf: url))
+                .gated(by: results, runner: ActionRunner.version, check: Check.signature)
             engine.table = table
             let on = table.sequences.count(where: \.enabled)
             let untested = table.sequences.count { $0.reason == SequenceTable.untestedReason }

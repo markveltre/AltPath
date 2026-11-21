@@ -101,7 +101,9 @@ final class HintPanel {
 
         let size = stack.fittingSize
         let area = excelPID.flatMap(Self.frontWindowFrame) ?? NSScreen.main?.visibleFrame ?? .zero
-        let screen = NSScreen.screens.first { $0.frame.intersects(area) }?.visibleFrame ?? area
+        let screens = NSScreen.screens
+        let home = HintPlacement.screen(for: area, among: screens.map(\.frame))
+        let screen = screens.first { $0.frame == home }?.visibleFrame ?? area
         var origin = NSPoint(x: area.midX - size.width / 2, y: area.minY + 56)
         origin.x = min(max(origin.x, screen.minX + 8), screen.maxX - size.width - 8)
         origin.y = min(max(origin.y, screen.minY + 8), screen.maxY - size.height - 8)
