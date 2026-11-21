@@ -332,6 +332,10 @@ public struct SequenceTable: Sendable {
         self.groups = groups
     }
 
+    /// Ribbon tabs whose Windows KeyTip has two letters (Draw is "JI"); only these may
+    /// follow an empty first tip.
+    public static let twoLetterTabs: Set<String> = ["Draw", "Automate", "Developer", "Help"]
+
     public static let untestedReason = "No passing self-test result for this action as it is now written"
 
     /// The table the app actually uses: an entry stays on only if the self-test passed
@@ -364,7 +368,9 @@ public struct SequenceTable: Sendable {
             guard let route = a.action.route, !(a.enabled && route == .unavailable) else {
                 throw SequenceFileError.badAction(name: a.name)
             }
-            guard a.tips.count <= a.keys.count, a.tips.allSatisfy(\.isEmpty) || a.tips.first?.isEmpty == false else {
+            // The first tip names the tab: tips[0], or tips[1] after "" for a two-letter tab KeyTip ("JI").
+            let tabNamed = a.tips.first?.isEmpty == false || (a.tips.count > 1 && a.tips[0].isEmpty && Self.twoLetterTabs.contains(a.tips[1]))
+            guard a.tips.count <= a.keys.count, a.tips.allSatisfy(\.isEmpty) || tabNamed else {
                 throw SequenceFileError.badTips(name: a.name)
             }
         }

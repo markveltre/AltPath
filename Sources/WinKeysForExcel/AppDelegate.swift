@@ -234,7 +234,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hints.show(typed: typed, items: items, excelPID: excelPID)
         // After a tab's letter Excel shows that tab, as on Windows, whether or not any of
         // its next keys has a badge; deeper keys are only matched against that same tab.
-        let tab = typed.first.flatMap { table.tipAnchor(for: [$0])?.tab }
+        let tab = table.tab(after: typed)
         // Keys that end on a drop-down open it, as on Windows, and its items get the badges.
         let wanted = table.dropDown(after: typed)
         let dropDown = dropDown

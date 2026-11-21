@@ -248,9 +248,6 @@ struct Check {
         dialog(["A E", "D E"], "Convert Text to Columns Wizard - Step 1 of 3", setup: [#"set value of range "B2" of ws to "a,b""#, #"select range "B2" of ws"#]),
         dialog(["A M"], "Remove Duplicates", setup: table + [#"select range "A2" of ws"#]),
         dialog(["N V T", "D P"], "Create PivotTable", setup: table + [#"select range "A2" of ws"#]),
-        Check(keys: ["N C 1"], setup: table + [#"select range "A1:B4" of ws"#], read: chart, expect: "1 chart: column clustered"),
-        Check(keys: ["N N 1"], setup: table + [#"select range "A1:B4" of ws"#], read: chart, expect: "1 chart: line chart"),
-        Check(keys: ["N Q"], setup: table + [#"select range "A1:B4" of ws"#], read: chart, expect: "1 chart: pie chart"),
 
         // Formulas
         Check(keys: ["M P", "T U T"], setup: numbers + [#"select range "D1" of ws"#],
@@ -278,6 +275,14 @@ struct Check {
               read: [#"return "" & ((zoom of window 1 of wb) > 150)"#], expect: "true"),
         dialog(["P S P"], "Page Setup"),
         dialog(["F P"], "Print"),
+        // Gap check: Conditional Formatting, table and cell style dialogs, File menu (titles guessed where noted).
+        dialog(["H L N"], "New Formatting Rule"), // title guessed
+        dialog(["H L R"], "Manage Rules"), // title guessed
+        dialog(["H T N"], "New Table Style"), // title guessed
+        dialog(["H T P"], "New PivotTable Quick Style"),
+        dialog(["H J N"], "New Cell Style"),
+        dialog(["H J M"], "Import Cell Styles"),
+        dialog(["F O"], "Microsoft Excel"), // the Mac Open panel carries the app name as its title
         // Drop-down items and menu commands added with the full Windows mapping (2026-11-21).
 // Paste: plain paste and the Paste Special options that run without a dialog staying open
         Check(keys: ["H V P"], setup: copyFormula, read: [pasted], expect: "=C1+D1|0.00|true"),

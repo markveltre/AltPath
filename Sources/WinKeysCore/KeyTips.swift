@@ -41,11 +41,15 @@ extension SequenceTable {
         guard let level = path.indices.last else { return nil }
         for sequence in sequences where sequence.keys.starts(with: path) && sequence.tips.count > level && !sequence.tips[level].isEmpty {
             let tip = sequence.tips[level]
-            if level == 0 { return .tab(tip) }
+            // The tab is the first tip given: tips[0], or tips[1] for a two-letter tab
+            // KeyTip such as Windows' "JI" for Draw.
+            guard let tabLevel = sequence.tips.firstIndex(where: { !$0.isEmpty }) else { continue }
+            if level == tabLevel { return .tab(tip) }
+            let tab = sequence.tips[tabLevel]
             let parts = tip.split(separator: ":", maxSplits: 1).map(String.init)
             return parts.count == 2 && parts[0].hasPrefix("AX")
-                ? .control(tab: sequence.tips[0], title: parts[1], role: parts[0])
-                : .control(tab: sequence.tips[0], title: tip, role: nil)
+                ? .control(tab: tab, title: parts[1], role: parts[0])
+                : .control(tab: tab, title: tip, role: nil)
         }
         return nil
     }
@@ -54,7 +58,7 @@ extension SequenceTable {
     /// "F" is in Windows' "FP" for Format Painter): it has no badge of its own, and a
     /// sequence going on from it names a ribbon home for a later key.
     public func isJoined(_ path: [String]) -> Bool {
-        guard let level = path.indices.last, level > 0, tipAnchor(for: path) == nil else { return false }
+        guard let level = path.indices.last, tipAnchor(for: path) == nil else { return false }
         return sequences.contains { sequence in
             sequence.keys.starts(with: path) && sequence.tips.count > level + 1 && sequence.tips[level] == ""
                 && sequence.tips[(level + 1)...].contains { !$0.isEmpty }
@@ -82,6 +86,14 @@ extension SequenceTable {
             return nextKeys(after: path).flatMap { targets(path + [$0], label + $0, depth: depth + 1) }
         }
         return targets(typed + [key], pendingLetters(typed) + key, depth: 0)
+    }
+
+    /// The ribbon tab the keys typed so far have shown, if any.
+    public func tab(after typed: [String]) -> String? {
+        for end in typed.indices {
+            if case .tab(let name)? = tipAnchor(for: Array(typed[...end])) { return name }
+        }
+        return nil
     }
 
     /// The ribbon drop-down whose items the next keys choose, when the keys typed so far

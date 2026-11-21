@@ -178,4 +178,25 @@ private func sequence(_ keys: String, tips: [String] = [], enabled: Bool = true)
         let sheet = KeyTipLayout.place(items: table.hints(after: ["P"]), after: ["P"], table: table, elements: checkboxes, visible: window)
         #expect(sheet.badges == [KeyTipBadge(key: "VG", isOff: false, anchor: CGPoint(x: 620, y: 136))])
     }
+
+    @Test func aTwoLetterTabKeyTipIsBadgedOnItsTab() throws {
+        let table = try SequenceTable(sequences: [
+            KeySequence(keys: ["J", "I", "D"], name: "draw", action: SequenceAction(type: "log"), enabled: true,
+                        tips: ["", "Draw", "AXCheckBox:Draw"]),
+            KeySequence(keys: ["H", "1"], name: "bold", action: SequenceAction(type: "log"), enabled: true, tips: ["Home", "Bold"]),
+        ])
+        let tabs = [
+            RibbonElement(title: "Draw", role: "AXRadioButton", frame: CGRect(x: 120, y: 73, width: 50, height: 26), isTab: true),
+            RibbonElement(title: "Home", role: "AXRadioButton", frame: CGRect(x: 7, y: 73, width: 62, height: 26), isTab: true),
+        ]
+        let window = CGRect(x: 0, y: 0, width: 1400, height: 900)
+        let top = KeyTipLayout.place(items: table.hints(after: []), after: [], table: table, elements: tabs, visible: window)
+        #expect(Set(top.badges.map(\.key)) == ["JI", "H"])
+        #expect(table.tab(after: ["J", "I"]) == "Draw")
+        #expect(table.tab(after: ["J"]) == nil)
+        #expect(table.tipAnchor(for: ["J", "I", "D"]) == .control(tab: "Draw", title: "Draw", role: "AXCheckBox"))
+        let draw = [RibbonElement(title: "Draw", role: "AXCheckBox", frame: CGRect(x: 20, y: 110, width: 40, height: 60), tab: "Draw")]
+        let inside = KeyTipLayout.place(items: table.hints(after: ["J", "I"]), after: ["J", "I"], table: table, elements: draw, visible: window)
+        #expect(inside.badges.map(\.key) == ["D"])
+    }
 }

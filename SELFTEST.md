@@ -1,14 +1,14 @@
 # Self-test results
 
-Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 4:41 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
+Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 4:52 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
 Every action was run through the same code the keyboard uses, on a scratch workbook the test created itself. This page is written from `Resources/selftest-results.json`, the file the app itself consults: a sequence is only switched on if that file holds a pass for the entry exactly as it is written in `sequences.json`.
 
 - Open workbooks before: Book1
-- Scratch workbook created by the test: Book3
+- Scratch workbook created by the test: Book5
 - Open workbooks after: Book1
 - The scratch workbook was closed without saving and the list of open workbooks is unchanged.
 - Hint panel and KeyTip overlay: OK: panel shown=true, overlay shown=true with 42 badges, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, a hint window became key or the app became active=false, flash hid itself=true
-- Totals: 7 FAIL, 68 dialog verified, 104 located, 49 not run, 133 pass, 12 unverified
+- Totals: 7 FAIL, 75 dialog verified, 112 located, 79 not run, 130 pass, 12 unverified
 
 What the results mean: **pass** = the effect was read back from the scratch workbook, was right, was not there before the action, and (for everything Excel can undo) Edit > Undo put the sheet back as it was. **dialog verified** = the expected dialog, menu or edit box opened and was closed again without changing anything. **unverified** = the action ran without an error and changed no cell, but Excel offers no way to read its effect back. **FAIL**, **unverified** and **not run** = the sequence stays switched off.
 
@@ -96,9 +96,6 @@ What the results mean: **pass** = the effect was read back from the scratch work
 | M N | Name Manager | Menu bar | dialog verified | "Name Manager" opened |
 | M M D | Define name dialog | Menu bar | dialog verified | "New Name" opened |
 | N V T | PivotTable dialog | Menu bar | dialog verified | "Create PivotTable" opened |
-| N C 1 | Insert column chart (the first kind) | Menu bar | pass | read back "1 chart: column clustered" (before: "no chart"); "Undo Insert Chart" put the sheet back |
-| N N 1 | Insert line chart (the first kind) | Menu bar | pass | read back "1 chart: line chart" (before: "no chart"); "Undo Insert Chart" put the sheet back |
-| N Q | Insert pie chart (the first kind) | Menu bar | pass | read back "1 chart: pie chart" (before: "no chart"); "Undo Insert Chart" put the sheet back |
 | W F F | Freeze panes on/off | Built-in view command | pass | on: read back "true21" (before: "false00"); a view setting: not on Excel's undo list (nor is it on Windows); off: read back "false" (before: "true"); a view setting: not on Excel's undo list (nor is it on Windows) |
 | W F R | Freeze top row | Built-in view command | pass | read back "true10" (before: "false00"); a view setting: not on Excel's undo list (nor is it on Windows) |
 | W F C | Freeze first column | Built-in view command | pass | read back "true01" (before: "false00"); a view setting: not on Excel's undo list (nor is it on Windows) |
@@ -352,9 +349,6 @@ What the results mean: **pass** = the effect was read back from the scratch work
 | H F A | Format Cells dialog (Alignment tab on Windows) | Menu bar | dialog verified | "Format Cells" opened |
 | H N | Number format box | Ribbon box | located | "Number Format" found exactly once on the Home tab; not pressed |
 | H F M | Format Cells dialog (Number tab) | Menu bar | dialog verified | "Format Cells" opened |
-| H L | Conditional Formatting menu | Ribbon drop-down | located | "Conditional Formatting" found exactly once on the Home tab; not pressed |
-| H T | Format as Table gallery | Ribbon drop-down | located | "Format as Table" found exactly once on the Home tab; not pressed |
-| H J | Cell Styles gallery | Ribbon drop-down | located | "Cell Styles" found exactly once on the Home tab; not pressed |
 | H O D | Default (standard) column width dialog | Menu bar | dialog verified | "Standard Width" opened |
 | H O M | Move or copy sheet dialog | Menu bar | dialog verified | "Move or Copy" opened |
 | H O T | Sheet tab colour | Ribbon drop-down item | not run | No check has been written for this drop-down item |
@@ -387,12 +381,64 @@ What the results mean: **pass** = the effect was read back from the scratch work
 | H F D V | Select data validation | Ribbon drop-down item | pass | read back "$C$3" (before: "$A$1"); no undo: selecting cells is not an edit: Excel puts nothing on its undo list (nor does it on Windows) (the Edit menu shows "Undo Validation") |
 | H F D O | Select objects | Ribbon drop-down item | not run | No check has been written for this drop-down item |
 | H F D P | Selection pane | Menu bar | not run | No check has been written for this sequence |
+| M Q P | More Functions: Compatibility | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| J I L | Lasso Select | Ribbon button | located | "Lasso Select" found exactly once on the Draw tab; not pressed |
+| J I E | Eraser | Ribbon drop-down | located | "Eraser" found exactly once on the Draw tab; not pressed |
+| J I D | Draw (drawing mode) | Ribbon button | located | "Draw" found exactly once on the Draw tab; not pressed |
+| J I A | Add Pen | Ribbon drop-down | located | "Add" found exactly once on the Draw tab; not pressed |
+| J I T | Draw with Touch (Mac: Draw with Trackpad) | Ribbon button | located | "Draw with Trackpad" found exactly once on the Draw tab; not pressed |
+| H L H | Highlight Cells Rules | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H L T | Top/Bottom Rules | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H L D | Data Bars | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H L S | Color Scales | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H L I | Icon Sets | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H L N | New conditional formatting rule | Ribbon drop-down item | dialog verified | "New Formatting Rule" opened |
+| H L C | Clear Rules | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H L R | Manage conditional formatting rules | Ribbon drop-down item | dialog verified | "Manage Rules" opened |
+| H T N | New table style | Ribbon drop-down item | dialog verified | "New Table Style" opened |
+| H T P | New PivotTable style | Ribbon drop-down item | dialog verified | "New PivotTable Quick Style" opened |
+| H J N | New cell style | Ribbon drop-down item | dialog verified | "New Cell Style" opened |
+| H J M | Merge styles | Ribbon drop-down item | dialog verified | "Import Cell Styles" opened |
+| H D L | Delete table rows | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H D M | Delete table columns | Ribbon drop-down item | not run | No check has been written for this drop-down item |
+| H I A | Insert table rows above | None | not run | Not in Mac Excel |
+| H I L | Insert table columns to the left | None | not run | Not in Mac Excel |
+| N N S | Icons | Ribbon button | located | "Icons" found exactly once on the Insert tab; not pressed |
+| N F R | Forms (open menu) | Ribbon drop-down | located | "Forms" found exactly once on the Insert tab; not pressed |
+| P S C | Page Setup dialog (Scale to Fit launcher) | Ribbon button | located | "Page Setup" found exactly once on the Page Layout tab; not pressed |
+| N C 1 | Column or Bar chart (open gallery) | Ribbon drop-down | located | "Column" found exactly once on the Insert tab; not pressed |
+| N N 1 | Line or Area chart (open gallery) | Ribbon drop-down | located | "Line" found exactly once on the Insert tab; not pressed |
+| N Q | Pie or Doughnut chart (open gallery) | Ribbon drop-down | located | "Pie" found exactly once on the Insert tab; not pressed |
+| F H | Home (start page) | Menu bar | not run | No check has been written for this sequence |
+| F N | New | Menu bar | not run | No check has been written for this sequence |
+| F O | Open | Menu bar | dialog verified | "Microsoft Excel" opened |
+| F I | Info (properties) | Menu bar | not run | No check has been written for this sequence |
+| F S | Save | Menu bar | not run | No check has been written for this sequence |
+| F A | Save As / Save a Copy | Menu bar | not run | No check has been written for this sequence |
+| F Z | Share | Menu bar | not run | No check has been written for this sequence |
+| F E | Export (change file type / PDF) | Menu bar | not run | No check has been written for this sequence |
+| F U | Publish (Power BI) | None | not run | Not in Mac Excel |
+| F C | Close | Menu bar | not run | No check has been written for this sequence |
+| F D | Account | None | not run | Not in Mac Excel |
+| F K | Feedback | None | not run | Not in Mac Excel |
+| F T | Options | Menu bar | not run | No check has been written for this sequence |
+| Q | Search (Tell Me) | None | not run | Not in Mac Excel |
+| 1 | AutoSave (Quick Access Toolbar) | None | not run | Not in Mac Excel |
+| 2 | Save (Quick Access Toolbar) | Menu bar | not run | No check has been written for this sequence |
+| 3 | Undo (Quick Access Toolbar) | None | not run | Not in Mac Excel |
+| 4 | Redo (Quick Access Toolbar) | None | not run | Not in Mac Excel |
+| L | Developer tab | None | not run | Not in Mac Excel |
+| Y 2 | Help tab | None | not run | Not in Mac Excel |
 
 ## Locators
 
 Every menu path and ribbon control named in `sequences.json`, looked up in Excel without pressing anything. An action is only ever sent to something that matches exactly once; with no match or several, nothing is pressed. (Options inside dialogs and items inside drop-downs are held to the same rule when the action runs.)
 
-Locators: 336 of 336 menu paths and ribbon controls match exactly one thing in Excel.
+Locators: 366 of 367 menu paths and ribbon controls match exactly one thing in Excel.
+
+| Keys | Looks for | Problem |
+|------|-----------|---------|
+| F T | Excel > Settings... | Excel shows no menu item "Settings..." under Excel > Settings... |
 
 ## KeyTip positions
 
@@ -468,19 +514,19 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | H S F | Filter (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H S C | Clear (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | A | the Data tab | found at 362,73 54x26 |
-| A S A | Sort A to Z (Data tab) | found at 708,111 26x26 |
-| A S D | Sort Z to A (Data tab) | found at 708,143 26x26 |
-| A S S | Sort (Data tab) | found at 734,108 38x66 |
-| A T | Filter (Data tab) | found at 772,108 38x66 |
-| A C | Clear (Data tab) | found at 810,107 59x22 |
-| A G | Group (Data tab) | found at 1344,107 73x22 |
-| A U | Ungroup (Data tab) | found at 1344,129 85x22 |
-| A J | Show Detail (Data tab) | found at 1430,111 26x26 |
-| A H | Hide Detail (Data tab) | found at 1430,143 26x26 |
-| A V | Data Validation (Data tab) | found at 1138,111 118x26 |
+| A S A | Sort A to Z (Data tab) | found at 707,111 26x26 |
+| A S D | Sort Z to A (Data tab) | found at 707,143 26x26 |
+| A S S | Sort (Data tab) | found at 733,108 38x66 |
+| A T | Filter (Data tab) | found at 771,108 38x66 |
+| A C | Clear (Data tab) | found at 809,107 59x22 |
+| A G | Group (Data tab) | found at 1343,107 73x22 |
+| A U | Ungroup (Data tab) | found at 1343,129 85x22 |
+| A J | Show Detail (Data tab) | found at 1429,111 26x26 |
+| A H | Hide Detail (Data tab) | found at 1429,143 26x26 |
+| A V | Data Validation (Data tab) | found at 1137,111 118x26 |
 | A V V | Data Validation... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A E | Text to Columns (Data tab) | found at 912,108 50x66 |
-| A M | Remove Duplicates (Data tab) | found at 1008,139 130x26 |
+| A E | Text to Columns (Data tab) | found at 911,108 50x66 |
+| A M | Remove Duplicates (Data tab) | found at 1007,139 130x26 |
 | M | the Formulas tab | found at 281,73 83x26 |
 | M H | Show Formulas (Formulas tab) | found at 903,108 52x66 |
 | M N | Name Manager (Formulas tab) | found at 566,108 50x66 |
@@ -488,9 +534,6 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | M M D | Define Name... (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | N | the Insert tab | found at 67,73 61x26 |
 | N V | PivotTable (Insert tab) | found at 18,108 58x66 |
-| N C | Column (Insert tab) | found at 765,107 36x22 |
-| N N | Line (Insert tab) | found at 765,126 36x22 |
-| N Q | Pie (Insert tab) | found at 765,145 36x22 |
 | W | the View tab | found at 481,73 55x26 |
 | W F | Freeze Panes (View tab) | found at 1076,108 50x66 |
 | W F F | Freeze Panes (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
@@ -509,7 +552,6 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | M U C | Count Numbers (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M U M | Max (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M U I | Min (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M U F | More Functions... (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M R | Recently Used (Formulas tab) | found at 134,108 50x66 |
 | M I | Financial (Formulas tab) | found at 184,108 50x66 |
 | M L | Logical (Formulas tab) | found at 235,108 50x66 |
@@ -517,28 +559,13 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | M E | Date & Time (Formulas tab) | found at 335,108 50x66 |
 | M O | Lookup & Reference (Formulas tab) | found at 385,108 57x66 |
 | M G | Math & Trig (Formulas tab) | found at 442,108 50x66 |
-| M Q | More Functions (Formulas tab) | found at 492,108 55x66 |
-| M Q S | Statistical (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M Q E | Engineering (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M Q C | Cube (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M Q I | Information (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M Q W | Web (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M M A | Apply Names... (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M S | Use in Formula (Formulas tab) | found at 616,129 117x22 |
 | M S P | Paste Names... (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M C | Create from Selection (Formulas tab) | found at 616,151 143x22 |
-| M A | Remove Arrows (Formulas tab) | found at 778,151 120x22 |
-| M A P | Remove Precedent Arrows (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M A D | Remove Dependent Arrows (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M K | Error Checking (Formulas tab) | found at 956,108 53x66 |
 | M K K | Error Checking... (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M K E | Trace Error (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M K C | Circular References (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M W | Watch Window (Formulas tab) | found at 1009,108 46x66 |
-| M X | Calculation Options (Formulas tab) | found at 1075,108 62x66 |
-| M X A | Automatic (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M X E | Partial (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M X M | Manual (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M B | Calculate Now (Formulas tab) | found at 1137,111 106x26 |
 | M J | Calculate Sheet (Formulas tab) | found at 1137,143 113x26 |
 | P T H | Themes (Page Layout tab) | found at 18,108 50x66 |
@@ -564,29 +591,21 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | P H | Height: (Page Layout tab) | found at 670,143 91x26 |
 | P V G | View@View Gridlines (Page Layout tab) | found at 780,129 56x22 |
 | P P G | Print@Print Gridlines (Page Layout tab) | found at 780,151 55x22 |
-| P V H | View@View Headings (Page Layout tab) | found at 838,129 56x22 |
-| P P H | Print@Print Headings (Page Layout tab) | found at 838,151 55x22 |
-| A P N | Get Data (Power Query) (Data tab) | found at 15,108 88x66 |
-| A R | Refresh All (Data tab) | found at 229,108 50x66 |
-| A R A | Refresh All (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A R R | Refresh (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A R S | Refresh Status (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A R C | Cancel Refresh (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A R O | Properties (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A O | Queries & Connections (Data tab) | found at 279,107 149x22 |
-| A K | Workbook Links (Data tab) | found at 279,151 113x22 |
-| A Y 3 | Reapply (Data tab) | found at 810,129 73x22 |
-| A Q | Advanced (Data tab) | found at 810,151 83x22 |
-| A F F | Flash Fill (Data tab) | found at 1008,111 78x26 |
-| A V I | Circle Invalid Data (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A V R | Clear Validation Circles (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A N | Consolidate (Data tab) | found at 1138,139 94x26 |
-| A W | What-If Analysis (Data tab) | found at 1275,108 50x66 |
+| P V H | View@View Headings (Page Layout tab) | found at 839,129 56x22 |
+| P P H | Print@Print Headings (Page Layout tab) | found at 839,151 55x22 |
+| A P N | Get Data (Power Query) (Data tab) | found at 14,108 88x66 |
+| A O | Queries & Connections (Data tab) | found at 278,107 149x22 |
+| A K | Workbook Links (Data tab) | found at 278,151 113x22 |
+| A Y 3 | Reapply (Data tab) | found at 809,129 73x22 |
+| A Q | Advanced (Data tab) | found at 809,151 83x22 |
+| A F F | Flash Fill (Data tab) | found at 1007,111 78x26 |
+| A N | Consolidate (Data tab) | found at 1137,139 94x26 |
+| A W | What-If Analysis (Data tab) | found at 1274,108 50x66 |
 | A W S | Scenario Manager... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | A W G | Goal Seek... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | A W T | Data Table... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A B | Subtotal (Data tab) | found at 1344,151 75x22 |
-| A Y 2 | Data Analysis (Data tab) | found at 1475,143 102x26 |
+| A B | Subtotal (Data tab) | found at 1343,151 75x22 |
+| A Y 2 | Data Analysis (Data tab) | found at 1474,143 102x26 |
 | R | the Review tab | found at 414,73 69x26 |
 | R S | Spelling (Review tab) | found at 16,108 46x66 |
 | R E | Thesaurus (Review tab) | found at 62,108 59x66 |
@@ -638,8 +657,6 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | W R | Ruler (View tab) | found at 547,107 58x22 |
 | W V F | Formula Bar (View tab) | found at 547,151 91x22 |
 | W V H | Headings (View tab) | found at 638,107 78x22 |
-| W E | Focus Cell (View tab) | found at 638,151 94x22 |
-| W E F | Focus Cell (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | W N | New Window (View tab) | found at 983,108 46x66 |
 | W A | Arrange All (View tab) | found at 1029,108 46x66 |
 | W S | Split (View tab) | found at 1126,107 56x22 |
@@ -667,31 +684,16 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | H B D | Top and Bottom Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B C | Top and Thick Bottom Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B U | Top and Double Bottom Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H B W | Draw Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H B G | Draw Border Grid (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H B E | Erase Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H B I | Line Color (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H B Y | Line Style (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B M | More Borders... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F Q | Orientation (Home tab) | found at 518,111 38x26 |
-| H F Q O | Angle Counterclockwise (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F Q L | Angle Clockwise (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F Q V | Vertical Text (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F Q U | Rotate Text Up (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F Q D | Rotate Text Down (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F Q M | Format Cell Alignment (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H 5 | Decrease Indent (Home tab) | found at 518,143 26x26 |
 | H 6 | Increase Indent (Home tab) | found at 544,143 26x26 |
 | H M A | Merge Across (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H M M | Merge Cells (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H N | Number Format (Home tab) | found at 725,111 157x26 |
-| H L | Conditional Formatting (Home tab) | found at 901,108 63x66 |
-| H T | Format as Table (Home tab) | found at 965,108 50x66 |
-| H J | Cell Styles (Home tab) | found at 1015,108 50x66 |
 | H O D | Default Width... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H O M | Move or Copy Sheet... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H O T | Tab Color (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H O P | Protect Sheet... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H O L | Lock Cell (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H U | AutoSum (Home tab) | found at 1253,107 87x22 |
 | H U S | Sum (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
@@ -699,13 +701,11 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | H U C | Count Numbers (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H U M | Max (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H U I | Min (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H U F | More Functions... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F I | Fill (Home tab) | found at 1253,129 56x22 |
 | H F I D | Down (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F I R | Right (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F I U | Up (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F I L | Left (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F I A | Across Worksheets... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F I S | Series... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F I J | Justify (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F I F | Flash Fill (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
@@ -718,9 +718,37 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | H F D C | Conditional Formatting (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F D N | Constants (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F D V | Data Validation (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F D O | Select Objects (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F D P | Selection Pane... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| J I | the Draw tab | found at 126,73 57x26 |
+| J I L | Lasso Select (Draw tab) | found at 106,108 38x66 |
+| J I E | Eraser (Draw tab) | found at 56,108 50x66 |
+| J I D | Draw (Draw tab) | found at 18,108 38x66 |
+| J I A | Add (Draw tab) | found at 411,108 50x66 |
+| J I T | Draw with
+Trackpad (Draw tab) | found at 480,108 62x67 |
+| H L | Conditional Formatting (Home tab) | found at 901,108 63x66 |
+| H L H | Highlight Cells Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L T | Top/Bottom Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L D | Data Bars (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L S | Color Scales (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L I | Icon Sets (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L N | New Rule... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L C | Clear Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H L R | Manage Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H T | Format as Table (Home tab) | found at 965,108 50x66 |
+| H T N | New Table Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H T P | New PivotTable Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H J | Cell Styles (Home tab) | found at 1015,108 50x66 |
+| H J N | New Cell Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H J M | Merge Styles... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H D L | Delete Table Rows (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H D M | Delete Table Columns (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| N N S | Icons (Insert tab) | found at 452,108 38x66 |
+| N F R | Forms (Insert tab) | found at 214,108 50x66 |
+| P S C | Page Setup (Page Layout tab) | found at 530,108 38x66 |
+| N C 1 | Column (Insert tab) | found at 765,107 36x22 |
+| N N 1 | Line (Insert tab) | found at 765,126 36x22 |
+| N Q | Pie (Insert tab) | found at 765,145 36x22 |
 
-KeyTips: 183 of 320 badge positions found on the ribbon; the other 137 fall back to the floating panel.
+KeyTips: 187 of 301 badge positions found on the ribbon; the other 114 fall back to the floating panel.
 
-Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.01 s, Data 0.15 s, Formulas 0.15 s, Insert 0.15 s, View 0.16 s, Page Layout 0.16 s, Review 0.15 s.
+Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.02 s, Data 0.15 s, Formulas 0.15 s, Insert 0.15 s, View 0.15 s, Page Layout 0.15 s, Review 0.15 s, Draw 0.15 s.
