@@ -3,26 +3,32 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>local.WinKeysForExcel</string>
+    <string>app.altitudekeys.Altitude</string>
     <key>CFBundleName</key>
-    <string>WinKeys for Excel</string>
+    <string>Altitude</string>
     <key>CFBundleDisplayName</key>
-    <string>WinKeys for Excel</string>
+    <string>Altitude</string>
     <key>CFBundleExecutable</key>
-    <string>WinKeysForExcel</string>
+    <string>Altitude</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1</string>
+    <string>1.0</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.productivity</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>WinKeys for Excel tells Excel what to do when you type an Alt sequence (for example, paste values or freeze panes).</string>
+    <string>Altitude tells Excel what to do when you type an Alt key sequence (for example, paste values or freeze panes).</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Windows-style Alt keys for Excel on the Mac.</string>
 </dict>
 </plist>

@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import os
+import ServiceManagement
 import WinKeysCore
 
 extension AppStatus {
@@ -27,7 +28,7 @@ extension AppStatus {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let excelBundleID = "com.microsoft.Excel"
 
-    private let log = Logger(subsystem: "local.WinKeysForExcel", category: "app")
+    private let log = Logger(subsystem: "app.altitudekeys.Altitude", category: "app")
     private let tap = KeyboardTap()
     private var engine = AltModeEngine(table: .empty) {
         didSet {
@@ -47,7 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Everything that waits on Excel (reading the ribbon for the badges, running an
     /// action) happens here, one thing at a time, never on the main thread. One queue for
     /// both, so a ribbon reading can never switch tabs in the middle of an action.
-    private let excelQueue = DispatchQueue(label: "local.WinKeysForExcel.excel")
+    private let excelQueue = DispatchQueue(label: "app.altitudekeys.Altitude.excel")
     /// Counts hint changes. A ribbon reading asked for under an older count is no longer
     /// wanted: it must not switch a tab and its answer is dropped. Read off the main thread.
     private let hintTicket = RequestTicket()
@@ -59,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let pauseItem = NSMenuItem(title: "Pause", action: #selector(togglePause), keyEquivalent: "")
     private let permissionItem = NSMenuItem(title: "Open keyboard permission settings…", action: #selector(openPermissionSettings), keyEquivalent: "")
+    private let loginItem = NSMenuItem(title: "Start at Login", action: #selector(toggleStartAtLogin), keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if let bundleID = Bundle.main.bundleIdentifier,
@@ -85,6 +87,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         RunLoop.main.add(poll, forMode: .common)
 
         refresh()
+        if !AXIsProcessTrusted() {
+            showWelcome()
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -93,6 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         refresh()
+        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
     }
 
     // MARK: - State
@@ -407,6 +413,67 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    // MARK: - Welcome, help, start at login
+
+    /// Shown at launch while the keyboard permission is missing: the first run on a new
+    /// Mac, or after the permission was taken away.
+    private func showWelcome() {
+        let alert = NSAlert()
+        alert.messageText = "Welcome to Altitude"
+        alert.informativeText = """
+            Altitude gives Excel the Windows Alt keys: tap Option in Excel and letters appear on \
+            the ribbon, just like Alt on a Windows PC.
+
+            It needs one permission first. Click Open Settings, then switch on Altitude under \
+            Privacy & Security > Accessibility. Altitude starts working by itself as soon as you do.
+
+            The first time you use a key sequence, macOS also asks whether Altitude may control \
+            Excel. Click OK.
+            """
+        alert.addButton(withTitle: "Open Settings")
+        alert.addButton(withTitle: "Later")
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertFirstButtonReturn {
+            openPermissionSettings()
+        }
+    }
+
+    @objc private func showHowTo() {
+        let alert = NSAlert()
+        alert.messageText = "How to use Altitude"
+        alert.informativeText = """
+            In Excel, tap Option (press and let go) the way you would tap Alt on Windows. Letters \
+            appear on the ribbon tabs; type them to go where they point, for example H then V then V \
+            to paste values.
+
+            Esc goes back one level. Tapping Option again closes the letters.
+
+            Altitude does nothing outside Excel. The menu bar icon pauses it and shows whether it is on.
+            """
+        alert.addButton(withTitle: "OK")
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
+    }
+
+    @objc private func toggleStartAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled {
+                try service.unregister()
+            } else {
+                try service.register()
+            }
+        } catch {
+            log.error("Start at login change failed: \(String(describing: error), privacy: .public)")
+            let alert = NSAlert()
+            alert.messageText = "Could not change Start at Login"
+            alert.informativeText = "Move Altitude to the Applications folder and try again. (\(error.localizedDescription))"
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
+        }
+        loginItem.state = service.status == .enabled ? .on : .off
+    }
+
     // MARK: - Menu
 
     private func buildMenu() {
@@ -422,7 +489,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(pauseItem)
         menu.addItem(permissionItem)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit WinKeys for Excel", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        loginItem.target = self
+        menu.addItem(loginItem)
+        let help = NSMenuItem(title: "How to Use Altitude…", action: #selector(showHowTo), keyEquivalent: "")
+        help.target = self
+        menu.addItem(help)
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem(title: "Quit Altitude", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
     }
 
@@ -431,7 +504,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         permissionItem.isHidden = status != .waitingForPermission
 
         guard let button = statusItem.button else { return }
-        let description = "WinKeys for Excel: \(status.title)"
+        let description = "Altitude: \(status.title)"
         let image = NSImage(systemSymbolName: status.symbol, accessibilityDescription: description)
         image?.isTemplate = true
         button.image = image

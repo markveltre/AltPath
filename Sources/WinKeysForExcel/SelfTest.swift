@@ -191,7 +191,7 @@ enum SelfTest {
         let version = (try? ActionRunner.runAppleScript(ExcelScript.source(lines: ["return version"])).get()) ?? "unknown"
         let results = SelfTestResults(records: records, notes: [
             "run": [
-                "Last written by `WinKeysForExcel --self-test` on \(Date().formatted(date: .abbreviated, time: .shortened)), Excel \(version). " +
+                "Last written by `Altitude --self-test` on \(Date().formatted(date: .abbreviated, time: .shortened)), Excel \(version). " +
                     "A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
                 "- Open workbooks before: \(before)",
                 "- Scratch workbook created by the test: \(session.workbook)",

@@ -83,7 +83,7 @@ final class KeyboardTap {
         let clock = EventClock.eventTime(timestamp: event.timestamp, uptime: ProcessInfo.processInfo.systemUptime)
         if !clock.trusted, !warnedAboutTimestamps {
             warnedAboutTimestamps = true
-            Logger(subsystem: "local.WinKeysForExcel", category: "tap")
+            Logger(subsystem: "app.altitudekeys.Altitude", category: "tap")
                 .error("Event timestamp \(event.timestamp) does not match the uptime clock; timing keys at arrival instead")
         }
         return onInput(input, clock.time)

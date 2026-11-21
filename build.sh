@@ -1,16 +1,19 @@
 #!/bin/bash
-# Builds dist/WinKeysForExcel.app from the Swift package.
+# Builds dist/Altitude.app from the Swift package, and dist/Altitude.dmg to give to others.
 set -euo pipefail
 cd "$(dirname "$0")"
 
+BUNDLE_ID="app.altitudekeys.Altitude"
+
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)/WinKeysForExcel"
-APP="dist/WinKeysForExcel.app"
+APP="dist/Altitude.app"
 
-rm -rf "$APP"
+rm -rf "$APP" dist/WinKeysForExcel.app
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/WinKeysForExcel"
+cp "$BIN" "$APP/Contents/MacOS/Altitude"
 cp Support/Info.plist "$APP/Contents/Info.plist"
+cp Support/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/sequences.json "$APP/Contents/Resources/sequences.json"
 # The app switches a sequence on only if this file holds a passing self-test for it.
 cp Resources/selftest-results.json "$APP/Contents/Resources/selftest-results.json"
@@ -23,10 +26,19 @@ if [ "$(printf '%s\n' "$IDENTITIES" | grep -c .)" = "1" ]; then
 else
     SIGN_AS="-"
 fi
-if ! codesign --force --timestamp=none --sign "$SIGN_AS" --identifier local.WinKeysForExcel "$APP"; then
+if ! codesign --force --timestamp=none --sign "$SIGN_AS" --identifier "$BUNDLE_ID" "$APP"; then
     echo "Signing with $SIGN_AS failed; signing ad-hoc instead"
-    codesign --force --sign - --identifier local.WinKeysForExcel "$APP"
+    codesign --force --sign - --identifier "$BUNDLE_ID" "$APP"
 fi
 codesign -dvv "$APP" 2>&1 | grep -E '^(Identifier|Authority|TeamIdentifier|Signature)=' || true
-
 echo "Built $(pwd)/$APP"
+
+# The disk image: the app, a shortcut to Applications to drag it onto, and the install notes.
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+cp -R "$APP" "$STAGE/"
+ln -s /Applications "$STAGE/Applications"
+cp Support/How-to-Install.txt "$STAGE/How to Install.txt"
+rm -f dist/Altitude.dmg
+hdiutil create -quiet -volname "Altitude" -srcfolder "$STAGE" -fs HFS+ -format UDZO dist/Altitude.dmg
+echo "Built $(pwd)/dist/Altitude.dmg"

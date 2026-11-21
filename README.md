@@ -1,4 +1,4 @@
-# WinKeys for Excel
+# Altitude (formerly Altitude)
 
 A small menu bar app for this Mac. In Excel, tap and release the Option key, then type
 letters one at a time, the way Alt sequences work in Excel on Windows.
@@ -16,7 +16,7 @@ In Terminal:
     cd ~/Projects/WinKeysForExcel
     ./build.sh
 
-This creates `dist/WinKeysForExcel.app`. To run the automatic checks: `swift test`.
+This creates `dist/Altitude.app`. To run the automatic checks: `swift test`.
 
 The build signs the app with this Mac's code-signing identity ("Apple Development: ...")
 when there is exactly one, so macOS sees every rebuild as the same app and keeps its
@@ -25,7 +25,7 @@ macOS treats as a new app after each rebuild.
 
 ## Run
 
-    open ~/Projects/WinKeysForExcel/dist/WinKeysForExcel.app
+    open ~/Projects/WinKeysForExcel/dist/Altitude.app
 
 An icon should appear in the menu bar (there is no Dock icon). Click it for the menu.
 
@@ -44,24 +44,24 @@ The app cannot see key presses until you allow it.
 
 1. Click the menu bar icon, then **Open keyboard permission settings…**
 2. System Settings should open at Privacy & Security > Accessibility.
-3. Switch on **WinKeys for Excel** in the list. (If it is not listed, press **+** and
-   choose `dist/WinKeysForExcel.app`.)
+3. Switch on **Altitude** in the list. (If it is not listed, press **+** and
+   choose `dist/Altitude.app`.)
 4. The app re-checks every 2 seconds, so the icon should change to the solid keyboard
    shortly after. If it does not, quit the app and open it again.
 
 **One-time step after this update.** Earlier builds were ad-hoc signed; this one is signed
 with the real identity, so macOS no longer recognises the old permission. Once: open
-System Settings > Privacy & Security > Accessibility, select the old WinKeys for Excel
-entry, remove it with **-**, then add `dist/WinKeysForExcel.app` again with **+** (or use
+System Settings > Privacy & Security > Accessibility, select the old Altitude
+entry, remove it with **-**, then add `dist/Altitude.app` again with **+** (or use
 the menu bar item above) and switch it on. Later rebuilds should keep the permission.
 
 ## Allow it to control Excel (once)
 
 A few sequences (freeze panes, gridlines, zoom, show formulas) talk to Excel directly.
-The first time you use one, macOS asks: "WinKeys for Excel wants to control Microsoft
+The first time you use one, macOS asks: "Altitude wants to control Microsoft
 Excel". Choose **Allow**. That first use will say "Did not work" if you take more than a
 few seconds to answer; just type the sequence again. If you chose Don't Allow by mistake:
-System Settings > Privacy & Security > Automation > WinKeys for Excel > switch on
+System Settings > Privacy & Security > Automation > Altitude > switch on
 Microsoft Excel. All other sequences press Excel's own menus and ribbon buttons and need
 only the keyboard permission above.
 
@@ -437,7 +437,7 @@ A pass also stops counting when what earned it changes:
 ## The self-test
 
     cd ~/Projects/WinKeysForExcel
-    dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test
+    dist/Altitude.app/Contents/MacOS/Altitude --self-test
 
 Excel must be open, and **the Mac must be left alone while it runs**: the test brings
 Excel to the front again and again, so anything you type meanwhile would land in its
@@ -478,9 +478,9 @@ itself, and refuses to start if the app was built from a different version of th
 To try only some sequences, or only the ones without a passing result (the other rows
 keep their results, as long as their entries have not been edited since):
 
-    dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test "H O I" "E S"
-    dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test --failed
-    dist/WinKeysForExcel.app/Contents/MacOS/WinKeysForExcel --self-test --keytips
+    dist/Altitude.app/Contents/MacOS/Altitude --self-test "H O I" "E S"
+    dist/Altitude.app/Contents/MacOS/Altitude --self-test --failed
+    dist/Altitude.app/Contents/MacOS/Altitude --self-test --keytips
 
 The last one runs no sequence at all: it re-reads where the ribbon badges go and checks
 that every menu path and ribbon control in the file matches exactly one thing in Excel
@@ -515,14 +515,14 @@ what focus the app saw, which is how to check these.
 
 ## Quit or remove
 
-- Quit: menu bar icon > **Quit WinKeys for Excel**. When the app is not running it
+- Quit: menu bar icon > **Quit Altitude**. When the app is not running it
   cannot affect the keyboard.
 - Remove: quit, delete the `~/Projects/WinKeysForExcel` folder, and remove
-  WinKeys for Excel from the Accessibility list in System Settings.
+  Altitude from the Accessibility list in System Settings.
 
 ## See what it is doing (optional)
 
-    /usr/bin/log stream --predicate 'subsystem == "local.WinKeysForExcel"'
+    /usr/bin/log stream --predicate 'subsystem == "app.altitudekeys.Altitude"'
 
 Only Alt-mode letters are logged, never ordinary typing.
 
@@ -544,3 +544,17 @@ Only Alt-mode letters are logged, never ordinary typing.
   front app with the same window and the worksheet still holding the keyboard, and it
   lists where on the ribbon each badge's control was found.
 - Not checked: the list under "Still to check with real Excel".
+
+## Giving it to someone else
+
+`./build.sh` also makes `dist/Altitude.dmg`. Send that file. They open it, drag Altitude to
+Applications and follow `How to Install.txt` inside it (Open Anyway in Privacy & Security,
+then switch on Accessibility). The menu bar icon has **Start at Login** and **How to Use
+Altitude…**.
+
+The app is signed with this Mac's Apple Development certificate, not a paid Developer ID,
+so macOS cannot vouch for it and asks them to allow it once. Anyone who inspects the
+signature can see the certificate's name (an Apple ID).
+
+Icon: `swift Support/make-icon.swift icon.png` draws it; an iconset made from that with
+`sips`, run through `iconutil -c icns`, gives `Support/AppIcon.icns`.
