@@ -17,11 +17,12 @@ private func makeEngine(excelFrontmost: Bool = true) throws -> AltModeEngine {
 
 extension AltModeEngine {
     fileprivate mutating func optionDown(_ keyCode: UInt16 = KeyCode.leftOption, at time: Double) -> Result {
-        handle(.flagsChanged(keyCode: keyCode, modifiers: [.option]), at: time)
+        handle(.flagsChanged(keyCode: keyCode, optionKeyPressed: true, modifiers: [.option]), at: time)
     }
 
-    fileprivate mutating func optionUp(_ keyCode: UInt16 = KeyCode.leftOption, at time: Double) -> Result {
-        handle(.flagsChanged(keyCode: keyCode, modifiers: []), at: time)
+    /// `otherOptionHeld`: the other Option key is still down, so the Option flag stays set.
+    fileprivate mutating func optionUp(_ keyCode: UInt16 = KeyCode.leftOption, otherOptionHeld: Bool = false, at time: Double) -> Result {
+        handle(.flagsChanged(keyCode: keyCode, optionKeyPressed: false, modifiers: otherOptionHeld ? [.option] : []), at: time)
     }
 
     fileprivate mutating func tapOption(at time: Double) -> Result {
@@ -86,16 +87,16 @@ extension AltModeEngine {
     @Test func optionWithAnotherModifierIsNotATap() throws {
         var engine = try makeEngine()
         // Shift already held when Option goes down.
-        _ = engine.handle(.flagsChanged(keyCode: 56, modifiers: [.shift]), at: 0)
-        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, modifiers: [.shift, .option]), at: 0.05)
-        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, modifiers: [.shift]), at: 0.1)
+        _ = engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: [.shift]), at: 0)
+        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, optionKeyPressed: true, modifiers: [.shift, .option]), at: 0.05)
+        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, optionKeyPressed: false, modifiers: [.shift]), at: 0.1)
         #expect(!engine.isInAltMode)
 
         // Command pressed while Option is down.
-        _ = engine.handle(.flagsChanged(keyCode: 56, modifiers: []), at: 1)
+        _ = engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: []), at: 1)
         _ = engine.optionDown(at: 1.1)
-        _ = engine.handle(.flagsChanged(keyCode: 55, modifiers: [.option, .command]), at: 1.15)
-        _ = engine.handle(.flagsChanged(keyCode: 55, modifiers: [.option]), at: 1.2)
+        _ = engine.handle(.flagsChanged(keyCode: 55, optionKeyPressed: false, modifiers: [.option, .command]), at: 1.15)
+        _ = engine.handle(.flagsChanged(keyCode: 55, optionKeyPressed: false, modifiers: [.option]), at: 1.2)
         _ = engine.optionUp(at: 1.25)
         #expect(!engine.isInAltMode)
     }
@@ -122,7 +123,7 @@ extension AltModeEngine {
         for keyCode in [UInt16(57), 63] {
             var engine = try makeEngine()
             _ = engine.optionDown(at: 0)
-            _ = engine.handle(.flagsChanged(keyCode: keyCode, modifiers: keyCode == 63 ? [.option, .function] : [.option]), at: 0.05)
+            _ = engine.handle(.flagsChanged(keyCode: keyCode, optionKeyPressed: false, modifiers: keyCode == 63 ? [.option, .function] : [.option]), at: 0.05)
             _ = engine.optionUp(at: 0.1)
             #expect(!engine.isInAltMode)
         }
@@ -130,9 +131,9 @@ extension AltModeEngine {
 
     @Test func optionTapWithFnHeldIsNotATap() throws {
         var engine = try makeEngine()
-        _ = engine.handle(.flagsChanged(keyCode: 63, modifiers: [.function]), at: 0)
-        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, modifiers: [.function, .option]), at: 0.05)
-        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, modifiers: [.function]), at: 0.1)
+        _ = engine.handle(.flagsChanged(keyCode: 63, optionKeyPressed: false, modifiers: [.function]), at: 0)
+        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, optionKeyPressed: true, modifiers: [.function, .option]), at: 0.05)
+        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, optionKeyPressed: false, modifiers: [.function]), at: 0.1)
         #expect(!engine.isInAltMode)
     }
 
@@ -140,9 +141,9 @@ extension AltModeEngine {
         var engine = try makeEngine()
         var asked = 0
         let refuse = { asked += 1; return false }
-        #expect(engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, modifiers: [.option]), at: 0, canArm: refuse) == .pass)
+        #expect(engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, optionKeyPressed: true, modifiers: [.option]), at: 0, canArm: refuse) == .pass)
         #expect(asked == 0)
-        #expect(engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, modifiers: []), at: 0.1, canArm: refuse) == .pass)
+        #expect(engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, optionKeyPressed: false, modifiers: []), at: 0.1, canArm: refuse) == .pass)
         #expect(asked == 1)
         #expect(!engine.isInAltMode)
         // Letters go to the dialog / text box as normal, and the check is not repeated per key.
@@ -154,8 +155,8 @@ extension AltModeEngine {
         var engine = try makeEngine()
         var asked = 0
         let allow = { asked += 1; return true }
-        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, modifiers: [.option]), at: 0, canArm: allow)
-        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, modifiers: []), at: 0.9, canArm: allow)
+        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, optionKeyPressed: true, modifiers: [.option]), at: 0, canArm: allow)
+        _ = engine.handle(.flagsChanged(keyCode: KeyCode.leftOption, optionKeyPressed: false, modifiers: []), at: 0.9, canArm: allow)
         #expect(asked == 0)
     }
 
@@ -163,7 +164,7 @@ extension AltModeEngine {
         var engine = try makeEngine()
         _ = engine.optionDown(KeyCode.leftOption, at: 0)
         _ = engine.optionDown(KeyCode.rightOption, at: 0.05)
-        _ = engine.optionDown(KeyCode.rightOption, at: 0.1) // right released, left still held
+        _ = engine.optionUp(KeyCode.rightOption, otherOptionHeld: true, at: 0.1)
         _ = engine.optionUp(KeyCode.leftOption, at: 0.15)
         #expect(!engine.isInAltMode)
     }
@@ -313,7 +314,7 @@ extension AltModeEngine {
         for (keyCode, modifier) in [(UInt16(55), Modifiers.command), (59, .control)] {
             var engine = try makeEngine()
             _ = engine.tapOption(at: 0)
-            let result = engine.handle(.flagsChanged(keyCode: keyCode, modifiers: [modifier]), at: 0.3)
+            let result = engine.handle(.flagsChanged(keyCode: keyCode, optionKeyPressed: false, modifiers: [modifier]), at: 0.3)
             #expect(result == AltModeEngine.Result(swallow: false, event: .cancelled(.modifier)))
             #expect(engine.type("V", at: 0.4) == .pass)
         }
@@ -322,15 +323,15 @@ extension AltModeEngine {
     @Test func shiftDoesNotCancelAndShiftedLetterNeverReachesTheCell() throws {
         var engine = try makeEngine()
         _ = engine.tapOption(at: 0)
-        #expect(engine.handle(.flagsChanged(keyCode: 56, modifiers: [.shift]), at: 0.3) == .pass)
+        #expect(engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: [.shift]), at: 0.3) == .pass)
         #expect(engine.isInAltMode)
         let shiftedH = engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "H", isRepeat: false), at: 0.4)
         #expect(shiftedH == AltModeEngine.Result(swallow: true, event: .progressed(typed: ["H"], nextKeys: ["1", "O"])))
-        #expect(engine.handle(.flagsChanged(keyCode: 56, modifiers: []), at: 0.5) == .pass)
+        #expect(engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: []), at: 0.5) == .pass)
         #expect(engine.isInAltMode)
 
         // Shift+1 is "!", not a sequence key: cancelled, still swallowed.
-        _ = engine.handle(.flagsChanged(keyCode: 56, modifiers: [.shift]), at: 0.6)
+        _ = engine.handle(.flagsChanged(keyCode: 56, optionKeyPressed: false, modifiers: [.shift]), at: 0.6)
         let bang = engine.handle(.keyDown(keyCode: keyCodes["1"]!, characters: "!", isRepeat: false), at: 0.7)
         #expect(bang == AltModeEngine.Result(swallow: true, event: .cancelled(.invalidKey)))
     }
@@ -355,8 +356,8 @@ extension AltModeEngine {
     @Test func capsLockAndFnDoNotCancelAndLettersStaySwallowed() throws {
         var engine = try makeEngine()
         _ = engine.tapOption(at: 0)
-        #expect(engine.handle(.flagsChanged(keyCode: 57, modifiers: []), at: 0.2) == .pass) // Caps Lock
-        #expect(engine.handle(.flagsChanged(keyCode: 63, modifiers: [.function]), at: 0.3) == .pass) // Fn
+        #expect(engine.handle(.flagsChanged(keyCode: 57, optionKeyPressed: false, modifiers: []), at: 0.2) == .pass) // Caps Lock
+        #expect(engine.handle(.flagsChanged(keyCode: 63, optionKeyPressed: false, modifiers: [.function]), at: 0.3) == .pass) // Fn
         #expect(engine.isInAltMode)
         // With Caps Lock on the letter arrives upper-case.
         let h = engine.handle(.keyDown(keyCode: keyCodes["H"]!, characters: "H", isRepeat: false), at: 0.4)
@@ -453,6 +454,56 @@ extension AltModeEngine {
         _ = engine.setExcelFrontmost(true)
         #expect(!engine.isIntercepting)
         everythingPasses(&engine)
+    }
+
+    @Test func bothOptionsHeldWhileSwitchingIntoExcelIsNotATap() throws {
+        var engine = try makeEngine(excelFrontmost: false)
+        _ = engine.optionDown(KeyCode.leftOption, at: 0) // neither press is seen
+        _ = engine.optionDown(KeyCode.rightOption, at: 0.1)
+        _ = engine.setExcelFrontmost(true)
+        // Released within 0.4 s of each other: the first release still shows the Option flag.
+        #expect(engine.optionUp(KeyCode.rightOption, otherOptionHeld: true, at: 1.0) == .pass)
+        #expect(engine.optionUp(KeyCode.leftOption, at: 1.1) == .pass)
+        #expect(!engine.isInAltMode)
+        #expect(engine.type("H", at: 1.2) == .pass)
+    }
+
+    @Test func bothOptionsHeldAcrossATapReEnableIsNotATap() throws {
+        var engine = try makeEngine()
+        _ = engine.optionDown(KeyCode.leftOption, at: 0)
+        _ = engine.optionDown(KeyCode.rightOption, at: 0.1)
+        _ = engine.reset(.tapInterrupted)
+        #expect(engine.optionUp(KeyCode.leftOption, otherOptionHeld: true, at: 1.0) == .pass)
+        #expect(engine.optionUp(KeyCode.rightOption, at: 1.1) == .pass)
+        #expect(!engine.isInAltMode)
+        #expect(engine.type("H", at: 1.2) == .pass)
+    }
+
+    @Test func oneOptionHeldAcrossATapReEnableIsNotATap() throws {
+        var engine = try makeEngine()
+        _ = engine.optionDown(at: 0)
+        _ = engine.reset(.tapInterrupted)
+        #expect(engine.optionUp(at: 0.1) == .pass)
+        #expect(!engine.isInAltMode)
+    }
+
+    @Test func optionPressIsReadFromTheEventItself() {
+        let option: UInt64 = 0x80000, left: UInt64 = 0x20, right: UInt64 = 0x40
+        let unused = { Issue.record("hardware state should not be consulted"); return false }
+        // Press and release of each key.
+        #expect(AltModeEngine.isOptionKeyPress(keyCode: KeyCode.leftOption, rawFlags: option | left, keyState: unused))
+        #expect(AltModeEngine.isOptionKeyPress(keyCode: KeyCode.rightOption, rawFlags: option | right, keyState: unused))
+        #expect(!AltModeEngine.isOptionKeyPress(keyCode: KeyCode.leftOption, rawFlags: 0x100, keyState: unused))
+        // One of two held Option keys released: the Option flag is still set, but it is a release.
+        #expect(!AltModeEngine.isOptionKeyPress(keyCode: KeyCode.rightOption, rawFlags: option | left, keyState: unused))
+        #expect(!AltModeEngine.isOptionKeyPress(keyCode: KeyCode.leftOption, rawFlags: option | right, keyState: unused))
+        // Second Option pressed while the first is held.
+        #expect(AltModeEngine.isOptionKeyPress(keyCode: KeyCode.rightOption, rawFlags: option | left | right, keyState: unused))
+        // Another modifier's event is never an Option press.
+        #expect(!AltModeEngine.isOptionKeyPress(keyCode: 56, rawFlags: option | left | 0x20002, keyState: unused))
+        // No per-key bits on the event: fall back to the hardware state of that key.
+        #expect(AltModeEngine.isOptionKeyPress(keyCode: KeyCode.leftOption, rawFlags: option, keyState: { true }))
+        #expect(!AltModeEngine.isOptionKeyPress(keyCode: KeyCode.leftOption, rawFlags: option, keyState: { false }))
     }
 
     @Test func resumingRestoresInterception() throws {

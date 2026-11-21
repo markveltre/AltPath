@@ -38,13 +38,27 @@ public enum AltEvent: Equatable, Sendable {
 /// the event's own time in seconds and obeys `swallow`.
 public struct AltModeEngine: Sendable {
     public enum Input: Equatable, Sendable {
-        /// A modifier key went down or up. `modifiers` is what is held after the change.
-        case flagsChanged(keyCode: UInt16, modifiers: Modifiers)
+        /// A modifier key went down or up. `modifiers` is what is held after the change;
+        /// `optionKeyPressed` is true only when this event is an Option key going down.
+        case flagsChanged(keyCode: UInt16, optionKeyPressed: Bool, modifiers: Modifiers)
         case keyDown(keyCode: UInt16, characters: String, isRepeat: Bool)
         case keyUp(keyCode: UInt16)
         case mouseDown
         /// Mouse-up, scroll or a media key: never part of a lone Option tap or a sequence.
         case otherActivity
+    }
+
+    /// Whether a modifier event is an Option key going down, read from the event itself:
+    /// its flags carry one bit per physical Option key. Nothing is remembered between
+    /// events, so events missed while the tap was off cannot turn a release into a press.
+    /// `keyState` (the hardware state of that key) is only asked if those bits are absent.
+    public static func isOptionKeyPress(keyCode: UInt16, rawFlags: UInt64, keyState: () -> Bool) -> Bool {
+        let anyOption: UInt64 = 0x80000, leftOption: UInt64 = 0x20, rightOption: UInt64 = 0x40
+        guard keyCode == KeyCode.leftOption || keyCode == KeyCode.rightOption, rawFlags & anyOption != 0 else {
+            return false
+        }
+        if rawFlags & (leftOption | rightOption) == 0 { return keyState() }
+        return rawFlags & (keyCode == KeyCode.leftOption ? leftOption : rightOption) != 0
     }
 
     /// Trackpad momentum keeps sending scroll events after the fingers lift; only a real
@@ -77,7 +91,6 @@ public struct AltModeEngine: Sendable {
     public private(set) var isExcelFrontmost = false
 
     private var state = State.idle
-    private var optionHeld = false
     /// Keys whose key-down we swallowed: their auto-repeats and key-up are swallowed too,
     /// so holding the last letter of a sequence never types into the sheet. Deliberately
     /// survives `reset`; a stale entry clears itself on that key's next press or release.
@@ -111,7 +124,6 @@ public struct AltModeEngine: Sendable {
     public mutating func reset(_ reason: CancelReason) -> AltEvent? {
         let wasInAltMode = isInAltMode
         state = .idle
-        optionHeld = false
         return wasInAltMode ? .cancelled(reason) : nil
     }
 
@@ -144,8 +156,10 @@ public struct AltModeEngine: Sendable {
 
     private mutating func handleLive(_ input: Input, at now: TimeInterval, canArm: () -> Bool) -> Result {
         switch input {
-        case .flagsChanged(let keyCode, let modifiers):
-            return Result(swallow: false, event: flagsChanged(keyCode: keyCode, modifiers: modifiers, at: now, canArm: canArm))
+        case .flagsChanged(let keyCode, let optionKeyPressed, let modifiers):
+            let event = flagsChanged(
+                keyCode: keyCode, optionKeyPressed: optionKeyPressed, modifiers: modifiers, at: now, canArm: canArm)
+            return Result(swallow: false, event: event)
 
         case .keyDown(let keyCode, let characters, let isRepeat):
             return keyDown(keyCode: keyCode, characters: characters, isRepeat: isRepeat, at: now)
@@ -170,22 +184,21 @@ public struct AltModeEngine: Sendable {
     }
 
     private mutating func flagsChanged(
-        keyCode: UInt16, modifiers: Modifiers, at now: TimeInterval, canArm: () -> Bool
+        keyCode: UInt16, optionKeyPressed: Bool, modifiers: Modifiers, at now: TimeInterval, canArm: () -> Bool
     ) -> AltEvent? {
-        let optionWasHeld = optionHeld
-        optionHeld = modifiers.contains(.option)
         let isOptionKey = keyCode == KeyCode.leftOption || keyCode == KeyCode.rightOption
 
         switch state {
         case .idle:
-            if isOptionKey, modifiers == [.option], !optionWasHeld {
+            // `modifiers == [.option]` alone is also true when one of two held Option keys is released.
+            if optionKeyPressed, modifiers == [.option] {
                 state = .optionDown(since: now)
             }
             return nil
 
         case .optionDown(let since):
             state = .idle
-            guard isOptionKey, modifiers.isEmpty, now - since <= maxTapHold, canArm() else { return nil }
+            guard isOptionKey, !optionKeyPressed, modifiers.isEmpty, now - since <= maxTapHold, canArm() else { return nil }
             state = .altMode(typed: [], lastActivity: now)
             return .entered(nextKeys: table.nextKeys(after: []))
 

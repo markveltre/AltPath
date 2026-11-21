@@ -94,7 +94,10 @@ final class KeyboardTap {
         let keyCode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
         switch type {
         case .flagsChanged:
-            return .flagsChanged(keyCode: keyCode, modifiers: modifiers(event.flags))
+            let pressed = AltModeEngine.isOptionKeyPress(keyCode: keyCode, rawFlags: event.flags.rawValue) {
+                CGEventSource.keyState(.combinedSessionState, key: keyCode)
+            }
+            return .flagsChanged(keyCode: keyCode, optionKeyPressed: pressed, modifiers: modifiers(event.flags))
         case .keyDown:
             var length = 0
             var units = [UniChar](repeating: 0, count: 4)
