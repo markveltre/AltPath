@@ -35,6 +35,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var excelPID: pid_t?
     private var idleTimer: Timer?
     private let hints = HintPanel()
+    private let keyTips = KeyTipOverlay()
+    /// Reading the ribbon waits on Excel, so it happens here, never on the main thread.
+    private let hintQueue = DispatchQueue(label: "local.WinKeysForExcel.hints")
+    /// Counts hint changes, so a ribbon reading that arrives late is dropped.
+    private var hintGeneration = 0
     /// One action at a time, off the main thread: AppleScript and Accessibility calls wait on Excel.
     private let actionQueue = DispatchQueue(label: "local.WinKeysForExcel.actions")
     private var actionRunning = false
@@ -171,13 +176,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch event {
         case .entered(let nextKeys):
             log.notice("Alt mode on; next: \(nextKeys.joined(separator: " "), privacy: .public)")
-            DispatchQueue.main.async { self.hints.show(typed: [], items: table.hints(after: []), excelPID: excelPID) }
+            DispatchQueue.main.async { self.showHints(after: [], table: table, excelPID: excelPID) }
         case .progressed(let typed, let nextKeys):
             log.notice("Alt \(typed.joined(separator: " "), privacy: .public); next: \(nextKeys.joined(separator: " "), privacy: .public)")
-            DispatchQueue.main.async { self.hints.show(typed: typed, items: table.hints(after: typed), excelPID: excelPID) }
+            DispatchQueue.main.async { self.showHints(after: typed, table: table, excelPID: excelPID) }
         case .cancelled(let reason):
             log.notice("Alt mode cancelled: \(String(describing: reason), privacy: .public)")
             DispatchQueue.main.async {
+                self.hideKeyTips()
                 // A wrong key is followed by the cooldown; say so for exactly that long.
                 if reason == .invalidKey {
                     self.hints.flash("Not a sequence: cancelled", for: cooldown, excelPID: excelPID)
@@ -187,10 +193,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         case .fired(let sequence):
             DispatchQueue.main.async {
+                self.hideKeyTips()
                 self.hints.flash(sequence.firedMessage, for: 1.2, excelPID: excelPID)
                 self.run(sequence)
             }
         }
+    }
+
+    /// The next keys: at once in the floating panel, then, as soon as the ribbon has been
+    /// read, as badges on the ribbon controls they belong to, with the panel keeping only
+    /// the keys that have no control on screen. If the ribbon cannot be read the panel stays.
+    private func showHints(after typed: [String], table: SequenceTable, excelPID: pid_t?) {
+        hideKeyTips()
+        let items = table.hints(after: typed)
+        hints.show(typed: typed, items: items, excelPID: excelPID)
+        guard let excelPID, items.contains(where: { table.tipAnchor(for: typed + [$0.key]) != nil }) else { return }
+
+        let generation = hintGeneration
+        // Typing a tab's letter shows that tab, as on Windows, so its controls can be badged.
+        let tab: String? = if typed.count == 1, case .tab(let name)? = table.tipAnchor(for: typed) { name } else { nil }
+        hintQueue.async {
+            let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: 0.7)
+            DispatchQueue.main.async {
+                guard generation == self.hintGeneration, let snapshot else { return }
+                let placed = KeyTipLayout.place(
+                    items: items, after: typed, table: table, elements: snapshot.elements, visible: snapshot.ribbon)
+                guard !placed.badges.isEmpty else { return }
+                self.keyTips.show(placed.badges, over: snapshot.window)
+                if placed.panel.isEmpty {
+                    self.hints.hide()
+                } else {
+                    self.hints.show(typed: typed, items: placed.panel, excelPID: excelPID)
+                }
+            }
+        }
+    }
+
+    private func hideKeyTips() {
+        hintGeneration += 1
+        keyTips.hide()
     }
 
     @objc private func idleTimeout() {

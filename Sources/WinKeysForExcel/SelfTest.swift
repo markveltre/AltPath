@@ -2,7 +2,7 @@ import AppKit
 import ApplicationServices
 import WinKeysCore
 
-/// `WinKeysForExcel --self-test [--failed] [keys ...]`: runs each sequence's action, through the same
+/// `WinKeysForExcel --self-test [--failed | --keytips] [keys ...]`: runs each sequence's action, through the same
 /// `ActionRunner.perform` the keyboard uses, against a scratch workbook it creates itself,
 /// and checks the effect. It never acts unless that scratch workbook is the one in front,
 /// and closes it without saving at the end.
@@ -18,8 +18,9 @@ enum SelfTest {
 
     /// `onlyKeys`: run only these sequences (a prefix such as "H V" matches all below it).
     /// `onlyFailed`: run only those SELFTEST.md does not show as passed. Either way the rows
-    /// that were not rerun are kept as they are in SELFTEST.md.
-    static func run(onlyKeys: [String], onlyFailed: Bool) -> Int32 {
+    /// that were not rerun are kept as they are in SELFTEST.md. `keyTipsOnly`: run no
+    /// sequence at all, only the hint and KeyTip checks.
+    static func run(onlyKeys: [String], onlyFailed: Bool, keyTipsOnly: Bool) -> Int32 {
         let table: SequenceTable
         do {
             let url = Bundle.main.url(forResource: "sequences", withExtension: "json")
@@ -37,10 +38,11 @@ enum SelfTest {
         let filters = onlyKeys.map { $0.uppercased() }
         let sequences = table.sequences.filter { sequence in
             let keys = sequence.keys.joined(separator: " ")
+            if keyTipsOnly { return false }
             if onlyFailed, let old = earlier[keys], old.result != failed, old.result != notRun { return false }
             return filters.isEmpty || filters.contains { keys == $0 || keys.hasPrefix($0 + " ") }
         }
-        guard !sequences.isEmpty else {
+        guard !sequences.isEmpty || keyTipsOnly else {
             print("Nothing to run.")
             return 0
         }
@@ -57,6 +59,8 @@ enum SelfTest {
 
         let hintCheck = session.checkHintPanel(table: table)
         print("Hint panel: \(hintCheck)")
+        let keyTips = session.keyTipReport(table: table)
+        print(keyTips.summary)
 
         var rows: [Row] = []
         for sequence in sequences {
@@ -87,6 +91,7 @@ enum SelfTest {
             }
         }
         let report = markdown(rows: allRows, before: before, after: after, scratch: session.workbook, hintCheck: hintCheck, untouched: untouched)
+            + "\n" + keyTips.lines.joined(separator: "\n") + "\n"
         do {
             try report.write(toFile: "SELFTEST.md", atomically: true, encoding: .utf8)
             print("Wrote SELFTEST.md")
@@ -94,7 +99,9 @@ enum SelfTest {
             print("SELFTEST.md could not be written: \(error.localizedDescription)")
         }
         let counts = Dictionary(grouping: rows, by: \.result).mapValues(\.count)
-        print("Summary: " + counts.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "))
+        if !rows.isEmpty {
+            print("Summary: " + counts.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "))
+        }
         return untouched ? 0 : 1
     }
 
@@ -131,7 +138,7 @@ enum SelfTest {
             "- Scratch workbook created by the test: \(scratch)",
             "- Open workbooks after: \(after)",
             "- \(untouched ? "The scratch workbook was closed without saving and the list of open workbooks is unchanged." : "ATTENTION: the list of open workbooks changed. Check Excel.")",
-            "- Hint panel: \(hintCheck)",
+            "- Hint panel and KeyTip overlay: \(hintCheck)",
             "- Totals: " + counts.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "),
             "",
             "What the results mean: **pass** = the effect was read back from the scratch workbook and was right. " +
@@ -517,6 +524,65 @@ struct Session {
         return nothingIsOpen()
     }
 
+    // MARK: - KeyTips
+
+    /// Reads the real ribbon, tab by tab, and reports for every key that has a ribbon home
+    /// whether its control was found and where. Keys not found are the ones the floating
+    /// panel has to show.
+    func keyTipReport(table: SequenceTable) -> (summary: String, lines: [String]) {
+        var paths: [[String]] = []
+        for sequence in table.sequences where sequence.enabled {
+            for length in 1...sequence.keys.count {
+                let path = Array(sequence.keys.prefix(length))
+                if table.tipAnchor(for: path) != nil, !paths.contains(path) { paths.append(path) }
+            }
+        }
+        var lines = [
+            "## KeyTip positions",
+            "",
+            "Where the letter badges go on Excel's ribbon, read from the real ribbon through Accessibility with the scratch workbook in front. " +
+                "Frames are x,y of the top-left corner and width x height, in screen points. " +
+                "\"Not found\" keys are listed in the floating panel instead. Keys that have no ribbon home at all " +
+                "(drop-down items such as Alt H O I, and the Excel 2003 menu keys) are always in the panel and are not listed here.",
+            "",
+            "| Keys so far | Badge goes on | Result |",
+            "|-------------|---------------|--------|",
+        ]
+        guard waitUntilScratchHasFocus() else {
+            return ("KeyTips: not checked (Excel was not in front)", lines + ["| - | - | not checked: Excel was not in front |"])
+        }
+        var found = 0
+        var tabs: [String] = []
+        for path in paths { if let tab = table.tipAnchor(for: path)?.tab, !tabs.contains(tab) { tabs.append(tab) } }
+        for tab in tabs {
+            let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: 2)
+            for path in paths {
+                guard let anchor = table.tipAnchor(for: path), anchor.tab == tab else { continue }
+                let item = HintItem(key: path.last!, label: "", kind: .command)
+                let placed = snapshot.map {
+                    KeyTipLayout.place(items: [item], after: Array(path.dropLast()), table: table, elements: $0.elements, visible: $0.ribbon)
+                }
+                let target: String = switch anchor {
+                case .tab(let name): "the \(name) tab"
+                case .control(let tab, let title, _): "\(title) (\(tab) tab)"
+                }
+                let result: String
+                if let badge = placed?.badges.first, let snapshot,
+                   let element = snapshot.elements.first(where: { CGPoint(x: $0.frame.midX, y: $0.frame.maxY) == badge.anchor }) {
+                    found += 1
+                    let f = element.frame
+                    result = "found at \(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))"
+                } else {
+                    result = snapshot == nil ? "NOT FOUND: the ribbon could not be read" : "NOT FOUND on the ribbon"
+                }
+                lines.append("| \(path.joined(separator: " ")) | \(target) | \(result) |")
+            }
+        }
+        _ = ExcelAX.ribbonSnapshot(excelPID, showing: "Home", within: 2)
+        let summary = "KeyTips: \(found) of \(paths.count) badge positions found on the ribbon; the other \(paths.count - found) fall back to the floating panel"
+        return (summary, lines + ["", summary + "."])
+    }
+
     // MARK: - Hint panel
 
     /// Shows the real hint panel over Excel and checks that Excel keeps the keyboard.
@@ -533,15 +599,29 @@ struct Session {
         let excelStillFront = ExcelAX.isFrontmost(excelPID)
         let windowStill = ExcelAX.focusedWindow(excelPID).flatMap { ExcelAX.string($0, "AXTitle") } == workbook
         let focusAfter = focusedElement().flatMap { ExcelAX.string($0, "AXRole") } ?? "none"
-        let stoleFocus = panel.isKeyOrMain || NSApp.isActive
+        // The KeyTip overlay, with badges on whatever the Home tab shows right now.
+        let overlay = KeyTipOverlay()
+        var badgeCount = 0
+        if let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: "Home", within: 2) {
+            let placed = KeyTipLayout.place(
+                items: table.hints(after: ["H"]), after: ["H"], table: table, elements: snapshot.elements, visible: snapshot.ribbon)
+            badgeCount = placed.badges.count
+            overlay.show(placed.badges, over: snapshot.window)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        }
+        let overlayShown = overlay.isVisible
+        let focusWithOverlay = focusedElement().flatMap { ExcelAX.string($0, "AXRole") } ?? "none"
+        let stoleFocus = panel.isKeyOrMain || overlay.isKeyOrMain || NSApp.isActive
+            || !ExcelAX.isFrontmost(excelPID) || focusWithOverlay != focusBefore
+        overlay.hide()
         panel.flash("Paste values", for: 0.2, excelPID: excelPID)
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
         let hidItself = !panel.isVisible
         panel.hide()
 
-        let ok = shown && excelStillFront && windowStill && focusAfter == focusBefore && !stoleFocus && hidItself
-        return "\(ok ? "OK" : "PROBLEM"): shown=\(shown), Excel still the front app=\(excelStillFront), "
+        let ok = shown && overlayShown && excelStillFront && windowStill && focusAfter == focusBefore && !stoleFocus && hidItself
+        return "\(ok ? "OK" : "PROBLEM"): panel shown=\(shown), overlay shown=\(overlayShown) with \(badgeCount) badges, Excel still the front app=\(excelStillFront), "
             + "same Excel window focused=\(windowStill), Excel's focused element before/after=\(focusBefore)/\(focusAfter), "
-            + "panel became key or app became active=\(stoleFocus), flash hid itself=\(hidItself)"
+            + "a hint window became key or the app became active=\(stoleFocus), flash hid itself=\(hidItself)"
     }
 }

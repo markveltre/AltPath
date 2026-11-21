@@ -173,6 +173,89 @@ enum ExcelAX {
         }
     }
 
+    struct RibbonSnapshot {
+        /// Screen coordinates with the origin at the top left, as Accessibility reports them.
+        let window: CGRect
+        let ribbon: CGRect
+        let elements: [RibbonElement]
+    }
+
+    private static func frame(_ value: Any?) -> CGRect {
+        var rect = CGRect.zero
+        if let value, CFGetTypeID(value as CFTypeRef) == AXValueGetTypeID() {
+            AXValueGetValue(value as! AXValue, .cgRect, &rect)
+        }
+        return rect
+    }
+
+    /// Reads the ribbon's tabs and the controls of the tab on show, with their frames, for
+    /// the KeyTip badges. `showing`: switch to this tab first, as typing its letter does on
+    /// Windows. Everything shares one time allowance; nil when the ribbon cannot be read in it.
+    static func ribbonSnapshot(_ pid: pid_t, showing tab: String?, within allowance: TimeInterval) -> RibbonSnapshot? {
+        let deadline = Date().addingTimeInterval(allowance)
+        func read(_ element: AXUIElement, _ names: [String]) -> [Any]? {
+            let left = deadline.timeIntervalSinceNow
+            guard left > 0.01 else { return nil }
+            AXUIElementSetMessagingTimeout(element, Float(left))
+            var values: CFArray?
+            guard AXUIElementCopyMultipleAttributeValues(element, names as CFArray, [], &values) == .success,
+                  let values = values as? [Any], values.count == names.count else { return nil }
+            return values
+        }
+        let facts = ["AXRole", "AXTitle", "AXDescription", "AXFrame", "AXChildren", "AXValue"]
+
+        guard let window = focusedWindow(pid), let windowFacts = read(window, ["AXSubrole", "AXFrame", "AXChildren"]),
+              windowFacts[0] as? String == "AXStandardWindow",
+              let ribbon = (windowFacts[2] as? [AXUIElement])?.first(where: { string($0, "AXRole") == "AXTabGroup" }),
+              let ribbonFacts = read(ribbon, facts) else { return nil }
+
+        var elements: [RibbonElement] = []
+        var areas: [AXUIElement] = []
+        var wantedTabIsShowing = tab == nil
+        for child in ribbonFacts[4] as? [AXUIElement] ?? [] {
+            guard let childFacts = read(child, facts) else { return nil }
+            let role = childFacts[0] as? String ?? "", title = childFacts[1] as? String ?? ""
+            if role == "AXRadioButton" {
+                elements.append(RibbonElement(title: title, role: role, frame: frame(childFacts[3]), isTab: true))
+                if title == tab {
+                    if (childFacts[5] as? NSNumber)?.intValue == 1 {
+                        wantedTabIsShowing = true
+                    } else {
+                        try? perform("AXPress", on: child, waitingAtMost: 0.3)
+                    }
+                }
+            } else if role == "AXScrollArea" {
+                areas.append(child)
+            }
+        }
+
+        // After a tab press the commands area is replaced; wait until it is the right one.
+        while !wantedTabIsShowing, let tab {
+            guard deadline.timeIntervalSinceNow > 0.05 else { return nil }
+            Thread.sleep(forTimeInterval: 0.04)
+            areas = children(ribbon).filter { string($0, "AXRole") == "AXScrollArea" }
+            wantedTabIsShowing = areas.contains { (string($0, "AXDescription") ?? "").hasPrefix(tab) }
+        }
+
+        var level = areas
+        for _ in 0..<3 {
+            var next: [AXUIElement] = []
+            for element in level {
+                guard let elementFacts = read(element, facts) else { return nil }
+                let role = elementFacts[0] as? String ?? ""
+                if role == "AXGroup" || role == "AXScrollArea" {
+                    next += elementFacts[4] as? [AXUIElement] ?? []
+                } else {
+                    elements.append(RibbonElement(
+                        title: elementFacts[1] as? String ?? "", description: elementFacts[2] as? String ?? "",
+                        role: role, frame: frame(elementFacts[3])))
+                }
+            }
+            level = next
+        }
+        return RibbonSnapshot(window: frame(windowFacts[1]), ribbon: frame(ribbonFacts[3]), elements: elements)
+    }
+
     /// The title of the first item of the Edit menu: "Undo ..." names the last undoable action.
     static func undoMenuTitle(_ pid: pid_t) -> String? {
         guard let bar = element(attribute(application(pid), "AXMenuBar")),

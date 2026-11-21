@@ -1,13 +1,13 @@
 # Self-test results
 
-Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 1:44 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
+Last written by `WinKeysForExcel --self-test` on Nov 21, 2026 at 1:49 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
 Every action was run through the same code the keyboard uses, on a scratch workbook the test created itself.
 
 - Open workbooks before: Book4
-- Scratch workbook created by the test: Book19
+- Scratch workbook created by the test: Book21
 - Open workbooks after: Book4
 - The scratch workbook was closed without saving and the list of open workbooks is unchanged.
-- Hint panel: OK: shown=true, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, panel became key or app became active=false, flash hid itself=true
+- Hint panel and KeyTip overlay: OK: panel shown=true, overlay shown=true with 17 badges, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, a hint window became key or the app became active=false, flash hid itself=true
 - Totals: 45 dialog verified, 85 pass, 6 unverified
 
 What the results mean: **pass** = the effect was read back from the scratch workbook and was right. **dialog verified** = the expected dialog, menu or edit box opened and was closed again without changing anything. **unverified** = the action ran without an error and changed no cell, but Excel offers no way to read its effect back. **FAIL**, **unverified** and **not run** = the sequence must stay switched off.
@@ -150,3 +150,70 @@ What the results mean: **pass** = the effect was read back from the scratch work
 | T U T | Trace precedents | AppleScript | unverified | ran without an error; tracer arrows cannot be read back from Excel (its "navigate arrow" command returns a parameter error on the Mac); Edit menu then offers "Can't Undo"; read back "=A1+B11" |
 | T U D | Trace dependents | AppleScript | unverified | ran without an error; tracer arrows cannot be read back from Excel (its "navigate arrow" command returns a parameter error on the Mac); Edit menu then offers "Can't Undo"; read back "=A1+B11" |
 | T U A | Remove all arrows | AppleScript | unverified | ran without an error; tracer arrows cannot be read back from Excel (its "navigate arrow" command returns a parameter error on the Mac); Edit menu then offers "Can't Undo"; read back "=A1+B11" |
+
+## KeyTip positions
+
+Where the letter badges go on Excel's ribbon, read from the real ribbon through Accessibility with the scratch workbook in front. Frames are x,y of the top-left corner and width x height, in screen points. "Not found" keys are listed in the floating panel instead. Keys that have no ribbon home at all (drop-down items such as Alt H O I, and the Excel 2003 menu keys) are always in the panel and are not listed here.
+
+| Keys so far | Badge goes on | Result |
+|-------------|---------------|--------|
+| H | the Home tab | found at 7,73 62x26 |
+| H V | Paste (Home tab) | found at 17,108 50x66 |
+| H O | Format (Home tab) | found at 1184,108 50x66 |
+| H I | Insert (Home tab) | found at 1084,108 50x66 |
+| H D | Delete (Home tab) | found at 1134,108 50x66 |
+| H B | Borders (Home tab) | found at 260,143 38x26 |
+| H H | Shading (Home tab) | found at 313,143 38x26 |
+| H F C | Font Color (Home tab) | found at 351,143 38x26 |
+| H F P | Format (Home tab) | found at 67,151 69x22 |
+| H F D | Find & Select (Home tab) | found at 1390,108 50x66 |
+| H 1 | Bold (Home tab) | found at 155,143 26x26 |
+| H 2 | Italic (Home tab) | found at 181,143 26x26 |
+| H 3 | Underline (Home tab) | found at 207,143 38x26 |
+| H K | Comma Style (Home tab) | found at 789,143 26x26 |
+| H P | Percent Style (Home tab) | found at 763,143 26x26 |
+| H A N | Accounting Number Format (Home tab) | found at 725,143 38x26 |
+| H 0 | Increase Decimal (Home tab) | found at 830,143 26x26 |
+| H 9 | Decrease Decimal (Home tab) | found at 856,143 26x26 |
+| H A L | Align Left (Home tab) | found at 425,143 26x26 |
+| H A C | Center (Home tab) | found at 451,143 26x26 |
+| H A R | Align Right (Home tab) | found at 477,143 26x26 |
+| H A T | Top Align (Home tab) | found at 425,111 26x26 |
+| H A M | Middle Align (Home tab) | found at 451,111 26x26 |
+| H A B | Bottom Align (Home tab) | found at 477,111 26x26 |
+| H M | Merge & Center (Home tab) | found at 585,143 121x26 |
+| H W | Wrap Text (Home tab) | found at 585,111 93x26 |
+| H E | Clear (Home tab) | found at 1253,151 68x22 |
+| H S | Sort & Filter (Home tab) | found at 1340,108 50x66 |
+| A | the Data tab | found at 362,73 54x26 |
+| A S A | Sort A to Z (Data tab) | found at 707,111 26x26 |
+| A S D | Sort Z to A (Data tab) | found at 707,143 26x26 |
+| A S S | Sort (Data tab) | found at 733,108 38x66 |
+| A T | Filter (Data tab) | found at 771,108 38x66 |
+| A C | Clear (Data tab) | found at 809,107 59x22 |
+| A G | Group (Data tab) | found at 1343,107 73x22 |
+| A U | Ungroup (Data tab) | found at 1343,129 85x22 |
+| A J | Show Detail (Data tab) | found at 1429,111 26x26 |
+| A H | Hide Detail (Data tab) | found at 1429,143 26x26 |
+| A V | Data Validation (Data tab) | found at 1137,111 118x26 |
+| A E | Text to Columns (Data tab) | found at 911,108 50x66 |
+| A M | Remove Duplicates (Data tab) | found at 1007,139 130x26 |
+| M | the Formulas tab | found at 281,73 83x26 |
+| M H | Show Formulas (Formulas tab) | found at 903,108 52x66 |
+| M N | Name Manager (Formulas tab) | found at 566,108 50x66 |
+| M M | Define Name (Formulas tab) | found at 616,107 107x22 |
+| N | the Insert tab | found at 67,73 61x26 |
+| N V | PivotTable (Insert tab) | found at 18,108 58x66 |
+| N C | Column (Insert tab) | found at 765,107 36x22 |
+| N N | Line (Insert tab) | found at 765,126 36x22 |
+| N Q | Pie (Insert tab) | found at 765,145 36x22 |
+| W | the View tab | found at 481,73 55x26 |
+| W F | Freeze Panes (View tab) | found at 1077,108 50x66 |
+| W V G | Gridlines (View tab) | found at 548,129 75x22 |
+| W Q | Zoom (View tab) | found at 811,111 101x26 |
+| W J | Zoom to 100% (View tab) | found at 768,143 107x26 |
+| W G | Zoom to Selection (View tab) | found at 912,108 53x66 |
+| P | the Page Layout tab | found at 181,73 102x26 |
+| P S P | Page Setup (Page Layout tab) | found at 530,108 38x66 |
+
+KeyTips: 58 of 58 badge positions found on the ribbon; the other 0 fall back to the floating panel.

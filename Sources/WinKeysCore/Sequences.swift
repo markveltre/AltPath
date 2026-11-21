@@ -118,8 +118,14 @@ public struct KeySequence: Equatable, Sendable {
     public let enabled: Bool
     /// Why a disabled sequence is off, in plain English.
     public let reason: String?
+    /// Where each key's KeyTip badge sits on Excel's ribbon, one entry per key: first the
+    /// ribbon tab's title, then the title of a control on that tab ("AXMenuButton:Format"
+    /// when two controls share a title). "" or a missing entry: that key has no place on
+    /// the ribbon and is listed in the floating panel instead.
+    public let tips: [String]
 
-    public init(keys: [String], name: String, action: SequenceAction, enabled: Bool, reason: String? = nil) {
+    public init(keys: [String], name: String, action: SequenceAction, enabled: Bool, reason: String? = nil, tips: [String] = []) {
+        self.tips = tips
         self.keys = keys
         self.name = name
         self.action = action
@@ -140,12 +146,14 @@ public enum SequenceFileError: Error, Equatable, CustomStringConvertible {
     case badKeys(name: String, keys: String)
     case conflict(String, String)
     case badAction(name: String)
+    case badTips(name: String)
 
     public var description: String {
         switch self {
         case .unreadable(let why): "The sequence file could not be read: \(why)"
         case .badKeys(let name, let keys): "\"\(name)\" has keys \"\(keys)\"; keys must be single letters or digits separated by spaces"
         case .conflict(let a, let b): "\"\(a)\" and \"\(b)\" clash: one is the same as, or the start of, the other"
+        case .badTips(let name): "\"\(name)\" has more tips than keys, or a control tip without a ribbon tab as its first tip"
         case .badAction(let name): "\"\(name)\" has an action that cannot be used: unknown type, a missing field, or enabled with type \"none\""
         }
     }
@@ -181,6 +189,9 @@ public struct SequenceTable: Sendable {
             guard let route = a.action.route, !(a.enabled && route == .unavailable) else {
                 throw SequenceFileError.badAction(name: a.name)
             }
+            guard a.tips.count <= a.keys.count, a.tips.allSatisfy(\.isEmpty) || a.tips.first?.isEmpty == false else {
+                throw SequenceFileError.badTips(name: a.name)
+            }
         }
         self.sequences = sequences
         self.groups = groups
@@ -194,6 +205,7 @@ public struct SequenceTable: Sendable {
                 let action: SequenceAction
                 let enabled: Bool
                 let reason: String?
+                let tips: [String]?
             }
             let sequences: [Entry]
             let groups: [String: String]?
@@ -212,7 +224,7 @@ public struct SequenceTable: Sendable {
             guard !keys.isEmpty, keys.count == tokens.count else {
                 throw SequenceFileError.badKeys(name: entry.name, keys: entry.keys)
             }
-            return KeySequence(keys: keys, name: entry.name, action: entry.action, enabled: entry.enabled, reason: entry.reason)
+            return KeySequence(keys: keys, name: entry.name, action: entry.action, enabled: entry.enabled, reason: entry.reason, tips: entry.tips ?? [])
         }
         var groups: [String: String] = [:]
         for (keys, name) in file.groups ?? [:] {
@@ -259,6 +271,12 @@ public struct HintItem: Equatable, Sendable {
     public let key: String
     public let label: String
     public let kind: Kind
+
+    public init(key: String, label: String, kind: Kind) {
+        self.key = key
+        self.label = label
+        self.kind = kind
+    }
 }
 
 extension SequenceTable {

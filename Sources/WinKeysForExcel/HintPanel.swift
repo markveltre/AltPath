@@ -3,9 +3,24 @@ import WinKeysCore
 
 /// A window that can never hold the keyboard: it refuses key and main status, so showing
 /// it cannot take focus from Excel's grid.
-private final class PassivePanel: NSPanel {
+final class PassivePanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+
+    /// Borderless, see-through, above Excel and its dialogs, on every Space, never activating.
+    static func make(ignoringMouse: Bool = true) -> PassivePanel {
+        let panel = PassivePanel(
+            contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        panel.level = .statusBar
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.ignoresMouseEvents = ignoringMouse
+        panel.hidesOnDeactivate = false
+        panel.isReleasedWhenClosed = false
+        panel.animationBehavior = .none
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        return panel
+    }
 }
 
 /// The floating list of next keys. It is only ever put on screen with
@@ -20,17 +35,8 @@ final class HintPanel {
     private static let rowsPerColumn = 7
 
     init() {
-        panel = PassivePanel(
-            contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        panel.level = .statusBar
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
+        panel = PassivePanel.make()
         panel.hasShadow = true
-        panel.ignoresMouseEvents = true
-        panel.hidesOnDeactivate = false
-        panel.isReleasedWhenClosed = false
-        panel.animationBehavior = .none
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
 
         // A system material and system label colours: both follow light and dark mode.
         let background = NSVisualEffectView()
