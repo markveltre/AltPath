@@ -87,7 +87,8 @@ with **-** and repeat the steps above.
 "Not typed" covers every fresh key press during the wait. Three things end the wait at
 once: Esc (the Esc itself is not passed to Excel, so it cannot, for example, drop a
 pending copy), a Cmd/Ctrl shortcut (which works as usual), and a mouse click, also while
-Option is still held. During the wait you can tap Option again to start over straight away.
+Option is still held. An Option tap during the wait does nothing; wait for it to pass
+(under a second) and tap again.
 
 If you pause the app or click into another app while still holding down a key that Alt
 mode kept away from the sheet, that one key stays hidden until you let go of it; nothing

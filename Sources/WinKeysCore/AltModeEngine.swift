@@ -174,10 +174,14 @@ public struct AltModeEngine: Sendable {
         return wasInAltMode ? .cancelled(reason) : nil
     }
 
+    /// When Alt mode will time out if no further key arrives, on the same clock as the
+    /// event times passed to `handle`. Nil outside Alt mode.
+    public var idleDeadline: TimeInterval? {
+        if case .altMode(_, let lastActivity) = state { lastActivity + idleTimeout } else { nil }
+    }
+
     public mutating func expireIfIdle(at now: TimeInterval) -> AltEvent? {
-        guard case .altMode(_, let lastActivity) = state, now - lastActivity >= idleTimeout else {
-            return nil
-        }
+        guard let idleDeadline, now >= idleDeadline else { return nil }
         state = .idle
         return .cancelled(.timeout)
     }
@@ -225,6 +229,8 @@ public struct AltModeEngine: Sendable {
 
     private mutating func handleLive(_ input: Input, at now: TimeInterval, canArm: () -> Bool) -> Result {
         if let swallow = swallowsHeldKey(input, at: now), swallow {
+            // Still something else happening while Option is down: not a lone tap.
+            if case .optionDown = state { state = .idle }
             return .swallowed
         }
 
@@ -270,12 +276,15 @@ public struct AltModeEngine: Sendable {
         let isOptionKey = keyCode == KeyCode.leftOption || keyCode == KeyCode.rightOption
 
         switch state {
-        case .idle, .cooldown(_, optionHeld: false):
-            // `modifiers == [.option]` alone is also true when one of two held Option keys is released.
-            // From a cooldown this is the user tapping Option again to retry.
+        case .idle:
+            // The only place a tap can begin. `modifiers == [.option]` alone is also true
+            // when one of two held Option keys is released.
             if optionKeyPressed, modifiers == [.option] {
                 state = .optionDown(since: now)
             }
+            return nil
+
+        case .cooldown(_, optionHeld: false):
             return nil
 
         case .optionDown(let since):

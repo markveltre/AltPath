@@ -153,8 +153,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         idleTimer?.invalidate()
         idleTimer = nil
-        if engine.isInAltMode {
-            let timer = Timer(timeInterval: engine.idleTimeout, target: self, selector: #selector(idleTimeout), userInfo: nil, repeats: false)
+        if let deadline = engine.idleDeadline {
+            // Fire at the engine's own deadline (counted from the key event, not from now),
+            // so the timer and the engine agree on when the 2 seconds are up.
+            let delay = max(0, deadline - ProcessInfo.processInfo.systemUptime) + 0.01
+            let timer = Timer(timeInterval: delay, target: self, selector: #selector(idleTimeout), userInfo: nil, repeats: false)
             RunLoop.main.add(timer, forMode: .common)
             idleTimer = timer
         }
