@@ -7,8 +7,8 @@ import WinKeysCore
 /// system disables it, and when this process dies the system removes the tap with it.
 @MainActor
 final class KeyboardTap {
-    /// Returns true to swallow the event.
-    var onInput: (AltModeEngine.Input) -> Bool = { _ in false }
+    /// Called with the input and the event's own time in seconds. Returns true to swallow the event.
+    var onInput: (AltModeEngine.Input, TimeInterval) -> Bool = { _, _ in false }
     /// The system switched the tap off (timeout or user input); in-flight state is stale.
     var onInterrupted: () -> Void = {}
 
@@ -22,8 +22,13 @@ final class KeyboardTap {
     func install() -> Bool {
         guard port == nil else { return true }
 
-        let types: [CGEventType] = [.keyDown, .keyUp, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown]
-        let mask = types.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1.rawValue) }
+        // Mouse-up, scroll and media keys are watched only so they can void an Option tap.
+        let types: [CGEventType] = [
+            .keyDown, .keyUp, .flagsChanged,
+            .leftMouseDown, .rightMouseDown, .otherMouseDown,
+            .leftMouseUp, .rightMouseUp, .otherMouseUp, .scrollWheel,
+        ]
+        let mask = types.reduce(CGEventMask(1) << Self.systemDefinedEventType) { $0 | (CGEventMask(1) << $1.rawValue) }
 
         guard let port = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
@@ -71,8 +76,12 @@ final class KeyboardTap {
             return false
         }
         guard wantEnabled, let input = Self.input(type: type, event: event) else { return false }
-        return onInput(input)
+        // CGEvent timestamps are nanoseconds of uptime, the same clock as ProcessInfo.systemUptime.
+        return onInput(input, TimeInterval(event.timestamp) / 1_000_000_000)
     }
+
+    /// NX_SYSDEFINED: media keys (volume, brightness, play) arrive as this type.
+    private static let systemDefinedEventType: UInt32 = 14
 
     private static func input(type: CGEventType, event: CGEvent) -> AltModeEngine.Input? {
         let keyCode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
@@ -86,15 +95,16 @@ final class KeyboardTap {
             return .keyDown(
                 keyCode: keyCode,
                 characters: String(utf16CodeUnits: units, count: min(length, units.count)),
-                isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
-                modifiers: modifiers(event.flags)
+                isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0
             )
         case .keyUp:
             return .keyUp(keyCode: keyCode)
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             return .mouseDown
+        case .leftMouseUp, .rightMouseUp, .otherMouseUp, .scrollWheel:
+            return .otherActivity
         default:
-            return nil
+            return type.rawValue == systemDefinedEventType ? .otherActivity : nil
         }
     }
 
@@ -104,6 +114,7 @@ final class KeyboardTap {
         if flags.contains(.maskCommand) { result.insert(.command) }
         if flags.contains(.maskControl) { result.insert(.control) }
         if flags.contains(.maskShift) { result.insert(.shift) }
+        if flags.contains(.maskSecondaryFn) { result.insert(.function) }
         return result
     }
 }

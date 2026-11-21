@@ -3,30 +3,22 @@ import ApplicationServices
 import os
 import WinKeysCore
 
-private enum Status {
-    case active, paused, waitingForPermission
-
-    var title: String {
+extension AppStatus {
+    fileprivate var title: String {
         switch self {
         case .active: "Active in Excel"
         case .paused: "Paused"
         case .waitingForPermission: "Waiting for permission"
+        case .sequenceFileProblem: "Off: the sequence file has a problem"
         }
     }
 
-    var symbol: String {
+    fileprivate var symbol: String {
         switch self {
         case .active: "keyboard.fill"
         case .paused: "pause.circle"
         case .waitingForPermission: "exclamationmark.triangle"
-        }
-    }
-
-    var fallbackText: String {
-        switch self {
-        case .active: "WK"
-        case .paused: "WK ||"
-        case .waitingForPermission: "WK !"
+        case .sequenceFileProblem: "xmark.octagon"
         }
     }
 }
@@ -39,12 +31,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let tap = KeyboardTap()
     private var engine = AltModeEngine(table: .empty)
     private var userPaused = false
-    private var status: Status?
+    private var status: AppStatus?
+    private var excelPID: pid_t?
     private var idleTimer: Timer?
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    private let sequenceProblemLine = NSMenuItem(title: "Sequence file has a problem (Alt sequences are off)", action: nil, keyEquivalent: "")
     private let pauseItem = NSMenuItem(title: "Pause", action: #selector(togglePause), keyEquivalent: "")
     private let permissionItem = NSMenuItem(title: "Open keyboard permission settings…", action: #selector(openPermissionSettings), keyEquivalent: "")
 
@@ -59,7 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         loadSequences()
         buildMenu()
 
-        tap.onInput = { [unowned self] input in self.handle(input) }
+        tap.onInput = { [unowned self] input, time in self.handle(input, at: time) }
         tap.onInterrupted = { [unowned self] in
             self.log.notice("Event tap was disabled by the system; re-enabling")
             self.report(self.engine.reset(.tapInterrupted))
@@ -98,12 +90,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             log.notice("Permission revoked; event tap removed")
         }
 
-        let excelFrontmost = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Self.excelBundleID
-        report(engine.setExcelFrontmost(excelFrontmost))
+        let frontmost = NSWorkspace.shared.frontmostApplication
+        excelPID = frontmost?.bundleIdentifier == Self.excelBundleID ? frontmost?.processIdentifier : nil
+        report(engine.setExcelFrontmost(excelPID != nil))
         tap.setEnabled(engine.isIntercepting)
         pauseItem.title = userPaused ? "Resume" : "Pause"
 
-        let newStatus: Status = !tap.isInstalled ? .waitingForPermission : userPaused ? .paused : .active
+        let newStatus = AppStatus(
+            hasPermission: tap.isInstalled, hasSequences: !engine.table.sequences.isEmpty, paused: userPaused)
         if newStatus != status {
             status = newStatus
             log.notice("Status: \(newStatus.title, privacy: .public)")
@@ -127,8 +121,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: - Keys
 
-    private func handle(_ input: AltModeEngine.Input) -> Bool {
-        let result = engine.handle(input, at: ProcessInfo.processInfo.systemUptime)
+    private func handle(_ input: AltModeEngine.Input, at time: TimeInterval) -> Bool {
+        let excelPID = excelPID
+        let log = log
+        let result = engine.handle(input, at: time) {
+            // Runs only when a lone Option tap has just completed.
+            guard let excelPID else { return false }
+            let context = FocusProbe.armingContext(excelPID: excelPID)
+            log.notice("""
+                Option tap \(context.allowsAltMode ? "accepted" : "ignored", privacy: .public): \
+                excelFocus=\(context.excelHasKeyboardFocus) mouseDown=\(context.mouseButtonDown) \
+                window=\(context.windowRole ?? "none", privacy: .public)/\(context.windowSubrole ?? "none", privacy: .public) \
+                element=\(context.focusedElementRole ?? "none", privacy: .public)
+                """)
+            return context.allowsAltMode
+        }
         report(result.event)
         return result.swallow
     }
@@ -184,10 +191,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             engine.table = try SequenceTable(jsonData: Data(contentsOf: url))
             log.notice("Loaded \(self.engine.table.sequences.count) sequences")
-            sequenceProblemLine.isHidden = true
         } catch {
             log.error("Sequences not loaded: \(String(describing: error), privacy: .public)")
-            sequenceProblemLine.isHidden = false
         }
     }
 
@@ -198,12 +203,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         statusLine.isEnabled = false
-        sequenceProblemLine.isEnabled = false
         pauseItem.target = self
         permissionItem.target = self
 
         menu.addItem(statusLine)
-        menu.addItem(sequenceProblemLine)
         menu.addItem(.separator())
         menu.addItem(pauseItem)
         menu.addItem(permissionItem)
@@ -212,20 +215,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
     }
 
-    private func show(_ status: Status) {
+    private func show(_ status: AppStatus) {
         statusLine.title = status.title
         permissionItem.isHidden = status != .waitingForPermission
 
         guard let button = statusItem.button else { return }
         let description = "WinKeys for Excel: \(status.title)"
-        if let image = NSImage(systemSymbolName: status.symbol, accessibilityDescription: description) {
-            image.isTemplate = true
-            button.image = image
-            button.title = ""
-        } else {
-            button.image = nil
-            button.title = status.fallbackText
-        }
+        let image = NSImage(systemSymbolName: status.symbol, accessibilityDescription: description)
+        image?.isTemplate = true
+        button.image = image
         button.toolTip = description
     }
 }

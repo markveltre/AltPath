@@ -28,6 +28,7 @@ An icon appears in the menu bar (there is no Dock icon). Click it for the menu.
 | Solid keyboard | Active in Excel |
 | Pause symbol | Paused: the keyboard is completely untouched |
 | Warning triangle | Waiting for permission |
+| X in an octagon | Off: the sequence file has a problem (fix `Resources/sequences.json`, rebuild) |
 
 Outside Excel the app never touches the keyboard.
 
@@ -49,9 +50,11 @@ with **-** and repeat the steps above.
 
 - Tap Option alone (either one, quickly) to start. Holding Option with another key is
   normal Mac behaviour and does not start it.
-- Letters typed in Alt mode are not typed into the sheet.
-- It cancels on Esc, a mouse click, switching app, tapping Option again, a wrong letter,
-  or about 2 seconds without a key.
+- It only starts when the worksheet itself has focus: not in a dialog, a text box,
+  the formula bar or Spotlight.
+- Letters typed in Alt mode are not typed into the sheet, with or without Shift.
+- It cancels on Esc, a mouse click or scroll, switching app, pressing Option again,
+  Cmd or Ctrl, a wrong letter, or about 2 seconds without a key.
 
 ## Quit or remove
 
