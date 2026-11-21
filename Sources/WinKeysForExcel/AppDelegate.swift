@@ -61,6 +61,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let pauseItem = NSMenuItem(title: "Pause", action: #selector(togglePause), keyEquivalent: "")
     private let permissionItem = NSMenuItem(title: "Open keyboard permission settings…", action: #selector(openPermissionSettings), keyEquivalent: "")
     private let loginItem = NSMenuItem(title: "Start at Login", action: #selector(toggleStartAtLogin), keyEquivalent: "")
+    private let keyListItem = NSMenuItem(title: "Show Key List Panel", action: #selector(toggleKeyList), keyEquivalent: "")
+    /// The floating panel's list of next keys and its "done" notices. Off: only the ribbon
+    /// badges show, and the panel appears only to say something went wrong.
+    private var showKeyList: Bool {
+        get { UserDefaults.standard.object(forKey: "showKeyList") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "showKeyList") }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if let bundleID = Bundle.main.bundleIdentifier,
@@ -225,7 +232,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             DispatchQueue.main.async {
                 self.hideKeyTips()
                 self.closeDropDown(keepingFor: sequence)
-                self.hints.flash(sequence.firedMessage, for: 1.2, excelPID: excelPID)
+                if self.showKeyList {
+                    self.hints.flash(sequence.firedMessage, for: 1.2, excelPID: excelPID)
+                } else {
+                    self.hints.hide()
+                }
                 self.run(sequence, held: held)
             }
         }
@@ -237,7 +248,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func showHints(after typed: [String], table: SequenceTable, excelPID: pid_t?) {
         hideKeyTips()
         let items = table.hints(after: typed)
-        hints.show(typed: typed, items: items, excelPID: excelPID)
+        if showKeyList {
+            hints.show(typed: typed, items: items, excelPID: excelPID)
+        } else {
+            hints.hide()
+        }
         // After a tab's letter Excel shows that tab, as on Windows, whether or not any of
         // its next keys has a badge; deeper keys are only matched against that same tab.
         let tab = table.tab(after: typed)
@@ -284,7 +299,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     items: items, after: typed, table: table, elements: elements, visible: visible)
                 guard !placed.badges.isEmpty else { return }
                 self.keyTips.show(placed.badges, over: snapshot.window)
-                if placed.panel.isEmpty {
+                if placed.panel.isEmpty || !self.showKeyList {
                     self.hints.hide()
                 } else {
                     self.hints.show(typed: typed, items: placed.panel, excelPID: excelPID)
@@ -455,6 +470,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.runModal()
     }
 
+    @objc private func toggleKeyList() {
+        showKeyList.toggle()
+        keyListItem.state = showKeyList ? .on : .off
+        if !showKeyList { hints.hide() }
+    }
+
     @objc private func toggleStartAtLogin() {
         let service = SMAppService.mainApp
         do {
@@ -489,6 +510,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(pauseItem)
         menu.addItem(permissionItem)
         menu.addItem(.separator())
+        keyListItem.target = self
+        keyListItem.state = showKeyList ? .on : .off
+        menu.addItem(keyListItem)
         loginItem.target = self
         menu.addItem(loginItem)
         let help = NSMenuItem(title: "How to Use Altitude…", action: #selector(showHowTo), keyEquivalent: "")
