@@ -428,6 +428,9 @@ struct Session {
         guard waitUntilScratchHasFocus() else {
             return row(SelfTest.failed, "The scratch workbook was not the window in front, so the action was not run")
         }
+        if app == .powerpoint, !selectSlideText(shape: check.selectShape ?? 2) {
+            return row(SelfTest.failed, "The text of shape \(check.selectShape ?? 2) on the test slide could not be selected")
+        }
 
         if case .ribbon(let tab, _, _, _) = route {
             // Start from another tab, so the action has to find its own way to the right one.
@@ -517,6 +520,36 @@ struct Session {
             }
         }
         return row(SelfTest.passed, notes.joined(separator: "; "))
+    }
+
+    /// PowerPoint cannot select by script: the slide editor gets the focus, Tab selects
+    /// shape after shape, Return starts editing its text and Cmd-A selects all of it. The
+    /// keys go to PowerPoint only. True when PowerPoint then reports a text selection.
+    private func selectSlideText(shape: Int) -> Bool {
+        guard let window = ExcelAX.focusedWindow(excelPID) else { return false }
+        var level = [window]
+        var editor: AXUIElement?
+        for _ in 0..<9 where editor == nil {
+            level = level.flatMap(ExcelAX.children).filter { ExcelAX.string($0, "AXRole") != "AXTabGroup" }
+            editor = level.first { ExcelAX.string($0, "AXRole") == "AXLayoutArea" && (ExcelAX.string($0, "AXDescription") ?? "").hasPrefix("Slide Editor Pane") }
+        }
+        guard let editor, AXUIElementSetAttributeValue(editor, "AXFocused" as CFString, kCFBooleanTrue) == .success else { return false }
+        Thread.sleep(forTimeInterval: 0.3)
+        guard shape > 0 else { return true }
+        func key(_ code: CGKeyCode, _ flags: CGEventFlags = []) {
+            for down in [true, false] {
+                let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)
+                event?.flags = flags
+                event?.postToPid(excelPID)
+                usleep(40_000)
+            }
+            usleep(250_000)
+        }
+        for _ in 0..<shape { key(48) }   // Tab
+        key(36)                          // Return
+        key(0, .maskCommand)             // Cmd-A
+        let kind = try? ActionRunner.runAppleScript(app.script(["return (selection type of selection of document window 1) as text"])).get()
+        return kind == "text" || kind == "selection type text"
     }
 
     private func waitUntilScratchHasFocus() -> Bool {
@@ -836,7 +869,7 @@ struct Session {
                 }
             case .ribbon(let tab, let control, let role, _)?:
                 checked += 1
-                let roles: Set<String> = role.map { [$0] } ?? ExcelAX.pressableRoles.union(["AXMenuButton", "AXComboBox", "AXPopUpButton"])
+                let roles: Set<String> = role.map { [$0] } ?? ExcelAX.pressableRoles.union(["AXMenuButton", "AXComboBox", "AXPopUpButton", "AXIncrementor", "AXTextField"])
                 let name = RibbonControlName(control)
                 let count = snapshots[tab]?.elements.count {
                     !$0.isTab && $0.tab == tab && roles.contains($0.role) && name.matches(title: $0.title, description: $0.description, help: $0.help)

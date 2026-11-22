@@ -36,6 +36,10 @@ struct Check {
     /// Set when Excel itself cannot undo this command: why. Every other command that goes
     /// through the menu bar or the ribbon must be undone by Edit > Undo to pass.
     var cannotUndo: String?
+    /// PowerPoint only: the shape on the check's slide (1 = title, 2 = body) whose text is
+    /// selected with the keyboard after the setup, since PowerPoint cannot select by script.
+    /// 0 = select nothing (the slide itself has the focus).
+    var selectShape: Int?
 
     /// Bump when the code that carries a check out (`Session.run` and what it calls in
     /// SelfTest.swift) changes what a pass means. Every earlier pass then stops counting.
@@ -44,7 +48,8 @@ struct Check {
     /// Everything this check does and expects, so that editing any of it changes the signature.
     private var written: String {
         let opened = opens.map { "\($0.kind)|\($0.showing)|\($0.selected ?? "")|\($0.confirm ?? "")|\($0.standardWindow)" } ?? ""
-        return ([keys.joined(separator: ","), opened, expect, unverifiable ?? "", cannotUndo ?? ""] + setup + ["read"] + read)
+        return ([keys.joined(separator: ","), opened, expect, unverifiable ?? "", cannotUndo ?? ""] + setup + ["read"] + read
+            + (selectShape.map { ["select shape \($0)"] } ?? []))
             .joined(separator: "\u{1F}")
     }
 

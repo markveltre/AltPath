@@ -70,7 +70,7 @@ enum OfficeApp: String, CaseIterable, Sendable {
     var documentFocusRoles: Set<String> {
         switch self {
         case .excel: ["AXLayoutArea"]
-        case .word: ["AXTextArea", "AXLayoutArea"]
+        case .word: ["AXTextArea", "AXLayoutArea", "AXSplitGroup"]
         case .powerpoint: ["AXLayoutArea", "AXTextArea", "AXScrollArea", "AXGroup"]
         }
     }
