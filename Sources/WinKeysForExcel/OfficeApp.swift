@@ -34,10 +34,44 @@ enum OfficeApp: String, CaseIterable, Sendable {
         self = app
     }
 
-    /// The self-test check signature that goes into each result's fingerprint. Only Excel
-    /// has written checks; in Word and PowerPoint a ribbon control found exactly once is
-    /// the test, so nothing about a check can change.
+    /// The self-test check signature that goes into each result's fingerprint: which of
+    /// this app's checks tried the sequence out, and exactly what they did.
     func checkSignature(_ sequence: KeySequence) -> String {
-        self == .excel ? Check.signature(sequence) : "no checks"
+        let checks = Check.checks(for: self)
+        let keys = sequence.keys.joined(separator: " ")
+        // Word and PowerPoint: a sequence nobody wrote a check for keeps the signature its
+        // "located" pass was earned with.
+        if self != .excel, !(checks.all + checks.off).contains(where: { $0.keys.contains(keys) }) { return "no checks" }
+        return Check.signature(sequence, among: checks.all + checks.off)
+    }
+
+    /// AppleScript lines run inside `tell application "Microsoft <name>"`.
+    func script(_ lines: [String], timeoutSeconds: Int = 5) -> String {
+        self == .excel ? ExcelScript.source(lines: lines, timeoutSeconds: timeoutSeconds)
+            : (["with timeout of \(timeoutSeconds) seconds", "tell application \"\(scriptName)\""] + lines + ["end tell", "end timeout"])
+                .joined(separator: "\n")
+    }
+
+    /// What one open file is called in the app's scripting: workbook, document, presentation.
+    var fileKind: String {
+        switch self {
+        case .excel: "workbook"
+        case .word: "document"
+        case .powerpoint: "presentation"
+        }
+    }
+
+    /// The other ribbon tab a check starts from, so the action has to find its own way.
+    func otherTab(than tab: String) -> String {
+        self == .excel ? (tab == "Data" ? "Home" : "Data") : (tab == "Insert" ? "Home" : "Insert")
+    }
+
+    /// Accessibility roles of the document area: where the keyboard must be after a command.
+    var documentFocusRoles: Set<String> {
+        switch self {
+        case .excel: ["AXLayoutArea"]
+        case .word: ["AXTextArea", "AXLayoutArea"]
+        case .powerpoint: ["AXLayoutArea", "AXTextArea", "AXScrollArea", "AXGroup"]
+        }
     }
 }

@@ -23,7 +23,7 @@ INSTALL (about one minute)
 4. Open Excel, Word or PowerPoint and tap Option. The first time you run a command,
    macOS may ask whether Altitude may control the app: click OK.
 
-A small keyboard icon in the menu bar shows Altitude is on. Its menu has Pause, Show Key List Panel,
+A small keyboard icon in the menu bar shows Altitude is on. Its menu has Pause, Show Key List Panel, Sound Effects,
 Start at Login, How to Use, and Quit.
 
 

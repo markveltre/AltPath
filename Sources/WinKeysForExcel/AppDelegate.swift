@@ -65,6 +65,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let pauseItem = NSMenuItem(title: "Pause", action: #selector(togglePause), keyEquivalent: "")
     private let permissionItem = NSMenuItem(title: "Open keyboard permission settings…", action: #selector(openPermissionSettings), keyEquivalent: "")
     private let loginItem = NSMenuItem(title: "Start at Login", action: #selector(toggleStartAtLogin), keyEquivalent: "")
+    private let soundMenu: NSMenu = {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        return menu
+    }()
     private let keyListItem = NSMenuItem(title: "Show Key List Panel", action: #selector(toggleKeyList), keyEquivalent: "")
     /// The floating panel's list of next keys and its "done" notices. Off: only the ribbon
     /// badges show, and the panel appears only to say something went wrong.
@@ -227,10 +232,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch event {
         case .entered(let nextKeys):
             log.notice("Alt mode on; next: \(nextKeys.joined(separator: " "), privacy: .public)")
-            DispatchQueue.main.async { self.showHints(after: [], table: table, excelPID: excelPID) }
+            DispatchQueue.main.async {
+                SoundStyle.current.play(.open)
+                self.showHints(after: [], table: table, excelPID: excelPID)
+            }
         case .progressed(let typed, let nextKeys):
             log.notice("Alt \(typed.joined(separator: " "), privacy: .public); next: \(nextKeys.joined(separator: " "), privacy: .public)")
-            DispatchQueue.main.async { self.showHints(after: typed, table: table, excelPID: excelPID) }
+            DispatchQueue.main.async {
+                SoundStyle.current.play(.key)
+                self.showHints(after: typed, table: table, excelPID: excelPID)
+            }
         case .cancelled(let reason):
             log.notice("Alt mode cancelled: \(String(describing: reason), privacy: .public)")
             DispatchQueue.main.async {
@@ -243,6 +254,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .fired(let sequence):
             let held = engine.heldAction
             DispatchQueue.main.async {
+                SoundStyle.current.play(.done)
                 self.hideKeyTips()
                 self.closeDropDown(keepingFor: sequence)
                 if self.showKeyList {
@@ -486,6 +498,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.runModal()
     }
 
+    /// Fills the Sound Effects menu, with a tick on the style in use.
+    private func refreshSoundMenu() {
+        soundMenu.removeAllItems()
+        for style in SoundStyle.allCases {
+            let item = NSMenuItem(title: style.title, action: #selector(chooseSound(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = style.rawValue
+            item.state = style == SoundStyle.current ? .on : .off
+            soundMenu.addItem(item)
+            if style == .off { soundMenu.addItem(.separator()) }
+        }
+    }
+
+    /// Switches style and plays it once, so the choice can be heard.
+    @objc private func chooseSound(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let style = SoundStyle(rawValue: raw) else { return }
+        SoundStyle.current = style
+        refreshSoundMenu()
+        style.play(.open)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { style.play(.done) }
+    }
+
     @objc private func toggleKeyList() {
         showKeyList.toggle()
         keyListItem.state = showKeyList ? .on : .off
@@ -529,6 +563,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         keyListItem.target = self
         keyListItem.state = showKeyList ? .on : .off
         menu.addItem(keyListItem)
+        let soundsItem = NSMenuItem(title: "Sound Effects", action: nil, keyEquivalent: "")
+        soundsItem.submenu = soundMenu
+        menu.addItem(soundsItem)
         loginItem.target = self
         menu.addItem(loginItem)
         let help = NSMenuItem(title: "How to Use Altitude…", action: #selector(showHowTo), keyEquivalent: "")
@@ -537,6 +574,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Altitude", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
+        refreshSoundMenu()
     }
 
     private func show(_ status: AppStatus) {

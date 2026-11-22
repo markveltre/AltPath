@@ -576,8 +576,8 @@ and menu-bar commands are not mapped yet. Excel's checks cannot run there, so th
 the "badge = button" rule: a sequence is on only if its control was found exactly once on
 the real ribbon:
 
-    dist/Altitude.app/Contents/MacOS/Altitude --locate word
-    dist/Altitude.app/Contents/MacOS/Altitude --locate powerpoint
+    dist/Altitude.app/Contents/MacOS/Altitude --self-test --app word
+    dist/Altitude.app/Contents/MacOS/Altitude --self-test --app powerpoint
 
 Each opens a blank scratch document, looks every control up without pressing it, closes
 the scratch document without saving, and writes `Resources/selftest-results-<app>.json` and

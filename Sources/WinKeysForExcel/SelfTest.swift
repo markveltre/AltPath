@@ -62,17 +62,18 @@ enum SelfTest {
     /// as their entry has not changed since. `keyTipsOnly`: run no sequence at all, only
     /// the hint, KeyTip and locator checks.
     /// `reportOnly`: touch nothing, just write SELFTEST.md again from the results file.
-    static func run(onlyKeys: [String], onlyFailed: Bool, keyTipsOnly: Bool, reportOnly: Bool = false) -> Int32 {
+    static func run(onlyKeys: [String], onlyFailed: Bool, keyTipsOnly: Bool, reportOnly: Bool = false, app: OfficeApp = .excel) -> Int32 {
         guard let root = projectRoot() else {
             print("The self-test only runs from inside the project folder (dist/ or .build/), where it keeps its results. Nothing was run.")
             return 2
         }
-        let resultsURL = root.appendingPathComponent("Resources/selftest-results.json")
+        let resultsURL = root.appendingPathComponent("Resources/\(app.resultsResource).json")
+        let reportURL = root.appendingPathComponent(app == .excel ? "SELFTEST.md" : "SELFTEST-\(app.rawValue).md")
         let table: SequenceTable
         do {
-            let data = try Data(contentsOf: root.appendingPathComponent("Resources/sequences.json"))
-            if let bundled = Bundle.main.url(forResource: "sequences", withExtension: "json"), (try? Data(contentsOf: bundled)) != data {
-                print("This app was built from a different Resources/sequences.json. Run ./build.sh, then the self-test again. Nothing was run.")
+            let data = try Data(contentsOf: root.appendingPathComponent("Resources/\(app.sequencesResource).json"))
+            if (Bundle.main.url(forResource: app.sequencesResource, withExtension: "json").flatMap { try? Data(contentsOf: $0) }) != data {
+                print("This app was built from a different Resources/\(app.sequencesResource).json. Run ./build.sh, then the self-test again. Nothing was run.")
                 return 2
             }
             table = try SequenceTable(jsonData: data)
@@ -82,15 +83,15 @@ enum SelfTest {
         }
         if reportOnly {
             guard let data = try? Data(contentsOf: resultsURL), let results = try? JSONDecoder().decode(SelfTestResults.self, from: data),
-                  (try? markdown(results, table: table).write(to: root.appendingPathComponent("SELFTEST.md"), atomically: true, encoding: .utf8)) != nil else {
+                  (try? markdown(results, table: table, app: app).write(to: reportURL, atomically: true, encoding: .utf8)) != nil else {
                 print("Resources/selftest-results.json could not be read, or SELFTEST.md could not be written.")
                 return 1
             }
             print("Wrote SELFTEST.md from Resources/selftest-results.json.")
             return 0
         }
-        guard let excel = NSRunningApplication.runningApplications(withBundleIdentifier: "com.microsoft.Excel").first else {
-            print("Excel is not running. Open Excel and run the self-test again.")
+        guard let excel = NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).first else {
+            print("\(app.name) is not running. Open \(app.name) and run the self-test again.")
             return 2
         }
         let earlier = (try? Data(contentsOf: resultsURL)).flatMap { try? JSONDecoder().decode(SelfTestResults.self, from: $0) } ?? SelfTestResults()
@@ -98,7 +99,7 @@ enum SelfTest {
         let sequences = table.sequences.filter { sequence in
             let keys = sequence.keys.joined(separator: " ")
             if keyTipsOnly { return false }
-            if onlyFailed, let old = record(in: earlier, for: sequence), old.result != failed, old.result != notRun { return false }
+            if onlyFailed, let old = record(in: earlier, for: sequence, app: app), old.result != failed, old.result != notRun { return false }
             return filters.isEmpty || filters.contains { keys == $0 || keys.hasPrefix($0 + " ") }
         }
         guard !sequences.isEmpty || keyTipsOnly else {
@@ -111,13 +112,13 @@ enum SelfTest {
             return 2
         }
         let appInFront = NSWorkspace.shared.frontmostApplication
-        guard case .success(let before) = workbookNames() else {
+        guard case .success(let before) = workbookNames(app) else {
             print("Excel did not answer the question \"which workbooks are open?\". Nothing was run.")
             return 2
         }
         print("Open workbooks before: \(before)")
 
-        var session = Session(excelPID: excel.processIdentifier)
+        var session = Session(excelPID: excel.processIdentifier, app: app)
         guard session.createScratchWorkbook(existing: before) else { return 2 }
         print("Scratch workbook: \(session.workbook)")
 
@@ -169,8 +170,8 @@ enum SelfTest {
         }
         let closed = session.closeScratchWorkbook()
         // Hand the screen back the way it was found.
-        if let appInFront, appInFront.bundleIdentifier != "com.microsoft.Excel" { appInFront.activate() }
-        let after = (try? workbookNames().get()) ?? "(Excel did not answer)"
+        if let appInFront, appInFront.bundleIdentifier != app.bundleID { appInFront.activate() }
+        let after = (try? workbookNames(app).get()) ?? "(\(app.name) did not answer)"
         print("Open workbooks after:  \(after)")
         let untouched = closed && after == before
         print(untouched ? "The scratch workbook is closed (not saved); the list of open workbooks is as before."
@@ -180,18 +181,18 @@ enum SelfTest {
         let rerun = Dictionary(uniqueKeysWithValues: rows.map { ($0.sequence.keys, $0) })
         let records = table.sequences.map { sequence in
             func record(_ result: String, _ detail: String) -> SelfTestResults.Record {
-                let check = Check.signature(sequence)
+                let check = app.checkSignature(sequence)
                 return SelfTestResults.Record(
                     keys: sequence.keys.joined(separator: " "), fingerprint: sequence.fingerprint(check: check, runner: ActionRunner.version(for: sequence)),
                     check: check, runner: ActionRunner.version(for: sequence), result: result, detail: detail)
             }
             if let row = rerun[sequence.keys] { return record(row.result, row.detail) }
-            return Self.record(in: earlier, for: sequence) ?? record(notRun, "Not tested since this entry, its check or the action-running code last changed")
+            return Self.record(in: earlier, for: sequence, app: app) ?? record(notRun, "Not tested since this entry, its check or the action-running code last changed")
         }
-        let version = (try? ActionRunner.runAppleScript(ExcelScript.source(lines: ["return version"])).get()) ?? "unknown"
+        let version = (try? ActionRunner.runAppleScript(app.script(["return version"])).get()) ?? "unknown"
         let results = SelfTestResults(records: records, notes: [
             "run": [
-                "Last written by `Altitude --self-test` on \(Date().formatted(date: .abbreviated, time: .shortened)), Excel \(version). " +
+                "Last written by `Altitude --self-test\(app == .excel ? "" : " --app \(app.rawValue)")` on \(Date().formatted(date: .abbreviated, time: .shortened)), \(app.name) \(version). " +
                     "A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
                 "- Open workbooks before: \(before)",
                 "- Scratch workbook created by the test: \(session.workbook)",
@@ -206,8 +207,8 @@ enum SelfTest {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
             try encoder.encode(results).write(to: resultsURL, options: .atomic)
-            try markdown(results, table: table).write(to: root.appendingPathComponent("SELFTEST.md"), atomically: true, encoding: .utf8)
-            print("Wrote Resources/selftest-results.json and SELFTEST.md in \(root.path). Run ./build.sh so the app picks the results up.")
+            try markdown(results, table: table, app: app).write(to: reportURL, atomically: true, encoding: .utf8)
+            print("Wrote Resources/\(app.resultsResource).json and \(reportURL.lastPathComponent) in \(root.path). Run ./build.sh so the app picks the results up.")
         } catch {
             print("The results could not be written: \(error.localizedDescription)")
             return 1
@@ -220,19 +221,19 @@ enum SelfTest {
     }
 
     /// The result earned by this entry, its check and the action-running code as they all are now.
-    private static func record(in results: SelfTestResults, for sequence: KeySequence) -> SelfTestResults.Record? {
-        results.record(for: sequence, check: Check.signature(sequence), runner: ActionRunner.version(for: sequence))
+    private static func record(in results: SelfTestResults, for sequence: KeySequence, app: OfficeApp) -> SelfTestResults.Record? {
+        results.record(for: sequence, check: app.checkSignature(sequence), runner: ActionRunner.version(for: sequence))
     }
 
-    static func workbookNames() -> Result<String, ActionRunner.ScriptFailure> {
-        ActionRunner.runAppleScript(ExcelScript.source(lines: [
+    static func workbookNames(_ app: OfficeApp = .excel) -> Result<String, ActionRunner.ScriptFailure> {
+        ActionRunner.runAppleScript(app.script([
             "set AppleScript's text item delimiters to \", \"",
-            "return (name of workbooks) as text",
+            "return (name of \(app.fileKind)s) as text",
         ]))
     }
 
     /// SELFTEST.md is nothing but selftest-results.json made readable.
-    static func markdown(_ results: SelfTestResults, table: SequenceTable) -> String {
+    static func markdown(_ results: SelfTestResults, table: SequenceTable, app: OfficeApp = .excel) -> String {
         func cell(_ text: String) -> String { text.replacingOccurrences(of: "|", with: "/").replacingOccurrences(of: "\n", with: " ") }
         let counts = Dictionary(grouping: results.records, by: \.result).mapValues(\.count)
         let run = results.notes["run"] ?? []
@@ -254,7 +255,7 @@ enum SelfTest {
             "|------|--------------|-------|--------|--------|",
         ]
         for sequence in table.sequences {
-            guard let record = record(in: results, for: sequence) else { continue }
+            guard let record = record(in: results, for: sequence, app: app) else { continue }
             lines.append("| \(record.keys) | \(cell(sequence.name)) | \(sequence.action.route?.summary ?? "?") | \(record.result) | \(cell(record.detail)) |")
         }
         return (lines + [""] + (results.notes["locators"] ?? []) + [""] + (results.notes["keytips"] ?? [])).joined(separator: "\n") + "\n"
@@ -264,6 +265,8 @@ enum SelfTest {
 @MainActor
 struct Session {
     let excelPID: pid_t
+    /// The Office app under test; `excelPID` and `workbook` are its pid and scratch file.
+    let app: OfficeApp
     private(set) var workbook = ""
     private(set) var aborted = false
     /// Excel refused to add a sheet to the scratch workbook: it is in the middle of something else.
@@ -275,17 +278,18 @@ struct Session {
     /// not be looked for. It is looked for again before anything else is done.
     private var mayHaveLeftDialogOpen = false
 
-    init(excelPID: pid_t) {
+    init(excelPID: pid_t, app: OfficeApp = .excel) {
         self.excelPID = excelPID
+        self.app = app
     }
 
     private func excel(_ lines: [String]) -> Result<String, ActionRunner.ScriptFailure> {
-        ActionRunner.runAppleScript(ExcelScript.source(lines: lines))
+        ActionRunner.runAppleScript(app.script(lines))
     }
 
     mutating func createScratchWorkbook(existing: String) -> Bool {
-        guard case .success(let name) = excel(["activate", "set wb to make new workbook", "return name of wb"]), !name.isEmpty else {
-            print("Excel could not create a new workbook. Nothing was run.")
+        guard case .success(let name) = excel(["activate", "set wb to make new \(app.fileKind)", "delay 1", "return name of wb"]), !name.isEmpty else {
+            print("\(app.name) could not create a new \(app.fileKind). Nothing was run.")
             return false
         }
         guard !existing.components(separatedBy: ", ").contains(name) else {
@@ -311,9 +315,10 @@ struct Session {
     mutating func closeScratchWorkbook() -> Bool {
         closeLeftoverDialog()
         let quoted = ExcelScript.quoted(workbook)
+        let kind = app.fileKind
         guard case .success(let left) = excel([
-            "if exists workbook \(quoted) then close workbook \(quoted) saving no",
-            "return (exists workbook \(quoted)) as text",
+            "if exists \(kind) \(quoted) then close \(kind) \(quoted) saving no",
+            "return (exists \(kind) \(quoted)) as text",
         ]) else { return false }
         return left == "false"
     }
@@ -329,7 +334,8 @@ struct Session {
             return row(SelfTest.notRun, sequence.reason ?? "No Mac equivalent")
         }
         guard !aborted else { return row(SelfTest.notRun, "The self-test stopped early: an earlier dialog could not be closed") }
-        guard let check = Check.all.first(where: { $0.keys.contains(keys) }) else {
+        let checks = Check.checks(for: app)
+        guard let check = checks.all.first(where: { $0.keys.contains(keys) }) else {
             // A plain ribbon button, drop-down or box with no check of its own: the badge is
             // on that control and the action presses it, so finding it exactly once is the test.
             if case .ribbon(let tab, let control, let role, let use) = route {
@@ -345,7 +351,7 @@ struct Session {
             return row(SelfTest.notRun, "No check has been written for this sequence")
         }
         let first = run(check, of: sequence, route: route)
-        guard first.result != SelfTest.failed, let offCheck = Check.offChecks.first(where: { $0.keys.contains(keys) }) else {
+        guard first.result != SelfTest.failed, let offCheck = checks.off.first(where: { $0.keys.contains(keys) }) else {
             return first
         }
         let second = run(offCheck, of: sequence, route: route)
@@ -363,7 +369,11 @@ struct Session {
         let sheet = "T\(sheetNumber)"
         let wb = ExcelScript.quoted(workbook)
         // The sheet may be gone by the time the result is read (Delete sheet), hence the try.
-        let bind = ["set wb to workbook \(wb)", "try", "set ws to worksheet \"\(sheet)\" of wb", "end try"]
+        let bind: [String] = switch app {
+        case .excel: ["set wb to workbook \(wb)", "try", "set ws to worksheet \"\(sheet)\" of wb", "end try"]
+        case .word: ["set doc to document \(wb)"]
+        case .powerpoint: ["set pres to presentation \(wb)", "set sld to slide (count of slides of pres) of pres"]
+        }
         let expected = check.expect.replacingOccurrences(of: "$SHEET", with: sheet)
         // An effect is only claimed when something is read back after the action went through.
         let effectChecked = !check.read.isEmpty && (check.opens == nil || check.opens?.confirm != nil) && check.unverifiable == nil
@@ -371,7 +381,8 @@ struct Session {
         // Prepare: bring the scratch workbook to the front, refuse to go on if it is not,
         // and seed a fresh sheet. Everything is addressed to the scratch workbook by name.
         // The script ends by reading the sheet the way the result will be read.
-        let setup = excel([
+        let prepare: [String] = switch app {
+        case .excel: [
             "activate",
             "activate object window 1 of workbook \(wb)",
             "if name of active workbook is not \(wb) then error \"\(ExcelScript.wrongWorkbookMarker)\"",
@@ -380,7 +391,24 @@ struct Session {
             "set name of ws to \"\(sheet)\"",
             // `ws` still points at the sheet by its old name; point it at the new one.
             "set ws to worksheet \"\(sheet)\" of wb",
-        ] + check.setup + (check.read.isEmpty ? ["return \"\""] : check.read))
+        ]
+        // An empty document each time; the check's setup types and selects what it needs.
+        case .word: [
+            "activate",
+            "if name of active document is not \(wb) then error \"\(ExcelScript.wrongWorkbookMarker)\"",
+            "set doc to document \(wb)",
+            "set content of text object of doc to \"\"",
+        ]
+        // A fresh title-and-content slide at the end of the scratch presentation each time.
+        case .powerpoint: [
+            "activate",
+            "if name of active presentation is not \(wb) then error \"\(ExcelScript.wrongWorkbookMarker)\"",
+            "set pres to presentation \(wb)",
+            "set sld to make new slide at end of pres with properties {layout:slide layout text slide}",
+            "set sld to slide (count of slides of pres) of pres",
+        ]
+        }
+        let setup = excel(prepare + check.setup + (check.read.isEmpty ? ["return \"\""] : check.read))
         let before: String
         switch setup {
         case .success(let read):
@@ -403,7 +431,7 @@ struct Session {
 
         if case .ribbon(let tab, _, _, _) = route {
             // Start from another tab, so the action has to find its own way to the right one.
-            _ = try? ExcelAX.selectRibbonTab(excelPID, tab: tab == "Data" ? "Home" : "Data")
+            _ = try? ExcelAX.selectRibbonTab(excelPID, tab: app.otherTab(than: tab))
             Thread.sleep(forTimeInterval: 0.3)
         }
         expectedWindowTitle = check.opens?.standardWindow == true ? check.opens?.showing : nil
@@ -440,8 +468,8 @@ struct Session {
         } else {
             // As on Windows, typing straight after a command must still go to the worksheet.
             let focus = focusedElement().flatMap { ExcelAX.string($0, "AXRole") } ?? "nothing"
-            guard focus == "AXLayoutArea" else {
-                return row(SelfTest.failed, "The keyboard focus left the worksheet (it is on \(focus))")
+            guard app.documentFocusRoles.contains(focus) else {
+                return row(SelfTest.failed, "The keyboard focus left the \(app == .excel ? "worksheet" : app.fileKind) (it is on \(focus))")
             }
         }
 
@@ -840,7 +868,7 @@ struct Session {
 
     /// Shows the real hint panel over Excel and checks that Excel keeps the keyboard.
     func checkHintPanel(table: SequenceTable) -> String {
-        _ = excel(["activate", "activate object window 1 of workbook \(ExcelScript.quoted(workbook))"])
+        _ = excel(app == .excel ? ["activate", "activate object window 1 of workbook \(ExcelScript.quoted(workbook))"] : ["activate"])
         guard waitUntilScratchHasFocus() else { return "not checked (Excel was not in front)" }
         let focusBefore = focusedElement().flatMap { ExcelAX.string($0, "AXRole") } ?? "none"
 

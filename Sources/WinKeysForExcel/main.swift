@@ -4,18 +4,9 @@ if let flag = CommandLine.arguments.firstIndex(of: "--self-test") {
     let rest = Array(CommandLine.arguments[(flag + 1)...])
     setvbuf(stdout, nil, _IOLBF, 0)
     exit(SelfTest.run(
-        onlyKeys: rest.filter { !$0.hasPrefix("--") }, onlyFailed: rest.contains("--failed"), keyTipsOnly: rest.contains("--keytips"),
-        reportOnly: rest.contains("--report")))
-}
-
-if let flag = CommandLine.arguments.firstIndex(of: "--locate") {
-    let rest = Array(CommandLine.arguments[(flag + 1)...])
-    setvbuf(stdout, nil, _IOLBF, 0)
-    guard let name = rest.first, let office = OfficeApp(rawValue: name.lowercased()) else {
-        print("Usage: Altitude --locate word|powerpoint [keys ...]")
-        exit(2)
-    }
-    exit(MainActor.assumeIsolated { SelfTest.locate(office, onlyKeys: Array(rest.dropFirst())) })
+        onlyKeys: rest.enumerated().filter { !$0.element.hasPrefix("--") && ($0.offset == 0 || rest[$0.offset - 1] != "--app") }.map(\.element), onlyFailed: rest.contains("--failed"), keyTipsOnly: rest.contains("--keytips"),
+        reportOnly: rest.contains("--report"),
+        app: rest.firstIndex(of: "--app").flatMap { rest.indices.contains($0 + 1) ? OfficeApp(rawValue: rest[$0 + 1].lowercased()) : nil } ?? .excel))
 }
 
 let app = NSApplication.shared

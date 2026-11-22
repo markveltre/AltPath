@@ -52,8 +52,21 @@ struct Check {
     /// exactly they did and expected, and the version of the checking procedure. A pass
     /// earned with a different check does not switch the sequence on.
     static func signature(_ sequence: KeySequence) -> String {
+        signature(sequence, among: all + offChecks)
+    }
+
+    /// The checks for one app: Excel's own, or Word's or PowerPoint's.
+    static func checks(for app: OfficeApp) -> (all: [Check], off: [Check]) {
+        switch app {
+        case .excel: (all, offChecks)
+        case .word: (word, [])
+        case .powerpoint: (powerpoint, [])
+        }
+    }
+
+    static func signature(_ sequence: KeySequence, among checks: [Check]) -> String {
         let keys = sequence.keys.joined(separator: " ")
-        let checks = (all + offChecks).filter { $0.keys.contains(keys) }.map(\.written)
+        let checks = checks.filter { $0.keys.contains(keys) }.map(\.written)
         let digest = SHA256.hash(data: Data(checks.joined(separator: "\u{1E}").utf8)).map { String(format: "%02x", $0) }.joined()
         return "procedure \(procedureVersion), \(checks.count) check\(checks.count == 1 ? "" : "s") \(digest.prefix(16))"
     }
