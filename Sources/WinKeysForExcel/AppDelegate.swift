@@ -498,7 +498,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.runModal()
     }
 
-    /// Fills the Sound Effects menu, with a tick on the style in use.
+    /// Fills the Sound Effects menu: the styles (a tick on the one in use), the volume
+    /// slider, and whether every letter makes a sound.
     private func refreshSoundMenu() {
         soundMenu.removeAllItems()
         for style in SoundStyle.allCases {
@@ -509,6 +510,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             soundMenu.addItem(item)
             if style == .off { soundMenu.addItem(.separator()) }
         }
+        soundMenu.addItem(.separator())
+
+        let label = NSTextField(labelWithString: "Volume")
+        label.font = .menuFont(ofSize: 0)
+        label.textColor = .secondaryLabelColor
+        let quiet = NSImageView(image: NSImage(systemSymbolName: "speaker.fill", accessibilityDescription: "Quiet")!)
+        let loud = NSImageView(image: NSImage(systemSymbolName: "speaker.wave.3.fill", accessibilityDescription: "Loud")!)
+        for icon in [quiet, loud] { icon.contentTintColor = .secondaryLabelColor }
+        let slider = NSSlider(value: Double(SoundStyle.volume), minValue: 0, maxValue: 1, target: self, action: #selector(volumeChanged(_:)))
+        // Fires when the knob is let go, so the preview plays once at the new volume.
+        slider.isContinuous = false
+        slider.isEnabled = SoundStyle.current != .off
+        slider.setAccessibilityLabel("Sound effects volume")
+        let row = NSStackView(views: [quiet, slider, loud])
+        row.spacing = 6
+        let stack = NSStackView(views: [label, row])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 4
+        stack.edgeInsets = NSEdgeInsets(top: 4, left: 20, bottom: 6, right: 16)
+        stack.frame = NSRect(x: 0, y: 0, width: 230, height: 52)
+        slider.widthAnchor.constraint(equalToConstant: 150).isActive = true
+        let volumeItem = NSMenuItem()
+        volumeItem.view = stack
+        soundMenu.addItem(volumeItem)
+
+        let letters = NSMenuItem(title: "Sound on Every Letter", action: #selector(toggleLetterSounds), keyEquivalent: "")
+        letters.target = self
+        letters.state = SoundStyle.onEveryLetter ? .on : .off
+        letters.isEnabled = SoundStyle.current != .off
+        soundMenu.addItem(letters)
+    }
+
+    private func previewSound() {
+        let style = SoundStyle.current
+        style.play(.key, ignoringSettings: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { style.play(.done) }
     }
 
     /// Switches style and plays it once, so the choice can be heard.
@@ -516,8 +554,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let raw = sender.representedObject as? String, let style = SoundStyle(rawValue: raw) else { return }
         SoundStyle.current = style
         refreshSoundMenu()
-        style.play(.open)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { style.play(.done) }
+        previewSound()
+    }
+
+    @objc private func volumeChanged(_ sender: NSSlider) {
+        SoundStyle.volume = sender.floatValue
+        previewSound()
+    }
+
+    @objc private func toggleLetterSounds() {
+        SoundStyle.onEveryLetter.toggle()
+        refreshSoundMenu()
     }
 
     @objc private func toggleKeyList() {

@@ -35,10 +35,26 @@ enum SoundStyle: String, CaseIterable {
     }
 
     /// A fresh copy each time, so quick typing plays every key instead of cutting the last one off.
-    @MainActor func play(_ moment: Moment) {
-        guard let (name, volume) = sound(for: moment), let sound = NSSound(named: name)?.copy() as? NSSound else { return }
-        sound.volume = volume
+    /// `ignoringSettings`: the menu's preview, played whatever "Every Letter" says.
+    @MainActor func play(_ moment: Moment, ignoringSettings: Bool = false) {
+        if moment == .key, !Self.onEveryLetter, !ignoringSettings { return }
+        guard Self.volume > 0, let (name, base) = sound(for: moment), let sound = NSSound(named: name)?.copy() as? NSSound else { return }
+        // At the default 0.4 each sound plays at its own level; the slider goes from silent to
+        // two and a half times that, capped at full volume.
+        sound.volume = min(1, base * Self.volume * 2.5)
         sound.play()
+    }
+
+    /// The volume slider, 0 to 1. The default keeps the sounds quiet.
+    @MainActor static var volume: Float {
+        get { UserDefaults.standard.object(forKey: "soundVolume") as? Float ?? 0.4 }
+        set { UserDefaults.standard.set(newValue, forKey: "soundVolume") }
+    }
+
+    /// Off: only Alt opening and a command running make a sound, not every letter.
+    @MainActor static var onEveryLetter: Bool {
+        get { UserDefaults.standard.object(forKey: "soundOnEveryLetter") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "soundOnEveryLetter") }
     }
 
     @MainActor static var current: SoundStyle {
