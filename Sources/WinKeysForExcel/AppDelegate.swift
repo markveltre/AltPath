@@ -181,19 +181,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func handle(_ input: AltModeEngine.Input, at time: TimeInterval) -> Bool {
         let excelPID = excelPID
         let log = log
-        let result = engine.handle(input, at: time) {
+        // Taken before the engine is asked anything: the closure below runs inside its handling.
+        // Only dialogs with at least one letter that would run (switched on and passed by the
+        // self-test) get Alt mode; in any other dialog an Option tap does nothing, as before.
+        let dialogs = engine.table.dialogs.filter { $0.value.sequences.contains(where: \.runsAction) }
+        let documentRoles = frontApp?.documentFocusRoles ?? []
+        let markers = dialogs.compactMapValues(\.dialogMarker)
+        let result = engine.handle(input, at: time, arm: {
             // Runs only when a lone Option tap has just completed.
-            guard let excelPID else { return false }
-            let context = FocusProbe.armingContext(excelPID: excelPID)
+            guard let excelPID else { return .refuse }
+            let context = FocusProbe.armingContext(excelPID: excelPID, documentRoles: documentRoles, markers: markers)
+            let decision = context.decision(listedDialogs: Set(dialogs.keys), needingMarker: Set(markers.keys))
+            let verdict: String = switch decision {
+            case .refuse: "ignored"
+            case .document: "accepted"
+            case .dialog(let title): "accepted in the \(title) dialog"
+            }
             log.notice("""
-                Option tap \(context.allowsAltMode ? "accepted" : "ignored", privacy: .public): \
+                Option tap \(verdict, privacy: .public): \
                 timedOut=\(context.timedOut) focusElsewhere=\(context.focusOwnedByAnotherApp) mouseDown=\(context.mouseButtonDown) \
                 window=\(context.windowRole ?? "none", privacy: .public)/\(context.windowSubrole ?? "none", privacy: .public) \
                 windowFocusedFlag=\(context.windowReportsFocused.map(String.init) ?? "unknown", privacy: .public) \
-                element=\(context.focusedElementRole ?? "none", privacy: .public)
+                element=\(context.focusedElementRole ?? "none", privacy: .public) \
+                topLevel=\(context.topLevelRole ?? "none", privacy: .public)/\(context.topLevelSubrole ?? "none", privacy: .public)/\(context.topLevelTitle ?? "", privacy: .public) \
+                sheetOnFocusedWindow=\(context.topLevelOnFocusedWindow) markerConfirmed=\(context.markerConfirmed)
                 """)
-            return context.allowsAltMode
-        }
+            switch decision {
+            case .refuse: return .refuse
+            case .document: return .appTable
+            case .dialog(let title): return dialogs[title].map { .dialog($0) } ?? .refuse
+            }
+        })
         report(result.event)
         // Outside Excel or paused, the tap is only still on to finish swallowing a held key.
         if !engine.isIntercepting { updateTapEnabled() }
@@ -228,7 +246,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             idleTimer = timer
         }
 
-        let table = engine.table, excelPID = excelPID
+        // A dialog's letters while an Alt session is being typed in that dialog, else the app's.
+        let table = engine.activeTable, excelPID = excelPID
         switch event {
         case .entered(let nextKeys):
             log.notice("Alt mode on; next: \(nextKeys.joined(separator: " "), privacy: .public)")
@@ -274,9 +293,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hideKeyTips()
         let items = table.hints(after: typed)
         if showKeyList {
-            hints.show(typed: typed, items: items, excelPID: excelPID)
+            hints.show(typed: (table.dialogTitle.map { [$0 + ":"] } ?? []) + typed, items: items, excelPID: excelPID)
         } else {
             hints.hide()
+        }
+        if let dialogTitle = table.dialogTitle {
+            showDialogBadges(dialogTitle, after: typed, items: items, table: table, excelPID: excelPID)
+            return
         }
         // After a tab's letter Excel shows that tab, as on Windows, whether or not any of
         // its next keys has a badge; deeper keys are only matched against that same tab.
@@ -328,6 +351,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     self.hints.hide()
                 } else {
                     self.hints.show(typed: typed, items: placed.panel, excelPID: excelPID)
+                }
+            }
+        }
+    }
+
+    /// The badges for letters typed inside an open dialog: on the dialog's own controls,
+    /// read with their frames through Accessibility in the same allowance and with the same
+    /// "still wanted" rule as the ribbon reading. Nothing in the dialog is pressed.
+    private func showDialogBadges(_ title: String, after typed: [String], items: [HintItem], table: SequenceTable, excelPID: pid_t?) {
+        // Read even with no badge to place when the dialog has a marker: a dialog of the same
+        // title without it (Paste Special for a picture) must not keep the session.
+        guard let excelPID, table.dialogMarker != nil || items.contains(where: { !table.tipTargets(after: typed, key: $0.key).isEmpty }) else { return }
+        let ticket = hintTicket, number = hintTicket.advance()
+        let marker = table.dialogMarker
+        excelQueue.async {
+            let stillWanted = { ticket.isCurrent(number) }
+            let snapshot: ExcelAX.RibbonSnapshot
+            /// Ends this session, unless a newer reading (a later key, a new session) has
+            /// taken over: a stale result must never end the session that follows it.
+            func endSession(_ why: String) {
+                DispatchQueue.main.async {
+                    guard ticket.isCurrent(number), self.engine.activeTable.dialogTitle == title else { return }
+                    self.log.notice("Alt mode in \(title, privacy: .public) ended: \(why, privacy: .public)")
+                    self.report(self.engine.endDialogSession())
+                }
+            }
+            switch ExcelAX.dialogSnapshot(excelPID, title: title, marker: marker, within: HintTiming.ribbonReadAllowance, stillWanted: stillWanted) {
+            case .read(let read): snapshot = read
+            case .unreadable:
+                // Could not be read in time: no session stays open on letters nobody can see.
+                endSession("the dialog could not be read in time")
+                return
+            case .wrongDialog:
+                // Not the dialog these letters are for: end the session, nothing on screen.
+                endSession("the dialog in front is not the one its letters are for")
+                return
+            }
+            DispatchQueue.main.async {
+                guard stillWanted() else { return }
+                let placed = KeyTipLayout.place(items: items, after: typed, table: table, elements: snapshot.elements, visible: snapshot.window)
+                guard !placed.badges.isEmpty else { return }
+                self.keyTips.show(placed.badges, over: snapshot.window)
+                if placed.panel.isEmpty || !self.showKeyList {
+                    self.hints.hide()
+                } else {
+                    self.hints.show(typed: [title + ":"] + typed, items: placed.panel, excelPID: excelPID)
                 }
             }
         }
@@ -490,6 +559,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             to paste values.
 
             Esc goes back one level. Tapping Option again closes the letters.
+
+            A dialog can have letters of its own once they have passed Altitude's self-test (Excel's \
+            Paste Special: V for Values, E for Transpose...). Where a dialog has them, tap Option in it, \
+            type a letter, then press Return. In any other dialog, tapping Option does nothing.
 
             Altitude does nothing in other apps. The menu bar icon pauses it and shows whether it is on.
             """

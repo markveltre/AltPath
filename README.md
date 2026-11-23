@@ -77,6 +77,22 @@ only the keyboard permission above.
   is not an ordinary workbook window (so: dialogs and sheets) or if the focused item is a
   text box. Confirmed in real Excel: it starts on a selected cell and does not start while
   you are typing in a cell. **Not yet confirmed** for the cases listed further down.
+- A sheet-style dialog can hold the keyboard while the workbook window still counts as the
+  front window. So, unless the focus is on the worksheet (or the Word/PowerPoint document)
+  itself or in a text box, the app also asks which window the focused item belongs to.
+  Exactly these count as a dialog up, and refuse: a **sheet**, or a window macOS calls a
+  **dialog** or **system dialog**. Anything else (a floating panel or palette, an unknown
+  kind of window) is treated as the workbook, exactly as before; so is no answer in time.
+  This holds in Word and PowerPoint too, which have no dialog letters: a sheet refuses, a
+  floating panel does not.
+- The one exception to "no dialogs": a dialog that has letters of its own in the sequence
+  file (for now only Excel's **Paste Special**), at least one of which is switched on and
+  has passed the self-test. There a lone Option tap starts Alt mode with that dialog's
+  letters instead (see "Letters inside a dialog" below), but only if the dialog is Excel's
+  front window itself or a sheet on it (where the letters press their controls), and only
+  once the same quick check has found its marker option ("Transpose") in it; if that
+  cannot be confirmed in the time allowed, the tap does nothing. Every other dialog is
+  still refused, and so is a text box inside any dialog.
 
 **While it is on**
 
@@ -167,9 +183,59 @@ To give a new sequence a badge, add `"tips"` to its line in `sequences.json`: on
 per key, the ribbon tab's title first, then the title of a control on that tab
 (`"tips": ["Home", "Borders"]`); use `""` for a key that should stay in the panel.
 
+## Letters inside a dialog (Paste Special)
+
+On Windows, a dialog's options have underlined letters: in Paste Special, Alt+V picks
+Values. Altitude does the same for Excel's Paste Special dialog:
+
+1. Copy something and open Paste Special (Alt H V S, one of the Alt E S letters, or Edit > Paste Special...).
+2. Tap Option. The letters appear on the dialog's own options (and in the floating panel,
+   if "Show Key List Panel" is on).
+3. Type a letter, for example **V** for Values. That option is switched on and the dialog
+   stays open, so you can tap Option again and pick more (say **E** for Transpose too).
+4. Press **Return** to paste (Return is Excel's own OK button), or Esc to cancel as usual.
+
+| Letter | Option | Letter | Option |
+|--------|--------|--------|--------|
+| A | All | O | Operation: None |
+| F | Formulas | D | Operation: Add |
+| V | Values | S | Operation: Subtract |
+| T | Formats | M | Operation: Multiply |
+| C | Comments and notes | I | Operation: Divide |
+| N | Validation | B | Skip blanks (on/off) |
+| H | All using Source theme | E | Transpose (on/off) |
+| X | All except borders | L | Paste Link (pastes at once and closes the dialog) |
+| W | Column widths | R | Formulas and number formats |
+| U | Values and number formats | G | All merging conditional formats |
+
+- Esc after the Option tap only ends Alt mode; it is not passed on, so the dialog stays open.
+- Any key that is not a letter, except Esc (Return, Tab, Space, an arrow, a digit), ends the
+  letters and goes straight to the dialog: Return after the Option tap pastes, as it would without it. Keys
+  are held back only while a letter's press is landing (a fraction of a second), so a Return
+  typed right after a letter reaches OK, and you can tap Option again at once.
+- **L (Paste Link) pastes immediately** and closes the dialog, whatever else you picked: it
+  is a button in the Mac dialog, not an option (as on Windows). Pick other letters first only
+  if they matter to the link; Return is not needed after L.
+- Each letter presses exactly one control with that title in the Paste Special dialog that
+  has the focus, and only if that dialog also has a "Transpose" option (the Paste Special
+  for cells; other dialogs called Paste Special get no letters). If that dialog has gone, or
+  the title matches nothing or more than one thing, nothing is pressed and the panel says
+  "Did not work".
+- Like everything else, a letter only works once the self-test has passed it; one that has
+  not shows greyed out and does nothing. Until at least one letter has passed, an Option tap
+  in Paste Special does nothing at all, as in any other dialog. The Mac titles of some
+  options are a best guess until the self-test has confirmed them: it lists, in
+  `SELFTEST.md` ("Letters in the Paste Special dialog"), which titles it found exactly once
+  and every title the dialog really has.
+- Other dialogs are not affected: an Option tap in them still does nothing.
+
 ## The sequences
 
-136 sequences are in the list; 130 are switched on. Tap Option, then type the keys.
+Tap Option, then type the keys. The complete list is `Resources/sequences.json`: each entry's
+`enabled` and `reason` say whether it is switched on and, if not, why (and the self-test
+must have passed it too; see below). In Alt mode, the floating panel shows the same, live.
+The tables below cover a selection of them and how each is carried out; they are not the
+whole list, so no count is given here that could go out of date.
 
 "Can undo": "Yes" means the self-test chose Edit > Undo after the command and found the sheet
 back as it was. "Dialog" means the sequence opens Excel's own dialog or menu and you carry on
@@ -308,6 +374,21 @@ from there, as on Windows.
 | E S T | Paste Special: Formats (press Return to paste) | Excel menu | Yes | Yes |
 | E S W | Paste Special: Column widths (press Return to paste) | Excel menu | Yes | Yes |
 | E S E | Paste Special: Transpose (press Return to paste) | Excel menu | Yes | Yes |
+| E S A | Paste Special: All (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S C | Paste Special: Comments and notes (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S N | Paste Special: Validation (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S H | Paste Special: All using Source theme (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S X | Paste Special: All except borders (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S R | Paste Special: Formulas and number formats (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S U | Paste Special: Values and number formats (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S G | Paste Special: All merging conditional formats (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S O | Paste Special: None (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S D | Paste Special: Add (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S S | Paste Special: Subtract (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S M | Paste Special: Multiply (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S I | Paste Special: Divide (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S B | Paste Special: Skip blanks (press Return to paste) | Excel menu | - | No: waiting for its first self-test run |
+| E S L | Paste Special: Paste link | Excel menu | - | No: waiting for its first self-test run |
 | E D | Delete cells dialog | Excel menu | Dialog | Yes |
 | E A A | Clear all | Excel menu | Yes | Yes |
 | E A F | Clear formats | Excel menu | Yes | Yes |
@@ -405,6 +486,22 @@ Everything is in `Resources/sequences.json`, one line per sequence:
   never runs it. `reason` says why.
 - `groups` at the top of the file names the in-between steps for the hint panel
   (`"H O": "Format"`).
+- `dialogs` at the end of the file lists the letters typed inside an open dialog, by the
+  dialog's exact title:
+
+      "dialogs": { "Paste Special": { "marker": "Transpose", "letters": [
+        { "keys": "V", "name": "Paste values", "action": { "type": "dialog", "press": "Values" },
+          "tips": ["Values"], "enabled": true } ] } }
+
+  `marker` (optional) is the title of a control that must be in the dialog: several dialogs
+  can share one title (Paste Special for a picture is not the one for cells), and without
+  the marker (or if it cannot be found within the Option tap's quick check) the letters do
+  not start; it is checked again by the badge reading (missing or unreadable: the letters
+  end) and immediately before each press, with the title. `press` is the title of the one radio button, checkbox or button the letter presses in
+  that dialog; `tips` is the control its badge sits on (`"AXRadioButton:Values"` if a role
+  is needed). Only dialogs listed here get Alt mode. The same rules apply as above: one
+  letter may not be the start of another within one dialog, a dialog's letters are
+  independent of the main list, and each letter needs its own self-test pass.
 
 **An edited or new sequence does nothing until it has passed the self-test.** The app
 does not go by `enabled` alone: at launch it also looks in
@@ -481,6 +578,17 @@ keep their results, as long as their entries have not been edited since):
     dist/Altitude.app/Contents/MacOS/Altitude --self-test "H O I" "E S"
     dist/Altitude.app/Contents/MacOS/Altitude --self-test --failed
     dist/Altitude.app/Contents/MacOS/Altitude --self-test --keytips
+
+Dialog letters are named after their dialog: `--self-test "Paste Special"` runs all of
+Paste Special's letters, `--self-test "Paste Special: V"` one of them. For each, the test
+copies a cell, opens Edit > Paste Special... in the scratch workbook, runs the letter
+through the same code the keyboard uses, reads back that the option is now switched on,
+then cancels the dialog and checks nothing was pasted ("dialog verified"). Paste Link
+(L), which pastes at once, is read back and undone like any other paste. Each dialog row
+also says how the dialog was tied to the scratch workbook (a sheet by the window it sits
+on; a dialog window by Excel's main window, or else by the frontmost workbook window), and the first one lists which letters' titles
+and the "Transpose" marker were found. The Alt E S operation checks (O, D, S, M, I) paste 3
+onto 10, so each leaves its own number (3, 13, 7, 30, 3.33).
 
 The last one runs no sequence at all: it re-reads where the ribbon badges go and checks
 that every menu path and ribbon control in the file matches exactly one thing in Excel

@@ -15,6 +15,12 @@ public enum ActionRoute: Equatable, Sendable {
     case ribbon(tab: String, control: String, role: String?, use: RibbonUse)
     /// Mac Excel has no equivalent; the entry exists so its letters are still swallowed.
     case unavailable
+    /// A radio button, checkbox or button, by its title, in the dialog that is already open
+    /// and has the focus; `title` is that dialog's exact title. Only entries of the file's
+    /// "dialogs" section have this route, and only while that very dialog has the focus.
+    /// `marker`: the title of a control that dialog must also show (another dialog can share
+    /// the title: Paste Special for a picture has other options).
+    case dialog(title: String, press: String, marker: String?)
 
     public var summary: String {
         switch self {
@@ -26,6 +32,7 @@ public enum ActionRoute: Equatable, Sendable {
         case .ribbon(_, _, _, .chooseItem): "Ribbon drop-down item"
         case .ribbon(_, _, _, .focus): "Ribbon box"
         case .unavailable: "None"
+        case .dialog: "Option in the open dialog"
         }
     }
 
@@ -96,12 +103,22 @@ public struct SequenceAction: Codable, Equatable, Sendable {
     public var item: String?
     public var opensMenu: Bool?
     public var focus: Bool?
+    /// Type "dialog": the title of the control to press in the open dialog.
+    public var press: String?
+    /// Type "dialog": the dialog's exact title. Filled in from the name of the file's
+    /// "dialogs" table the entry is listed under; written by hand it must match that name.
+    public var dialog: String?
+    /// Type "dialog": the control that dialog must show, filled in from its table's "marker".
+    public var dialogMarker: String?
 
     public init(
         type: String, builtin: String? = nil, menu: [String]? = nil, then: [String]? = nil,
         tab: String? = nil, control: String? = nil, role: String? = nil, item: String? = nil, opensMenu: Bool? = nil,
-        focus: Bool? = nil
+        focus: Bool? = nil, press: String? = nil, dialog: String? = nil, dialogMarker: String? = nil
     ) {
+        self.dialogMarker = dialogMarker
+        self.press = press
+        self.dialog = dialog
         self.focus = focus
         self.type = type
         self.builtin = builtin
@@ -141,6 +158,9 @@ public struct SequenceAction: Codable, Equatable, Sendable {
             case (let item?, false) where !item.isEmpty: return .ribbon(tab: tab, control: control, role: role, use: .chooseItem(item))
             default: return nil
             }
+        case "dialog":
+            guard let dialog, let press, !dialog.isEmpty, !press.isEmpty, dialogMarker?.isEmpty != true else { return nil }
+            return .dialog(title: dialog, press: press, marker: dialogMarker)
         default:
             return nil
         }
@@ -203,6 +223,12 @@ extension KeySequence {
         enabled && action.route?.runsAction == true
     }
 
+    /// The name its self-test record and its check go by: the keys ("E S V"), and for an
+    /// entry of a dialog's table the dialog's title first ("Paste Special: V").
+    public var recordKey: String {
+        (action.dialog.map { "\($0): " } ?? "") + keys.joined(separator: " ")
+    }
+
     /// Identifies exactly what a self-test pass was earned by: this entry's keys and every
     /// field of its action (for a built-in, the script behind the name too), the check
     /// that tried it out (`check`: that check's own signature) and the version of the code
@@ -221,6 +247,11 @@ extension KeySequence {
         add("item", action.item.map { [$0] })
         add("opensMenu", action.opensMenu.map { [String($0)] })
         add("focus", action.focus.map { [String($0)] })
+        // A dialog entry's keys are its own table's ("V" in Paste Special), never the same
+        // thing as the main table's "V": the dialog's title and the type keep them apart.
+        add("dialog", action.dialog.map { [$0] })
+        add("press", action.press.map { [$0] })
+        add("dialogMarker", action.dialogMarker.map { [$0] })
         if case .builtIn(let builtIn)? = action.route { add("script", builtIn.script) }
         return SHA256.hash(data: Data(parts.joined(separator: "\u{1E}").utf8)).map { String(format: "%02x", $0) }.joined()
     }
@@ -279,7 +310,7 @@ public struct SelfTestResults: Codable, Equatable, Sendable {
     /// The record earned by this entry as it is now, with the check and the runner as
     /// they are now, if there is one.
     public func record(for sequence: KeySequence, check: String, runner: String) -> Record? {
-        let keys = sequence.keys.joined(separator: " "), fingerprint = sequence.fingerprint(check: check, runner: runner)
+        let keys = sequence.recordKey, fingerprint = sequence.fingerprint(check: check, runner: runner)
         return records.first { $0.keys == keys && $0.fingerprint == fingerprint }
     }
 
@@ -301,6 +332,7 @@ public enum SequenceFileError: Error, Equatable, CustomStringConvertible {
     case conflict(String, String)
     case badAction(name: String)
     case badTips(name: String)
+    case badDialog(String)
 
     public var description: String {
         switch self {
@@ -308,7 +340,8 @@ public enum SequenceFileError: Error, Equatable, CustomStringConvertible {
         case .badKeys(let name, let keys): "\"\(name)\" has keys \"\(keys)\"; keys must be single letters or digits separated by spaces"
         case .conflict(let a, let b): "\"\(a)\" and \"\(b)\" clash: one is the same as, or the start of, the other"
         case .badTips(let name): "\"\(name)\" has more tips than keys, or a control tip without a ribbon tab as its first tip"
-        case .badAction(let name): "\"\(name)\" has an action that cannot be used: unknown type, a missing field, or enabled with type \"none\""
+        case .badAction(let name): "\"\(name)\" has an action that cannot be used: unknown type, a missing field, enabled with type \"none\", or a \"dialog\" action outside its dialog's table"
+        case .badDialog(let title): "The dialog table \"\(title)\" is empty, has no title, or has an empty marker"
         }
     }
 }
@@ -326,10 +359,24 @@ public struct SequenceTable: Sendable {
     /// Names for the steps on the way to a sequence, keyed by the keys typed so far
     /// ("H", "H O"). Only the hint panel uses them.
     public let groups: [String: String]
+    /// The letters typed inside an open dialog, by the dialog's exact title ("Paste
+    /// Special"), from the file's "dialogs" section. Only dialogs listed here get Alt mode.
+    public let dialogs: [String: SequenceTable]
+    /// Set on a dialog's own table: that dialog's title. Its keys are typed with the
+    /// dialog open and its badges sit on the dialog's controls.
+    public let dialogTitle: String?
+    /// Set on a dialog's own table, optionally: the title of a control that dialog must show
+    /// for its letters to be used. Checked three times: by the focus check before the session
+    /// starts (not confirmed in time: no session), by the badge read (missing or unreadable:
+    /// the session ends) and again immediately before each press (missing: nothing pressed).
+    public let dialogMarker: String?
 
-    private init(unchecked sequences: [KeySequence], groups: [String: String] = [:]) {
+    private init(unchecked sequences: [KeySequence], groups: [String: String] = [:], dialogs: [String: SequenceTable] = [:], dialogTitle: String? = nil, dialogMarker: String? = nil) {
         self.sequences = sequences
         self.groups = groups
+        self.dialogs = dialogs
+        self.dialogTitle = dialogTitle
+        self.dialogMarker = dialogMarker
     }
 
     /// Ribbon tabs whose Windows KeyTip has two letters (Draw is "JI"); only these may
@@ -348,16 +395,33 @@ public struct SequenceTable: Sendable {
 
     /// As above, with the action-running code's version given per sequence (it can differ
     /// by route, so a change to how ribbon controls are pressed leaves menu passes standing).
+    /// The dialogs' tables are gated by exactly the same rule.
     public func gated(by results: SelfTestResults?, runnerFor runner: (KeySequence) -> String, check: (KeySequence) -> String) -> SequenceTable {
         SequenceTable(unchecked: sequences.map { sequence in
             guard sequence.enabled, results?.passes(sequence, check: check(sequence), runner: runner(sequence)) != true else { return sequence }
             return KeySequence(
                 keys: sequence.keys, name: sequence.name, action: sequence.action, enabled: false,
                 reason: Self.untestedReason, tips: sequence.tips)
-        }, groups: groups)
+        }, groups: groups, dialogs: dialogs.mapValues { $0.gated(by: results, runnerFor: runner, check: check) }, dialogTitle: dialogTitle,
+           dialogMarker: dialogMarker)
     }
 
-    public init(sequences: [KeySequence], groups: [String: String] = [:]) throws {
+    /// The main table and every dialog's table, the main table's entries first.
+    public var allSequences: [KeySequence] {
+        sequences + dialogs.keys.sorted().flatMap { dialogs[$0]!.sequences }
+    }
+
+    /// `dialogTitle`: this is the table of the dialog with that title; every entry must then
+    /// be a "dialog" action for that very dialog, and no entry of any other table may be one.
+    public init(
+        sequences: [KeySequence], groups: [String: String] = [:], dialogs: [String: SequenceTable] = [:], dialogTitle: String? = nil,
+        dialogMarker: String? = nil
+    ) throws {
+        if let dialogTitle, dialogTitle.isEmpty || sequences.isEmpty || dialogMarker?.isEmpty == true { throw SequenceFileError.badDialog(dialogTitle) }
+        if dialogTitle == nil, dialogMarker != nil { throw SequenceFileError.badDialog("") }
+        for (title, table) in dialogs where title.isEmpty || table.dialogTitle != title || table.sequences.isEmpty {
+            throw SequenceFileError.badDialog(title)
+        }
         for (index, a) in sequences.enumerated() {
             for b in sequences[(index + 1)...] {
                 let (short, long) = a.keys.count <= b.keys.count ? (a, b) : (b, a)
@@ -368,6 +432,24 @@ public struct SequenceTable: Sendable {
             guard let route = a.action.route, !(a.enabled && route == .unavailable) else {
                 throw SequenceFileError.badAction(name: a.name)
             }
+            switch route {
+            case .dialog(let title, _, let marker):
+                guard title == dialogTitle, marker == dialogMarker else { throw SequenceFileError.badAction(name: a.name) }
+            default:
+                // Outside a dialog's table, no dialog fields at all: a stray one would file the
+                // entry's self-test record under a dialog's name ("Paste Special: V").
+                guard dialogTitle == nil, a.action.dialog == nil, a.action.dialogMarker == nil, a.action.press == nil else {
+                    throw SequenceFileError.badAction(name: a.name)
+                }
+            }
+            if dialogTitle != nil {
+                // A dialog's letters are single letters, as Windows' underlined ones are; not
+                // digits, which end a dialog's session and go to the dialog.
+                guard a.keys.count == 1, AltModeEngine.isLetter(a.keys[0]) else { throw SequenceFileError.badKeys(name: a.name, keys: a.keys.joined(separator: " ")) }
+                // Its tip names the dialog's own control ("AXRadioButton:Values").
+                guard a.tips.count <= a.keys.count else { throw SequenceFileError.badTips(name: a.name) }
+                continue
+            }
             // The first tip names the tab: tips[0], or tips[1] after "" for a two-letter tab KeyTip ("JI").
             let tabNamed = a.tips.first?.isEmpty == false || (a.tips.count > 1 && a.tips[0].isEmpty && Self.twoLetterTabs.contains(a.tips[1]))
             guard a.tips.count <= a.keys.count, a.tips.allSatisfy(\.isEmpty) || tabNamed else {
@@ -376,6 +458,9 @@ public struct SequenceTable: Sendable {
         }
         self.sequences = sequences
         self.groups = groups
+        self.dialogs = dialogs
+        self.dialogTitle = dialogTitle
+        self.dialogMarker = dialogMarker
     }
 
     public init(jsonData: Data) throws {
@@ -390,6 +475,13 @@ public struct SequenceTable: Sendable {
             }
             let sequences: [Entry]
             let groups: [String: String]?
+            /// One open dialog's own letters, and a control it must show.
+            struct Dialog: Decodable {
+                let marker: String?
+                let letters: [Entry]
+            }
+            /// Each open dialog, by its exact title.
+            let dialogs: [String: Dialog]?
         }
 
         let file: File
@@ -399,19 +491,38 @@ public struct SequenceTable: Sendable {
             throw SequenceFileError.unreadable(String(describing: error))
         }
 
-        let sequences = try file.sequences.map { entry in
+        func sequence(_ entry: File.Entry, dialog: String?, marker: String? = nil) throws -> KeySequence {
             let tokens = entry.keys.split(separator: " ").map(String.init)
             let keys = tokens.compactMap(Self.normalizeKey)
             guard !keys.isEmpty, keys.count == tokens.count else {
                 throw SequenceFileError.badKeys(name: entry.name, keys: entry.keys)
             }
-            return KeySequence(keys: keys, name: entry.name, action: entry.action, enabled: entry.enabled, reason: entry.reason, tips: entry.tips ?? [])
+            var action = entry.action
+            // "dialog", "dialogMarker" and "press" belong to the "dialogs" section only.
+            if dialog == nil, action.dialog != nil || action.dialogMarker != nil || action.press != nil {
+                throw SequenceFileError.badAction(name: entry.name)
+            }
+            if let dialog {
+                // The table's name is the dialog the entry acts in; a hand-written one must agree.
+                guard action.dialog == nil || action.dialog == dialog, action.dialogMarker == nil || action.dialogMarker == marker else {
+                    throw SequenceFileError.badAction(name: entry.name)
+                }
+                action.dialog = dialog
+                action.dialogMarker = marker
+            }
+            return KeySequence(keys: keys, name: entry.name, action: action, enabled: entry.enabled, reason: entry.reason, tips: entry.tips ?? [])
         }
+        let sequences = try file.sequences.map { try sequence($0, dialog: nil) }
         var groups: [String: String] = [:]
         for (keys, name) in file.groups ?? [:] {
             groups[keys.split(separator: " ").map { $0.uppercased() }.joined(separator: " ")] = name
         }
-        try self.init(sequences: sequences, groups: groups)
+        var dialogs: [String: SequenceTable] = [:]
+        for (title, dialog) in file.dialogs ?? [:] {
+            dialogs[title] = try SequenceTable(
+                sequences: dialog.letters.map { try sequence($0, dialog: title, marker: dialog.marker) }, dialogTitle: title, dialogMarker: dialog.marker)
+        }
+        try self.init(sequences: sequences, groups: groups, dialogs: dialogs)
     }
 
     /// A sequence key is one ASCII letter or digit, compared case-insensitively.

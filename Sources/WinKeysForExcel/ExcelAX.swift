@@ -146,6 +146,44 @@ enum ExcelAX {
 
     static let pressableRoles: Set<String> = ["AXButton", "AXRadioButton", "AXCheckBox"]
 
+    /// How far into a dialog every search goes: the arming check's marker search, the badge
+    /// read and the press all look at exactly the same elements (breadth-first, at most
+    /// `depth` levels below the dialog and `elements` elements in all), so a control one of
+    /// them finds the others find too.
+    enum DialogSearch {
+        static let depth = 6
+        static let elements = 400
+
+        /// Walks the dialog's elements in that order and within those limits; `visit` gets
+        /// each one's children and returns false to stop (an unanswered question). Returns
+        /// false when stopped.
+        static func walk(_ dialog: AXUIElement, visit: (AXUIElement) -> [AXUIElement]?) -> Bool {
+            var level = [dialog], seen = 0
+            for depth in 0...Self.depth {
+                var next: [AXUIElement] = []
+                for element in level {
+                    guard seen < elements else { return true }
+                    seen += 1
+                    guard let children = visit(element) else { return false }
+                    if depth < Self.depth { next += children }
+                }
+                guard !next.isEmpty else { return true }
+                level = next
+            }
+            return true
+        }
+    }
+
+    /// The pressable controls titled `title` in a dialog, searched within `DialogSearch`.
+    static func dialogMatches(title: String, under dialog: AXUIElement) -> [AXUIElement] {
+        var found: [AXUIElement] = []
+        _ = DialogSearch.walk(dialog) { element in
+            if pressableRoles.contains(string(element, "AXRole") ?? ""), string(element, "AXTitle") == title { found.append(element) }
+            return children(element)
+        }
+        return found
+    }
+
     /// Waits for a window other than the plain workbook window (a dialog or a sheet on it)
     /// to take focus and presses the named control in it.
     static func pressInDialog(_ pid: pid_t, title: String, gate: ActionGate, timeout: TimeInterval = 2) throws {
@@ -161,6 +199,65 @@ enum ExcelAX {
             Thread.sleep(forTimeInterval: 0.05)
         } while mayWait(until: deadline)
         throw AXFailure(message: "No dialog with \"\(title)\" appeared")
+    }
+
+    /// Presses the one control titled `press` in the dialog that has the focus right now,
+    /// which must be the dialog titled `title`: the letters typed in an open dialog. The
+    /// dialog stays open (unless the control is a button that closes it, as Paste Link does).
+    /// Nothing is pressed when that dialog is not the one with the focus, when Excel does not
+    /// say, when it does not show `marker` (a dialog of the same title with other options),
+    /// or when not exactly one radio button, checkbox or button has that title. The dialog's
+    /// title and marker are checked again immediately before the press.
+    static func pressInOpenDialog(_ pid: pid_t, title: String, press: String, marker: String?, gate: ActionGate) throws {
+        let open: AXUIElement
+        switch dialog(pid) {
+        case .open(let found): open = found
+        case .none: throw AXFailure(message: "The \(title) dialog is no longer open")
+        case .unknown: throw AXFailure(message: "Excel did not answer, so it is not known whether the \(title) dialog is still open")
+        }
+        guard string(open, "AXTitle") == title else {
+            throw AXFailure(message: "The dialog in front is not \(title)")
+        }
+        let target = try only(dialogMatches(title: press, under: open), "\"\(press)\" in the \(title) dialog")
+        guard attribute(target, "AXEnabled") as? Bool != false else {
+            throw AXFailure(message: "\"\(press)\" is greyed out in the \(title) dialog right now")
+        }
+        // Last checks, with nothing slow after them: still the same dialog in front, still
+        // that title, and it shows the marker.
+        if let marker, dialogMatches(title: marker, under: open).isEmpty {
+            throw AXFailure(message: "The \(title) dialog in front has no \"\(marker)\", so it is another kind of \(title)")
+        }
+        guard case .open(let stillOpen) = dialog(pid), CFEqual(stillOpen, open), string(stillOpen, "AXTitle") == title else {
+            throw AXFailure(message: "The \(title) dialog closed or changed before the press")
+        }
+        try gate.press("AXPress", on: target)
+    }
+
+    /// Excel's main (document) window, which stays the main window while a dialog is up.
+    static func mainWindow(_ pid: pid_t) -> AXUIElement? {
+        element(attribute(application(pid), "AXMainWindow"))
+    }
+
+    /// The self-test's check that the dialog in front belongs to the workbook `title`, and
+    /// how it was made (for the report): a sheet by the window it sits on (its parent); a
+    /// dialog window by Excel's main window if that is an ordinary window with that title,
+    /// otherwise by the frontmost ordinary window (windows are listed front to back), as the other routes go
+    /// by the window in front.
+    static func dialogBelongs(to title: String, _ pid: pid_t) -> (belongs: Bool, how: String) {
+        guard case .open(let open) = dialog(pid) else { return (false, "no dialog in front") }
+        func describe(_ window: AXUIElement?) -> (standard: Bool, title: String) {
+            (window.flatMap { string($0, "AXSubrole") } == "AXStandardWindow", window.flatMap { string($0, "AXTitle") } ?? "none")
+        }
+        if string(open, "AXRole") == "AXSheet" {
+            let parent = describe(element(attribute(open, "AXParent")))
+            return (parent.standard && parent.title == title, "sheet on the window \"\(parent.title)\"")
+        }
+        let main = describe(mainWindow(pid))
+        if main.standard, main.title == title { return (true, "dialog window; main window \"\(main.title)\"") }
+        let windows = attribute(application(pid), "AXWindows") as? [AXUIElement] ?? []
+        let front = describe(windows.first { string($0, "AXSubrole") == "AXStandardWindow" })
+        let mainSaid = main.standard ? "main window \"\(main.title)\"" : "main window \"\(main.title)\" is not a document"
+        return (front.standard && front.title == title, "dialog window; \(mainSaid), frontmost document window \"\(front.title)\"")
     }
 
     enum DialogReading {
@@ -546,6 +643,69 @@ enum ExcelAX {
             level = next
         }
         return RibbonSnapshot(window: frame(windowFacts[1]), ribbon: frame(ribbonFacts[3]), elements: result)
+    }
+
+    enum DialogSnapshot {
+        case read(RibbonSnapshot)
+        /// Read in full, and it is not the dialog the letters are for: another title, or no `marker`.
+        case wrongDialog
+        /// Not read in the time allowed, or not wanted any more.
+        case unreadable
+    }
+
+    /// Reads the controls of the dialog titled `title` that has the focus, with their frames,
+    /// for the KeyTip badges of the letters typed in it. Same rules as `ribbonSnapshot`: one
+    /// time allowance for every question, each question asked only while still wanted,
+    /// nothing pressed. Nil when that dialog is not the one in front or cannot be read in time.
+    /// The result's `window` and `ribbon` are both the dialog's frame.
+    static func dialogSnapshot(
+        _ pid: pid_t, title: String, marker: String?, within allowance: TimeInterval, stillWanted: () -> Bool = { true }
+    ) -> DialogSnapshot {
+        let deadline = Date().addingTimeInterval(allowance)
+        func read(_ element: AXUIElement, _ names: [String]) -> [Any]? {
+            guard stillWanted() else { return nil }
+            let left = deadline.timeIntervalSinceNow
+            guard left > 0.01 else { return nil }
+            AXUIElementSetMessagingTimeout(element, Float(min(left, HintTiming.longestSingleRead)))
+            var values: CFArray?
+            guard AXUIElementCopyMultipleAttributeValues(element, names as CFArray, [], &values) == .success,
+                  let values = values as? [Any], values.count == names.count else { return nil }
+            return values
+        }
+        func elements(_ value: Any) -> [AXUIElement] { value as? [AXUIElement] ?? [] }
+        let facts = ["AXRole", "AXTitle", "AXFrame", "AXChildren"]
+
+        guard let appFacts = read(AXUIElementCreateApplication(pid), ["AXFrontmost", "AXFocusedWindow"]), appFacts[0] as? Bool == true,
+              let window = element(appFacts[1]), let windowFacts = read(window, ["AXSubrole", "AXTitle", "AXFrame", "AXChildren"]) else { return .unreadable }
+        // The dialog: the focused window itself, or a sheet on a document window.
+        var dialog: AXUIElement?
+        if windowFacts[0] as? String != "AXStandardWindow" {
+            dialog = window
+        } else {
+            for child in elements(windowFacts[3]) {
+                guard let childFacts = read(child, ["AXRole"]) else { return .unreadable }
+                if childFacts[0] as? String == "AXSheet" {
+                    dialog = child
+                    break
+                }
+            }
+        }
+        guard let dialog, let dialogFacts = read(dialog, ["AXTitle", "AXFrame"]) else { return .unreadable }
+        guard dialogFacts[0] as? String == title else { return .wrongDialog }
+        let dialogFrame = frame(dialogFacts[1])
+        var result: [RibbonElement] = []
+        // The same elements, in the same order and limits, as the press and the arming check.
+        let complete = DialogSearch.walk(dialog) { item in
+            guard let itemFacts = read(item, facts) else { return nil }
+            let role = itemFacts[0] as? String ?? ""
+            if pressableRoles.contains(role), let name = itemFacts[1] as? String, !name.isEmpty {
+                result.append(RibbonElement(title: name, role: role, frame: frame(itemFacts[2]), tab: title, inDialog: true))
+            }
+            return elements(itemFacts[3])
+        }
+        guard complete else { return .unreadable }
+        if let marker, !result.contains(where: { $0.title == marker }) { return .wrongDialog }
+        return .read(RibbonSnapshot(window: dialogFrame, ribbon: dialogFrame, elements: result))
     }
 
     private static func undoItem(_ pid: pid_t) -> AXUIElement? {

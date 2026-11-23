@@ -38,7 +38,7 @@ enum OfficeApp: String, CaseIterable, Sendable {
     /// this app's checks tried the sequence out, and exactly what they did.
     func checkSignature(_ sequence: KeySequence) -> String {
         let checks = Check.checks(for: self)
-        let keys = sequence.keys.joined(separator: " ")
+        let keys = sequence.recordKey
         // Word and PowerPoint: a sequence nobody wrote a check for keeps the signature its
         // "located" pass was earned with.
         if self != .excel, !(checks.all + checks.off).contains(where: { $0.keys.contains(keys) }) { return "no checks" }

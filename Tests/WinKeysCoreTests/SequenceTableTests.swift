@@ -262,16 +262,23 @@ private func json(_ entries: String) -> Data {
         let runnerSource = try String(contentsOf: Self.root.appendingPathComponent("Sources/WinKeysForExcel/ActionRunner.swift"), encoding: .utf8)
         let menuRunner = String(try #require(runnerSource.firstMatch(of: /static let version = "([^"]+)"/)).1)
         let ribbonRunner = String(try #require(runnerSource.firstMatch(of: /static let ribbonVersion = "([^"]+)"/)).1)
+        let dialogRunner = String(try #require(runnerSource.firstMatch(of: /static let dialogVersion = "([^"]+)"/)).1)
         let runner = { (sequence: KeySequence) -> String in
-            if case .ribbon? = sequence.action.route { return ribbonRunner }
-            return menuRunner
+            switch sequence.action.route {
+            case .ribbon?: ribbonRunner
+            case .dialog?: dialogRunner
+            default: menuRunner
+            }
         }
         let checks = Dictionary(results.records.map { ($0.keys, $0.check) }, uniquingKeysWith: { first, _ in first })
-        let check = { (sequence: KeySequence) in checks[sequence.keys.joined(separator: " ")] ?? "" }
-        let unproven = table.sequences.filter { $0.enabled && !results.passes($0, check: check($0), runner: runner($0)) }
-            .map { $0.keys.joined(separator: " ") }
+        let check = { (sequence: KeySequence) in checks[sequence.recordKey] ?? "" }
+        // The letters of the open dialogs ("Paste Special: V") are held to the same rule.
+        #expect(!table.dialogs.isEmpty)
+        let unproven = table.allSequences.filter { $0.enabled && !results.passes($0, check: check($0), runner: runner($0)) }
+            .map(\.recordKey)
         #expect(unproven.isEmpty, "on without a passing self-test for the entry as it is now: \(unproven)")
-        #expect(table.gated(by: results, runnerFor: runner, check: check).sequences.map(\.enabled) == table.sequences.map(\.enabled))
+        let gated = table.gated(by: results, runnerFor: runner, check: check)
+        #expect(gated.allSequences.map(\.enabled) == table.allSequences.map(\.enabled))
     }
 
     @Test func theBuildScriptShipsTheResultsFileTheAppConsults() throws {

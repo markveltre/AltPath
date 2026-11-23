@@ -1,5 +1,6 @@
 import ApplicationServices
 import Foundation
+import os
 import WinKeysCore
 
 enum ActionOutcome: Equatable, Sendable {
@@ -83,10 +84,19 @@ enum ActionRunner {
     /// letters opened it for the badges), finds controls by description or help text too,
     /// and can put the keyboard in a box.
     static let ribbonVersion = "4"
+    /// Letters typed inside an open dialog (`ActionRoute.dialog`) are on their own version
+    /// too: "1" presses the one control of that title in the focused dialog of that title.
+    static let dialogVersion = "1"
+
+    /// How the self-test last made sure a dialog belonged to its scratch workbook, for its report.
+    static let lastScratchCheck = OSAllocatedUnfairLock(initialState: "")
 
     static func version(for sequence: KeySequence) -> String {
-        if case .ribbon? = sequence.action.route { return ribbonVersion }
-        return version
+        switch sequence.action.route {
+        case .ribbon?: ribbonVersion
+        case .dialog?: dialogVersion
+        default: version
+        }
     }
 
     /// `requireWorkbook` is only set by the self-test: nothing is done unless the workbook
@@ -137,6 +147,26 @@ enum ActionRunner {
         case .ribbon(let tab, let control, let role, let use):
             return pressing(excelPID: excelPID, gate: gate, requireWorkbook: requireWorkbook) {
                 try ExcelAX.pressRibbon(excelPID, tab: tab, control: control, role: role, use: use, gate: gate)
+            }
+
+        case .dialog(let title, let press, let marker):
+            // Unlike every other route this one needs a dialog open: the very dialog, by
+            // title, whose letters were typed. It presses exactly one control in it and
+            // nothing else; with that dialog gone, or no single match, nothing is pressed.
+            if let requireWorkbook {
+                // The self-test: the dialog must belong to the scratch workbook.
+                let check = ExcelAX.dialogBelongs(to: requireWorkbook, excelPID)
+                lastScratchCheck.withLock { $0 = check.how }
+                guard check.belongs else { return .notRun("\(ExcelScript.wrongWorkbookMarker) (\(check.how))") }
+            }
+            do {
+                try ExcelAX.pressInOpenDialog(excelPID, title: title, press: press, marker: marker, gate: gate)
+                return .done
+            } catch {
+                let why = (error as? AXFailure)?.message ?? String(describing: error)
+                // Out of time (or Esc) before the press: "Did not run". Anything else, such as
+                // the dialog gone or no single match: "Did not work".
+                return gate.pressedTheCommand || gate.mayPress ? .failed(why) : .notRun(why)
             }
         }
     }

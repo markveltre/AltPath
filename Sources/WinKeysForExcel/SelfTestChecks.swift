@@ -40,6 +40,13 @@ struct Check {
     /// selected with the keyboard after the setup, since PowerPoint cannot select by script.
     /// 0 = select nothing (the slide itself has the focus).
     var selectShape: Int?
+    /// For the letters of an open dialog (keys such as "Paste Special: V"): the menu path
+    /// that opens that dialog in the scratch workbook after the setup, before the action.
+    var dialogOpenedBy: [String]?
+    /// For the letters of an open dialog: a control the test presses in the freshly opened
+    /// dialog before the action, so that an option which is on by default ("All", "None")
+    /// is off when the action has to switch it on.
+    var dialogPreset: String?
 
     /// Bump when the code that carries a check out (`Session.run` and what it calls in
     /// SelfTest.swift) changes what a pass means. Every earlier pass then stops counting.
@@ -49,7 +56,9 @@ struct Check {
     private var written: String {
         let opened = opens.map { "\($0.kind)|\($0.showing)|\($0.selected ?? "")|\($0.confirm ?? "")|\($0.standardWindow)" } ?? ""
         return ([keys.joined(separator: ","), opened, expect, unverifiable ?? "", cannotUndo ?? ""] + setup + ["read"] + read
-            + (selectShape.map { ["select shape \($0)"] } ?? []))
+            + (selectShape.map { ["select shape \($0)"] } ?? [])
+            + (dialogOpenedBy.map { ["dialog opened by " + $0.joined(separator: " > ")] } ?? [])
+            + (dialogPreset.map { ["dialog preset " + $0] } ?? []))
             .joined(separator: "\u{1F}")
     }
 
@@ -70,7 +79,7 @@ struct Check {
     }
 
     static func signature(_ sequence: KeySequence, among checks: [Check]) -> String {
-        let keys = sequence.keys.joined(separator: " ")
+        let keys = sequence.recordKey
         let checks = checks.filter { $0.keys.contains(keys) }.map(\.written)
         let digest = SHA256.hash(data: Data(checks.joined(separator: "\u{1E}").utf8)).map { String(format: "%02x", $0) }.joined()
         return "procedure \(procedureVersion), \(checks.count) check\(checks.count == 1 ? "" : "s") \(digest.prefix(16))"
@@ -131,7 +140,92 @@ struct Check {
         Check(keys: [key], setup: setup, opens: Opens(showing: "Paste Special", selected: option, confirm: "OK"), read: [read], expect: expect)
     }
 
-    static let all: [Check] = [
+    private static func pasteSpecial(_ key: String, option: String, setup: [String], read: [String], expect: String) -> Check {
+        Check(keys: [key], setup: setup, opens: Opens(showing: "Paste Special", selected: option, confirm: "OK"), read: read, expect: expect)
+    }
+
+    /// "Edit > Paste Special..." with something on the clipboard. Not used by H V N or E S W,
+    /// whose checks are written out in full so their signatures stay as they were.
+    private static let copySeven = [#"set value of range "A1" of ws to 7"#, #"copy range (range "A1" of ws)"#, #"select range "C1" of ws"#]
+    private static let linked = #"return "" & ((formula of range "C1" of ws) starts with "=") & "|" & ((formula of range "C1" of ws) contains "A$1" or (formula of range "C1" of ws) contains "A1") & "|" & ((value of range "C1" of ws) = 7)"#
+    private static let copyOutlined = [
+        #"set value of range "A1" of ws to 7"#, #"set bold of font object of range "A1" of ws to true"#,
+        #"border around (range "A1" of ws) line style continuous weight border weight thin"#,
+        #"copy range (range "A1" of ws)"#, #"select range "C1" of ws"#,
+    ]
+    private static let pastedNoBorder = #"return "" & ((value of range "C1" of ws) = 7) & "|" & (bold of font object of range "C1" of ws) & "|" & "# + border("C1", "edge top")
+    /// A note on A1: pasting comments and notes gives C1 the note and no value.
+    private static let copyNote = [#"set value of range "A1" of ws to 7"#, #"add comment (range "A1" of ws) comment text "n""#, #"copy range (range "A1" of ws)"#, #"select range "C1" of ws"#]
+    private static let pastedNote = ["try", "set n to count of Excel comments of ws", "on error", "set n to 0", "end try", #"return "" & n & "|" & (value of range "C1" of ws)"#]
+    private static let copyValidation = [
+        #"add data validation (validation of range "A1" of ws) type validate whole number operator operator between formula1 "1" formula2 "9""#,
+        #"set value of range "A1" of ws to 5"#, #"copy range (range "A1" of ws)"#, #"select range "C1" of ws"#,
+    ]
+    private static let pastedValidation = ["try", #"set t to (validation type of (validation of range "C1" of ws)) as text"#, "on error", #"set t to "none""#, "end try",
+                                           #"return t & "|" & (value of range "C1" of ws)"#]
+    /// "All merging conditional formats" is only offered when what was copied has some.
+    private static let copyConditional = numbers + [
+        #"set bold of font object of range "D1" of ws to true"#, #"set number format of range "D1" of ws to "0.00""#,
+        #"make new format condition at (range "D1" of ws) with properties {format condition type:cell value, condition operator:operator greater, formula 1:"=0"}"#,
+        #"copy range (range "D1" of ws)"#, #"select range "F1" of ws"#,
+    ]
+    /// Excel may report an error, not zero, for a cell with no conditional formats.
+    private static let pastedConditional = [
+        "try", #"set n to count of format conditions of range "F1" of ws"#, "on error", "set n to 0", "end try",
+        #"return "" & (formula of range "F1" of ws) & "|" & (number format of range "F1" of ws) & "|" & (bold of font object of range "F1" of ws) & "|" & n"#,
+    ]
+    /// 3 on the clipboard, 10 in the target, so every operation leaves its own number: none
+    /// overwrites with 3, add gives 13, subtract 7, multiply 30, divide 3.333...; untouched is 10.
+    private static let copyForOperation = [#"set value of range "A1" of ws to 3"#, #"set value of range "C1" of ws to 10"#, #"copy range (range "A1" of ws)"#, #"select range "C1" of ws"#]
+    /// C1 times 1000, rounded, as text: 3000, 13000, 7000, 30000, 3333 (10000 before the paste).
+    private static let operated = #"return "" & (((value of range "C1" of ws) * 1000) as integer)"#
+    /// A blank over C1's 1 and a 7 over C2's 2: skipping blanks keeps the 1.
+    private static let copyWithBlank = [
+        #"set value of range "C1:C2" of ws to {{1}, {2}}"#, #"set value of range "A2" of ws to 7"#,
+        #"copy range (range "A1:A2" of ws)"#, #"select range "C1" of ws"#,
+    ]
+    private static let skippedBlank = #"return "" & ((value of range "C1" of ws) = 1) & "|" & ((value of range "C2" of ws) = 7)"#
+
+    /// A letter typed in the open Paste Special dialog ("Paste Special: V"): the test opens
+    /// the dialog on a copied cell, the action switches `option` on, and the test then
+    /// cancels the dialog. Nothing may be pasted: F1, the selected cell, stays empty.
+    private static func inPasteSpecial(_ key: String, option: String, setup: [String] = copyFormula, preset: String? = nil) -> Check {
+        Check(keys: ["Paste Special: \(key)"], setup: setup, opens: Opens(showing: "Paste Special", selected: option),
+              read: [#"return "" & (formula of range "F1" of ws)"#], expect: "", dialogOpenedBy: ["Edit", "Paste Special..."], dialogPreset: preset)
+    }
+
+    /// The same, for the source cells that need F1 selected (setups above select C1 for the rest).
+    private static func toF1(_ setup: [String]) -> [String] {
+        setup.map { $0.replacingOccurrences(of: #"select range "C1" of ws"#, with: #"select range "F1" of ws"#) }
+    }
+
+    /// The letters of the open Paste Special dialog. "All" and "None" are on by default, so
+    /// another option is switched on first and the letter has to switch them back.
+    static let dialogChecks: [Check] = [
+        inPasteSpecial("A", option: "All", preset: "Formulas"),
+        inPasteSpecial("F", option: "Formulas"),
+        inPasteSpecial("V", option: "Values"),
+        inPasteSpecial("T", option: "Formats"),
+        inPasteSpecial("C", option: "Comments and notes", setup: toF1(copyNote)),
+        inPasteSpecial("N", option: "Validation", setup: toF1(copyValidation)),
+        inPasteSpecial("H", option: "All using Source theme"),
+        inPasteSpecial("X", option: "All except borders"),
+        inPasteSpecial("W", option: "Column widths"),
+        inPasteSpecial("R", option: "Formulas and number formats"),
+        inPasteSpecial("U", option: "Values and number formats"),
+        inPasteSpecial("G", option: "All merging conditional formats", setup: copyConditional),
+        inPasteSpecial("O", option: "None", preset: "Add"),
+        inPasteSpecial("D", option: "Add"),
+        inPasteSpecial("S", option: "Subtract"),
+        inPasteSpecial("M", option: "Multiply"),
+        inPasteSpecial("I", option: "Divide"),
+        inPasteSpecial("B", option: "Skip blanks"),
+        inPasteSpecial("E", option: "Transpose"),
+        // A button: pastes a link at once and closes the dialog; read back and undone like H V N.
+        Check(keys: ["Paste Special: L"], setup: copySeven, read: [linked], expect: "true|true|true", dialogOpenedBy: ["Edit", "Paste Special..."]),
+    ]
+
+    static let all: [Check] = dialogChecks + [
         // Paste
         Check(keys: ["H V V"], setup: copyFormula, read: [pasted], expect: "3|General|false"),
         Check(keys: ["H V F"], setup: copyFormula, read: [pasted], expect: "=C1+D1|General|false"),
@@ -146,6 +240,26 @@ struct Check {
                      setup: [#"set value of range "A1" of ws to 7"#, #"set column width of column 1 of ws to 20"#, #"copy range (range "A1" of ws)"#, #"select range "D1" of ws"#],
                      read: #"return "" & ((column width of column 4 of ws) = 20) & "|" & (value of range "D1" of ws)"#, expect: "true|"),
         pasteSpecial("E S E", option: "Transpose", setup: copyColumn, read: transposed, expect: "true|"),
+        // The rest of the Windows Paste Special letters (2026-11-22). Option titles other than the
+        // five above and "All", "All except borders", "Values and number formats" and "Paste Link"
+        // (proven by H V K, H V B, H V A, H V N) are guessed; H V O shows "Formulas and number formats" may be wrong.
+        pasteSpecial("E S A", option: "All", setup: copyFormula, read: pasted, expect: "=C1+D1|0.00|true"),
+        pasteSpecial("E S H", option: "All using Source theme", setup: copyFormula, read: pasted, expect: "=C1+D1|0.00|true"),
+        pasteSpecial("E S X", option: "All except borders", setup: copyOutlined, read: pastedNoBorder, expect: "true|true|line style none"),
+        pasteSpecial("E S C", option: "Comments and notes", setup: copyNote, read: pastedNote, expect: "2|"),
+        // expected value guessed: the name AppleScript gives a whole-number rule
+        pasteSpecial("E S N", option: "Validation", setup: copyValidation, read: pastedValidation, expect: "validate whole number|"),
+        pasteSpecial("E S R", option: "Formulas and number formats", setup: copyFormula, read: pasted, expect: "=C1+D1|0.00|false"),
+        pasteSpecial("E S U", option: "Values and number formats", setup: copyFormula, read: pasted, expect: "3|0.00|false"),
+        pasteSpecial("E S G", option: "All merging conditional formats", setup: copyConditional, read: pastedConditional, expect: "=C1+D1|0.00|true|1"),
+        pasteSpecial("E S O", option: "None", setup: copyForOperation, read: operated, expect: "3000"),
+        pasteSpecial("E S D", option: "Add", setup: copyForOperation, read: operated, expect: "13000"),
+        pasteSpecial("E S S", option: "Subtract", setup: copyForOperation, read: operated, expect: "7000"),
+        pasteSpecial("E S M", option: "Multiply", setup: copyForOperation, read: operated, expect: "30000"),
+        pasteSpecial("E S I", option: "Divide", setup: copyForOperation, read: operated, expect: "3333"),
+        pasteSpecial("E S B", option: "Skip blanks", setup: copyWithBlank, read: skippedBlank, expect: "true|true"),
+        // Paste Link is a button: it pastes at once and closes the dialog, as H V N does.
+        Check(keys: ["E S L"], setup: copySeven, read: [linked], expect: "true|true|true"),
 
         // Rows, columns, sheets
         Check(keys: ["H O I", "O C A"], setup: [#"set value of range "B5" of ws to "a very long piece of text indeed, far wider than a column""#, #"select range "B5" of ws"#],

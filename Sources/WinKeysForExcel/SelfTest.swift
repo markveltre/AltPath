@@ -96,11 +96,13 @@ enum SelfTest {
         }
         let earlier = (try? Data(contentsOf: resultsURL)).flatMap { try? JSONDecoder().decode(SelfTestResults.self, from: $0) } ?? SelfTestResults()
         let filters = onlyKeys.map { $0.uppercased() }
-        let sequences = table.sequences.filter { sequence in
-            let keys = sequence.keys.joined(separator: " ")
+        // The letters of each listed dialog too, named "<dialog>: <keys>" ("Paste Special: V";
+        // the filter "Paste Special" runs all of that dialog's).
+        let sequences = table.allSequences.filter { sequence in
+            let keys = sequence.recordKey.uppercased()
             if keyTipsOnly { return false }
             if onlyFailed, let old = record(in: earlier, for: sequence, app: app), old.result != failed, old.result != notRun { return false }
-            return filters.isEmpty || filters.contains { keys == $0 || keys.hasPrefix($0 + " ") }
+            return filters.isEmpty || filters.contains { keys == $0 || keys.hasPrefix($0 + " ") || keys.hasPrefix($0 + ":") }
         }
         guard !sequences.isEmpty || keyTipsOnly else {
             print("Nothing to run.")
@@ -119,6 +121,7 @@ enum SelfTest {
         print("Open workbooks before: \(before)")
 
         var session = Session(excelPID: excel.processIdentifier, app: app)
+        session.dialogTables = table.dialogs
         guard session.createScratchWorkbook(existing: before) else { return 2 }
         print("Scratch workbook: \(session.workbook)")
 
@@ -159,7 +162,7 @@ enum SelfTest {
                     ? Row(sequence: sequence, result: failed, detail: "First try: \(row.detail). Second try: \(second.detail)")
                     : second
             }
-            print("\(row.result.padding(toLength: 16, withPad: " ", startingAt: 0)) \(sequence.keys.joined(separator: " ").padding(toLength: 8, withPad: " ", startingAt: 0)) \(sequence.name)\(row.detail.isEmpty ? "" : "  [\(row.detail)]")")
+            print("\(row.result.padding(toLength: 16, withPad: " ", startingAt: 0)) \(sequence.recordKey.padding(toLength: 8, withPad: " ", startingAt: 0)) \(sequence.name)\(row.detail.isEmpty ? "" : "  [\(row.detail)]")")
             rows.append(row)
         }
 
@@ -178,15 +181,16 @@ enum SelfTest {
             : "ATTENTION: the list of open workbooks is not as before. Look at Excel: \(session.workbook) may still be open; close it without saving.")
 
         // A row not run this time keeps its earlier result only if its entry is still exactly the same.
-        let rerun = Dictionary(uniqueKeysWithValues: rows.map { ($0.sequence.keys, $0) })
-        let records = table.sequences.map { sequence in
+        // Keys are unique by the file's rules; should two rows ever share one, the later wins rather than trap.
+        let rerun = Dictionary(rows.map { ($0.sequence.recordKey, $0) }, uniquingKeysWith: { _, later in later })
+        let records = table.allSequences.map { sequence in
             func record(_ result: String, _ detail: String) -> SelfTestResults.Record {
                 let check = app.checkSignature(sequence)
                 return SelfTestResults.Record(
-                    keys: sequence.keys.joined(separator: " "), fingerprint: sequence.fingerprint(check: check, runner: ActionRunner.version(for: sequence)),
+                    keys: sequence.recordKey, fingerprint: sequence.fingerprint(check: check, runner: ActionRunner.version(for: sequence)),
                     check: check, runner: ActionRunner.version(for: sequence), result: result, detail: detail)
             }
-            if let row = rerun[sequence.keys] { return record(row.result, row.detail) }
+            if let row = rerun[sequence.recordKey] { return record(row.result, row.detail) }
             return Self.record(in: earlier, for: sequence, app: app) ?? record(notRun, "Not tested since this entry, its check or the action-running code last changed")
         }
         let version = (try? ActionRunner.runAppleScript(app.script(["return version"])).get()) ?? "unknown"
@@ -202,6 +206,9 @@ enum SelfTest {
             ],
             "keytips": keyTips.lines,
             "locators": locators.lines,
+            // Written when a dialog check opened its dialog this run; otherwise the last one stands.
+            "dialogs": session.dialogReport.isEmpty ? earlier.notes["dialogs"] ?? []
+                : session.dialogReport.keys.sorted().flatMap { session.dialogReport[$0]! + [""] },
         ])
         do {
             let encoder = JSONEncoder()
@@ -254,11 +261,12 @@ enum SelfTest {
             "| Keys | What it does | Route | Result | Detail |",
             "|------|--------------|-------|--------|--------|",
         ]
-        for sequence in table.sequences {
+        for sequence in table.allSequences {
             guard let record = record(in: results, for: sequence, app: app) else { continue }
             lines.append("| \(record.keys) | \(cell(sequence.name)) | \(sequence.action.route?.summary ?? "?") | \(record.result) | \(cell(record.detail)) |")
         }
-        return (lines + [""] + (results.notes["locators"] ?? []) + [""] + (results.notes["keytips"] ?? [])).joined(separator: "\n") + "\n"
+        return (lines + [""] + (results.notes["locators"] ?? []) + [""] + (results.notes["keytips"] ?? []) + [""] + (results.notes["dialogs"] ?? []))
+            .joined(separator: "\n") + "\n"
     }
 }
 
@@ -269,6 +277,8 @@ struct Session {
     let app: OfficeApp
     private(set) var workbook = ""
     private(set) var aborted = false
+    /// Why the run stopped early, when it did; shown on every row not run after that.
+    private(set) var stopReason = "an earlier dialog could not be closed"
     /// Excel refused to add a sheet to the scratch workbook: it is in the middle of something else.
     private(set) var excelIsBusy = false
     private var sheetNumber = 0
@@ -277,6 +287,14 @@ struct Session {
     /// An action ran and failed while Excel was not in front, so a dialog it opened could
     /// not be looked for. It is looked for again before anything else is done.
     private var mayHaveLeftDialogOpen = false
+    /// Set by `openDialog` when the dialog in front turned out not to be the scratch
+    /// workbook's: it is the user's, and is never cancelled.
+    private var dialogInFrontIsNotOurs = false
+    /// The letters of each listed dialog, so that the first check to open a dialog can
+    /// report whether each letter's control and badge are found in it.
+    var dialogTables: [String: SequenceTable] = [:]
+    /// Per dialog title: the report written the first time a check opened that dialog.
+    private(set) var dialogReport: [String: [String]] = [:]
 
     init(excelPID: pid_t, app: OfficeApp = .excel) {
         self.excelPID = excelPID
@@ -301,15 +319,52 @@ struct Session {
     }
 
     /// Excel answers no AppleScript while a dialog is open, so a dialog left by an earlier
-    /// action has to go first. Only a dialog is touched (Cancel/Close), never a workbook window.
+    /// action has to go first. Only a dialog of the scratch workbook's is touched
+    /// (Cancel/Close), never a workbook window and never anyone else's dialog: with one of
+    /// those in front, the run stops and leaves it as it is.
     private mutating func closeLeftoverDialog() {
         guard mayHaveLeftDialogOpen else { return }
         NSRunningApplication(processIdentifier: excelPID)?.activate()
         Thread.sleep(forTimeInterval: 0.5)
-        if let window = ExcelAX.focusedWindow(excelPID), ExcelAX.string(window, "AXSubrole") != "AXStandardWindow" {
+        switch frontDialog() {
+        case .none: mayHaveLeftDialogOpen = false
+        case .unknown: break
+        case .foreign(let how): stopForForeignDialog(how)
+        case .ours:
             _ = dismissAnything(preferring: nil)
+            if case .ours = frontDialog() { mayHaveLeftDialogOpen = true } else { mayHaveLeftDialogOpen = false }
         }
-        mayHaveLeftDialogOpen = ExcelAX.focusedWindow(excelPID).map { ExcelAX.string($0, "AXSubrole") != "AXStandardWindow" } ?? true
+    }
+
+    enum FrontDialog {
+        case none, unknown, ours
+        /// A dialog that is not the scratch workbook's: the user's. `how`: why, for the message.
+        case foreign(String)
+    }
+
+    /// The dialog holding Excel's focus, if any, and whether it is the scratch workbook's,
+    /// decided by `ExcelAX.dialogBelongs` (a sheet by its window, a dialog window by the
+    /// main or frontmost workbook window), never by its subrole alone.
+    private func frontDialog() -> FrontDialog {
+        switch ExcelAX.dialog(excelPID) {
+        case .none: return .none
+        case .unknown: return .unknown
+        case .open(let dialog):
+            // The ordinary window a check expects (Find & Replace) is the scratch workbook's too.
+            if let expectedWindowTitle, ExcelAX.string(dialog, "AXSubrole") == "AXStandardWindow",
+               ExcelAX.string(dialog, "AXTitle") == expectedWindowTitle { return .ours }
+            let belongs = ExcelAX.dialogBelongs(to: workbook, excelPID)
+            return belongs.belongs ? .ours : .foreign(belongs.how)
+        }
+    }
+
+    /// Someone else's dialog is in front: leave it exactly as it is and stop the run, rather
+    /// than carry on (every later check would have to work around, or over, that dialog).
+    private mutating func stopForForeignDialog(_ how: String) {
+        aborted = true
+        mayHaveLeftDialogOpen = false
+        stopReason = "a dialog that is not the scratch workbook's is open in Excel (\(how)); it was left as it is. Close it and run the self-test again"
+        print("STOPPED: \(stopReason).")
     }
 
     mutating func closeScratchWorkbook() -> Bool {
@@ -329,11 +384,11 @@ struct Session {
         func row(_ result: String, _ detail: String) -> SelfTest.Row {
             SelfTest.Row(sequence: sequence, result: result, detail: detail)
         }
-        let keys = sequence.keys.joined(separator: " ")
+        let keys = sequence.recordKey
         guard let route = sequence.action.route, route != .unavailable else {
             return row(SelfTest.notRun, sequence.reason ?? "No Mac equivalent")
         }
-        guard !aborted else { return row(SelfTest.notRun, "The self-test stopped early: an earlier dialog could not be closed") }
+        guard !aborted else { return row(SelfTest.notRun, "The self-test stopped early: \(stopReason)") }
         let checks = Check.checks(for: app)
         guard let check = checks.all.first(where: { $0.keys.contains(keys) }) else {
             // A plain ribbon button, drop-down or box with no check of its own: the badge is
@@ -365,6 +420,7 @@ struct Session {
             SelfTest.Row(sequence: sequence, result: result, detail: detail)
         }
         closeLeftoverDialog()
+        guard !aborted else { return row(SelfTest.notRun, "The self-test stopped early: \(stopReason)") }
         sheetNumber += 1
         let sheet = "T\(sheetNumber)"
         let wb = ExcelScript.quoted(workbook)
@@ -417,6 +473,7 @@ struct Session {
             // Excel refuses scripts while a cell of the scratch sheet is being edited or a
             // dialog is open (a stray key press or click can cause either). Clear that for the next try.
             if scratchOrItsDialogHasFocus(), !dismissAnything(preferring: nil) { mayHaveLeftDialogOpen = true }
+            if case .foreign(let how) = frontDialog() { stopForForeignDialog(how) }
             // Excel answers "Parameter error" to everything while a cell is being edited
             // anywhere in it: somebody is working in Excel, and the test has to get out of the way.
             if failure.message.contains("(-50)") { excelIsBusy = true }
@@ -437,13 +494,38 @@ struct Session {
             _ = try? ExcelAX.selectRibbonTab(excelPID, tab: app.otherTab(than: tab))
             Thread.sleep(forTimeInterval: 0.3)
         }
+        if case .dialog(let title, let press, let marker) = route {
+            // The letters of an open dialog: the dialog is opened on the scratch workbook
+            // first, the way the user would have it open, and the option must not be on yet.
+            guard let opener = check.dialogOpenedBy else {
+                return row(SelfTest.failed, "This check for a dialog's letter names no menu path that opens the dialog")
+            }
+            if let problem = openDialog(title, by: opener, preset: check.dialogPreset, press: press, marker: marker, mustSwitchOn: check.opens?.selected != nil) {
+                // Cancel only what is the scratch workbook's; a dialog of the user's stays open.
+                if dialogInFrontIsNotOurs, case .foreign(let how) = frontDialog() {
+                    stopForForeignDialog(how)
+                    return row(SelfTest.failed, problem + "; it was left open and the run stopped")
+                }
+                guard scratchOrItsDialogHasFocus() else {
+                    mayHaveLeftDialogOpen = true
+                    return row(SelfTest.failed, problem + "; nothing was closed, as what is in front may not be the scratch workbook's")
+                }
+                if !dismissAnything(preferring: nil) { aborted = true }
+                return row(SelfTest.failed, problem)
+            }
+        }
         expectedWindowTitle = check.opens?.standardWindow == true ? check.opens?.showing : nil
         defer { expectedWindowTitle = nil }
         // Under the time limits a key press gets, so a pass here is a pass at the keyboard's pace.
+        ActionRunner.lastScratchCheck.withLock { $0 = "" }
         let outcome = ActionRunner.perform(route, excelPID: excelPID, gate: .timedLikeTheKeyboard(), requireWorkbook: workbook)
         if let why = outcome.problem {
             // If the scratch workbook lost the front, whatever is open now is the user's: leave it alone.
             guard scratchOrItsDialogHasFocus() else {
+                if case .foreign(let how) = frontDialog() {
+                    stopForForeignDialog(how)
+                    return row(SelfTest.failed, "The action reported: \(why); a dialog that is not the scratch workbook's is in front, left as it is")
+                }
                 mayHaveLeftDialogOpen = true
                 return row(SelfTest.failed, "The action reported: \(why); the scratch workbook is no longer in front")
             }
@@ -454,6 +536,11 @@ struct Session {
         }
 
         var notes: [String] = []
+        if case .dialog = route {
+            // Which way the dialog was tied to the scratch workbook (its sheet's parent, or the main window).
+            let how = ActionRunner.lastScratchCheck.withLock { $0 }
+            if !how.isEmpty { notes.append("dialog belongs to the scratch workbook (\(how))") }
+        }
         if let opens = check.opens {
             switch verify(opens) {
             case .success(let note): notes.append(note)
@@ -522,6 +609,107 @@ struct Session {
         return row(SelfTest.passed, notes.joined(separator: "; "))
     }
 
+    /// Opens the dialog titled `title` through the menu bar for a dialog letter's check and
+    /// waits for it. `preset`: a radio button or checkbox pressed first, so an option that
+    /// is on by default is off. `mustSwitchOn`: the option `press` must not be on before
+    /// the action, or the check would prove nothing. Nil when all is ready, else why not.
+    private mutating func openDialog(_ title: String, by path: [String], preset: String?, press: String, marker: String?, mustSwitchOn: Bool) -> String? {
+        dialogInFrontIsNotOurs = false
+        do {
+            try ExcelAX.pressMenu(excelPID, path: path, gate: .timedLikeTheKeyboard())
+        } catch {
+            return "Opening the \(title) dialog with \(path.joined(separator: " > ")) failed: \((error as? AXFailure)?.message ?? "\(error)")"
+        }
+        let options: Set<String> = ["AXRadioButton", "AXCheckBox"]
+        let deadline = Date().addingTimeInterval(4)
+        var dialog: AXUIElement?
+        repeat {
+            if case .open(let open) = ExcelAX.dialog(excelPID), ExcelAX.string(open, "AXTitle") == title {
+                dialog = open
+                break
+            }
+            Thread.sleep(forTimeInterval: 0.05)
+        } while Date() < deadline
+        guard let dialog else { return "The \(title) dialog did not open (open now: \(describeOpen() ?? "nothing"))" }
+        // Nothing in it is touched (not even the preset) unless it is the scratch workbook's:
+        // a "Paste Special" of the user's own is left exactly as it is.
+        let belongs = ExcelAX.dialogBelongs(to: workbook, excelPID)
+        guard belongs.belongs else {
+            dialogInFrontIsNotOurs = true
+            return "The \(title) dialog in front is not the scratch workbook's (\(belongs.how)), so nothing in it was touched"
+        }
+        // Let the dialog finish drawing its contents before reading them.
+        Thread.sleep(forTimeInterval: 0.25)
+        if dialogReport[title] == nil, let letters = dialogTables[title] {
+            dialogReport[title] = reportDialog(title, letters: letters)
+            print(dialogReport[title]?.last ?? "")
+        }
+        // The badge read the app does in Alt mode must work for this letter too: it ends the
+        // session when it cannot confirm the marker, and no badge goes on a control it does
+        // not find exactly once. A row passes only if that read would work.
+        switch ExcelAX.dialogSnapshot(excelPID, title: title, marker: marker, within: HintTiming.ribbonReadAllowance) {
+        case .unreadable:
+            return "The badge read of the \(title) dialog did not finish within \(HintTiming.ribbonReadAllowance) s, so the app would end the letters there"
+        case .wrongDialog:
+            return "The badge read of the \(title) dialog did not find its marker \"\(marker ?? "")\", so the app would end the letters there"
+        case .read(let snapshot):
+            let count = snapshot.elements.count { $0.title == press }
+            guard count == 1 else {
+                return "The badge read of the \(title) dialog found \"\(press)\" \(count) times, not exactly once"
+            }
+        }
+        if let preset {
+            let found = ExcelAX.matches(title: preset, roles: options, under: dialog)
+            guard found.count == 1 else { return "The \(title) dialog has \(found.count) options called \"\(preset)\", so the check could not set it up" }
+            try? ExcelAX.perform("AXPress", on: found[0])
+            Thread.sleep(forTimeInterval: 0.15)
+        }
+        if mustSwitchOn {
+            let target = ExcelAX.matches(title: press, roles: options, under: dialog)
+            if target.count == 1, (ExcelAX.attribute(target[0], "AXValue") as? NSNumber)?.intValue == 1 {
+                return "This check proves nothing: \"\(press)\" was already on in the \(title) dialog before the action"
+            }
+        }
+        return nil
+    }
+
+    /// For the dialog just opened, before anything in it is touched: whether each of its
+    /// letters' controls is found exactly once and where its badge goes, read exactly the
+    /// way the live badges read it (same allowance). Wrong title guesses show up as "NOT
+    /// FOUND", next to the list of the titles the dialog really has.
+    private func reportDialog(_ title: String, letters: SequenceTable) -> [String] {
+        var lines = [
+            "## Letters in the \(title) dialog",
+            "",
+            "Read from the real dialog, opened on the scratch workbook by a dialog check, before anything in it was pressed, " +
+                "the way the live badges read it (within \(HintTiming.ribbonReadAllowance) s). A letter presses only a control found exactly once.",
+            "",
+        ]
+        let snapshot: ExcelAX.RibbonSnapshot
+        switch ExcelAX.dialogSnapshot(excelPID, title: title, marker: letters.dialogMarker, within: HintTiming.ribbonReadAllowance) {
+        case .read(let read): snapshot = read
+        case .unreadable:
+            return lines + ["\(title) letters: the dialog could not be read within the allowance; no badge would show."]
+        case .wrongDialog:
+            return lines + ["\(title) letters: the dialog in front lacks the marker \"\(letters.dialogMarker ?? "")\" (or has another title), so the app would refuse Alt mode in it. Controls: \(describeOpen() ?? "?")."]
+        }
+        lines += ["| Letter | Presses | Found | Badge |", "|--------|---------|-------|-------|"]
+        var found = 0
+        for sequence in letters.sequences {
+            guard case .dialog(_, let press, _)? = sequence.action.route else { continue }
+            let count = snapshot.elements.count { $0.title == press }
+            if count == 1 { found += 1 }
+            let item = HintItem(key: sequence.keys.joined(), label: sequence.name, kind: .command)
+            let badge = KeyTipLayout.place(items: [item], after: [], table: letters, elements: snapshot.elements, visible: snapshot.window).badges.first
+            let where_ = badge.map { "at \(Int($0.anchor.x)),\(Int($0.anchor.y))" } ?? "none (listed in the panel)"
+            lines.append("| \(sequence.recordKey) | \(press) | \(count == 1 ? "exactly once" : count == 0 ? "NOT FOUND" : "\(count) matches") | \(where_) |")
+        }
+        var titles: [String] = []
+        for element in snapshot.elements where !titles.contains(element.title) { titles.append(element.title) }
+        let summary = "\(title) letters: \(found) of \(letters.sequences.count) controls found exactly once in the dialog"
+        return lines + ["", "Controls the dialog has (radio buttons, checkboxes, buttons): " + titles.joined(separator: ", "), "", summary + "."]
+    }
+
     /// PowerPoint cannot select by script: the slide editor gets the focus, Tab selects
     /// shape after shape, Return starts editing its text and Cmd-A selects all of it. The
     /// keys go to PowerPoint only. True when PowerPoint then reports a text selection.
@@ -566,9 +754,15 @@ struct Session {
     }
 
     /// True when Excel is in front and either the scratch window or a dialog has the focus.
+    /// The scratch workbook's window, or a dialog of the scratch workbook's (by
+    /// `ExcelAX.dialogBelongs`, not by subrole), or the window the check expects, has the focus.
     private func scratchOrItsDialogHasFocus() -> Bool {
         guard ExcelAX.isFrontmost(excelPID), let window = ExcelAX.focusedWindow(excelPID) else { return false }
-        return ExcelAX.string(window, "AXTitle") == workbook || openWindow() != nil
+        if ExcelAX.string(window, "AXSubrole") == "AXStandardWindow" {
+            let title = ExcelAX.string(window, "AXTitle")
+            return title == workbook || (expectedWindowTitle != nil && title == expectedWindowTitle)
+        }
+        return ExcelAX.dialogBelongs(to: workbook, excelPID).belongs
     }
 
     /// What the action opened: a dialog, a sheet on the scratch window, or the ordinary
@@ -754,13 +948,20 @@ struct Session {
 
     /// Closes whatever the action opened: the named button if there is one, otherwise
     /// Cancel/Close, otherwise Esc. Never presses anything else.
-    private func dismissAnything(preferring button: String?) -> Bool {
+    /// Only ever acts while the scratch workbook or a dialog of its own is in front: with
+    /// anyone else's dialog there, it presses nothing, stops the run and returns false.
+    private mutating func dismissAnything(preferring button: String?) -> Bool {
         for attempt in 0..<5 {
             if nothingIsOpen() {
                 // Give a second dialog (e.g. the one behind Go To Special) a moment to come back.
                 Thread.sleep(forTimeInterval: 0.2)
                 if nothingIsOpen() { return true }
             }
+            if case .foreign(let how) = frontDialog() {
+                stopForForeignDialog(how)
+                return false
+            }
+            guard scratchOrItsDialogHasFocus() else { return false }
             let titles = (attempt == 0 ? [button].compactMap { $0 } : []) + ["Cancel", "Close", "Done"]
             if let dialog = openWindow(),
                let target = titles.lazy.compactMap({ ExcelAX.find(title: $0, roles: ["AXButton"], under: dialog) }).first {

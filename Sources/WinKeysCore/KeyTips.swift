@@ -39,6 +39,17 @@ extension SequenceTable {
     /// starts with `path` and names one. Nil: the key has no badge of its own.
     public func tipAnchor(for path: [String]) -> TipAnchor? {
         guard let level = path.indices.last else { return nil }
+        if let dialogTitle {
+            // A dialog's table: each tip is one of that dialog's controls ("AXRadioButton:Values"),
+            // matched like a control on a ribbon tab whose name is the dialog's title.
+            for sequence in sequences where sequence.keys.starts(with: path) && sequence.tips.count > level && !sequence.tips[level].isEmpty {
+                let parts = sequence.tips[level].split(separator: ":", maxSplits: 1).map(String.init)
+                return parts.count == 2 && parts[0].hasPrefix("AX")
+                    ? .control(tab: dialogTitle, title: parts[1], role: parts[0])
+                    : .control(tab: dialogTitle, title: sequence.tips[level], role: nil)
+            }
+            return nil
+        }
         for sequence in sequences where sequence.keys.starts(with: path) && sequence.tips.count > level && !sequence.tips[level].isEmpty {
             let tip = sequence.tips[level]
             // The tab is the first tip given: tips[0], or tips[1] for a two-letter tab
@@ -133,10 +144,15 @@ public struct RibbonElement: Equatable, Sendable {
     public let role: String
     public let frame: CGRect
     public let isTab: Bool
-    /// For a control: the title of the ribbon tab it was read from.
+    /// For a control: the title of the ribbon tab it was read from (for a control of an
+    /// open dialog: the dialog's title).
     public let tab: String
+    /// A control of an open dialog, not of the ribbon: its badge sits over the control's
+    /// own box or button face, at its left edge, so it does not cover the line below.
+    public let inDialog: Bool
 
-    public init(title: String, description: String = "", help: String = "", role: String, frame: CGRect, isTab: Bool = false, tab: String = "") {
+    public init(title: String, description: String = "", help: String = "", role: String, frame: CGRect, isTab: Bool = false, tab: String = "", inDialog: Bool = false) {
+        self.inDialog = inDialog
         self.tab = tab
         self.title = title
         self.description = description
@@ -190,7 +206,9 @@ public enum KeyTipLayout {
                 let matching = elements.filter { $0.matches(target.anchor) }
                 guard matching.count == 1, let element = matching.first, isShown(element.frame, in: visible) else { continue }
                 let off = !table.anyRuns(startingWith: target.path)
-                let point = element.role == "AXMenuItem"
+                let point = element.inDialog
+                    ? CGPoint(x: element.frame.minX + 8, y: element.frame.midY + 2.5)
+                    : element.role == "AXMenuItem"
                     ? CGPoint(x: element.frame.minX + 14, y: element.frame.midY + 8)
                     : CGPoint(x: element.frame.midX, y: element.frame.maxY)
                 badges.append(KeyTipBadge(key: target.label, isOff: off, anchor: point))

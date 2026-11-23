@@ -25,6 +25,11 @@ public enum KeyCode {
 
 public enum CancelReason: Equatable, Sendable {
     case escape, mouseClick, otherInput, appSwitch, timeout, optionTap, modifier, heldKey, invalidKey, paused, tapInterrupted
+    /// In a dialog's session: a key that is not a letter (Return, Tab, Space, an arrow...)
+    /// ended it and went on to the dialog.
+    case passedToDialog
+    /// In a dialog's session: the dialog in front turned out not to be the one its letters are for.
+    case wrongDialog
 }
 
 /// What the engine reports to the outside world. Step 3 hangs the hint panel and the
@@ -112,7 +117,28 @@ public struct AltModeEngine: Sendable {
         case actionHold(action: HeldAction, until: TimeInterval)
     }
 
+    /// The app's own letters.
     public var table: SequenceTable
+    /// A dialog's letters, for the Alt session started while that dialog had the focus.
+    /// Cleared by every way out of Alt mode (see `state`), so the next session starts from `table`.
+    private(set) var sessionTable: SequenceTable?
+
+    /// The letters the current Alt session goes by: a dialog's while one is being typed in
+    /// it, the app's own otherwise.
+    public var activeTable: SequenceTable {
+        isInAltMode ? (sessionTable ?? table) : table
+    }
+
+    /// What `arm` answers when a lone Option tap completes.
+    public enum ArmChoice: Sendable {
+        case refuse
+        /// The app's own letters (the worksheet grid has the focus).
+        case appTable
+        /// This dialog's letters (that dialog has the focus). Refused unless at least one of
+        /// them would run: a session of nothing but switched-off letters would only swallow keys.
+        case dialog(SequenceTable)
+    }
+
     public let maxTapHold: TimeInterval
     /// Nil (the default, as on Windows): Alt mode stays open until Esc, an Option tap, a click
     /// or an app switch closes it.
@@ -131,7 +157,13 @@ public struct AltModeEngine: Sendable {
     public private(set) var isPaused = false
     public private(set) var isExcelFrontmost = false
 
-    private var state = State.idle
+    private var state = State.idle {
+        didSet {
+            // Every way out of Alt mode (Esc, firing, a click, a shortcut, a held key, an Option
+            // tap, an app switch, pause...) ends a dialog's session.
+            if case .altMode = state {} else { sessionTable = nil }
+        }
+    }
     private var actionsFired = 0
     /// Keys whose key-down we swallowed, with the time we last heard from them. Their
     /// auto-repeats and key-up are swallowed too, so a held sequence letter never types
@@ -186,6 +218,25 @@ public struct AltModeEngine: Sendable {
         return true
     }
 
+    /// A single ASCII letter: the only keys a dialog's session keeps.
+    static func isLetter(_ characters: String) -> Bool {
+        characters.count == 1 && characters.first.map { $0.isASCII && $0.isLetter } == true
+    }
+
+    /// Ends a dialog's session at once (its dialog is not the expected one after all). Nil
+    /// when no dialog's session is open.
+    public mutating func endDialogSession() -> AltEvent? {
+        guard isInAltMode, sessionTable != nil else { return nil }
+        state = .idle
+        return .cancelled(.wrongDialog)
+    }
+
+    /// Leaving Alt mode without a clear "I'm done": the main table's keys get the cooldown,
+    /// so a stray key cannot land in a cell. A dialog has no cell under it: straight to idle.
+    private mutating func leaveWithCooldown(at now: TimeInterval) {
+        state = sessionTable != nil ? .idle : .cooldown(until: now + cooldown, optionHeld: false)
+    }
+
     public mutating func setPaused(_ paused: Bool) -> AltEvent? {
         isPaused = paused
         return paused ? reset(.paused) : nil
@@ -229,6 +280,12 @@ public struct AltModeEngine: Sendable {
     /// `canArm` is asked once, at the moment a lone Option tap completes, whether Alt mode
     /// may start (worksheet grid focused, no mouse button down). It is not called otherwise.
     public mutating func handle(_ input: Input, at now: TimeInterval, canArm: () -> Bool = { true }) -> Result {
+        handle(input, at: now, arm: { canArm() ? .appTable : .refuse })
+    }
+
+    /// As above, where the answer also says whose letters the Alt session goes by: the
+    /// app's, or those of the dialog that has the focus.
+    public mutating func handle(_ input: Input, at now: TimeInterval, arm canArm: () -> ArmChoice) -> Result {
         guard isIntercepting else {
             return Result(swallow: swallowsHeldKey(input, at: now) ?? false, event: nil)
         }
@@ -268,7 +325,7 @@ public struct AltModeEngine: Sendable {
         }
     }
 
-    private mutating func handleLive(_ input: Input, at now: TimeInterval, canArm: () -> Bool) -> Result {
+    private mutating func handleLive(_ input: Input, at now: TimeInterval, canArm: () -> ArmChoice) -> Result {
         if let swallow = swallowsHeldKey(input, at: now), swallow {
             // Still something else happening while Option is down: not a lone tap.
             if case .optionDown = state { state = .idle }
@@ -302,7 +359,7 @@ public struct AltModeEngine: Sendable {
         case .otherActivity:
             switch state {
             case .altMode:
-                state = .cooldown(until: now + cooldown, optionHeld: false)
+                leaveWithCooldown(at: now)
                 return Result(swallow: false, event: .cancelled(.otherInput))
             case .optionDown:
                 state = .idle
@@ -314,7 +371,7 @@ public struct AltModeEngine: Sendable {
     }
 
     private mutating func flagsChanged(
-        keyCode: UInt16, optionKeyPressed: Bool, modifiers: Modifiers, at now: TimeInterval, canArm: () -> Bool
+        keyCode: UInt16, optionKeyPressed: Bool, modifiers: Modifiers, at now: TimeInterval, canArm: () -> ArmChoice
     ) -> AltEvent? {
         let isOptionKey = keyCode == KeyCode.leftOption || keyCode == KeyCode.rightOption
 
@@ -332,9 +389,16 @@ public struct AltModeEngine: Sendable {
 
         case .optionDown(let since):
             state = .idle
-            guard isOptionKey, !optionKeyPressed, modifiers.isEmpty, now - since <= maxTapHold, canArm() else { return nil }
+            guard isOptionKey, !optionKeyPressed, modifiers.isEmpty, now - since <= maxTapHold else { return nil }
+            switch canArm() {
+            case .refuse: return nil
+            case .appTable: sessionTable = nil
+            case .dialog(let dialogTable):
+                guard dialogTable.sequences.contains(where: \.runsAction) else { return nil }
+                sessionTable = dialogTable
+            }
             state = .altMode(typed: [], lastActivity: now)
-            return .entered(nextKeys: table.nextKeys(after: []))
+            return .entered(nextKeys: activeTable.nextKeys(after: []))
 
         case .altMode:
             if modifiers.contains(.option) {
@@ -369,7 +433,7 @@ public struct AltModeEngine: Sendable {
             // repeats and key-up pass untouched; it is never a sequence letter.
             switch state {
             case .altMode:
-                state = .cooldown(until: now + cooldown, optionHeld: false)
+                leaveWithCooldown(at: now)
                 return Result(swallow: false, event: .cancelled(.heldKey))
             case .optionDown:
                 state = .idle
@@ -420,6 +484,15 @@ public struct AltModeEngine: Sendable {
                 return Result(swallow: false, event: .cancelled(.modifier))
             }
 
+            // In a dialog's session, any key that is not a letter (Return, Tab, Space, an
+            // arrow, a digit...) ends the session and goes to the dialog: Return presses its OK
+            // button. Dialog letters are letters only, and there is no cell under a dialog for
+            // the key to overwrite. Esc still only ends Alt mode.
+            if sessionTable != nil, keyCode != KeyCode.escape, !Self.isLetter(characters) {
+                state = .idle
+                return Result(swallow: false, event: .cancelled(.passedToDialog))
+            }
+
             // Everything typed in Alt mode is swallowed, even the key that cancels it,
             // so a mistyped sequence can never overwrite a cell.
             swallowedKeys[keyCode] = now
@@ -432,7 +505,7 @@ public struct AltModeEngine: Sendable {
                 }
                 let back = Array(typed.dropLast())
                 state = .altMode(typed: back, lastActivity: now)
-                let next = table.nextKeys(after: back)
+                let next = activeTable.nextKeys(after: back)
                 return Result(swallow: true, event: back.isEmpty ? .entered(nextKeys: next) : .progressed(typed: back, nextKeys: next))
             }
             // As on Windows, a key with no KeyTip is ignored: swallowed, Alt mode stays open.
@@ -442,7 +515,7 @@ public struct AltModeEngine: Sendable {
             }
 
             let sequence = typed + [key]
-            switch table.lookup(sequence) {
+            switch activeTable.lookup(sequence) {
             case .complete(let match):
                 if match.runsAction {
                     actionsFired += 1

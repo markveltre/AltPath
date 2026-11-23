@@ -1343,43 +1343,43 @@ extension AltModeEngine {
     }
 
     @Test func nothingKnownRefusesAltMode() {
-        #expect(!ArmingContext().allowsAltMode)
+        #expect(ArmingContext().decision(listedDialogs: []) != .document)
     }
 
     @Test func worksheetWindowAllowsAltMode() {
-        #expect(grid.allowsAltMode)
+        #expect(grid.decision(listedDialogs: []) == .document)
         var unknownElement = grid
         unknownElement.focusedElementRole = nil
-        #expect(unknownElement.allowsAltMode)
+        #expect(unknownElement.decision(listedDialogs: []) == .document)
     }
 
     @Test func anythingElseRefusesAltMode() {
         var spotlight = grid
         spotlight.focusOwnedByAnotherApp = true
-        #expect(!spotlight.allowsAltMode)
+        #expect(spotlight.decision(listedDialogs: []) != .document)
 
         var dragging = grid
         dragging.mouseButtonDown = true
-        #expect(!dragging.allowsAltMode)
+        #expect(dragging.decision(listedDialogs: []) != .document)
 
         for (role, subrole) in [("AXWindow", "AXDialog"), ("AXWindow", "AXSystemDialog"), ("AXSheet", nil), ("AXWindow", nil), (nil, nil)] as [(String?, String?)] {
             var other = grid
             other.windowRole = role
             other.windowSubrole = subrole
-            #expect(!other.allowsAltMode, "\(role ?? "nil")/\(subrole ?? "nil")")
+            #expect(other.decision(listedDialogs: []) != .document, "\(role ?? "nil")/\(subrole ?? "nil")")
         }
 
         for role in ["AXTextField", "AXTextArea", "AXComboBox", "AXSearchField"] {
             var editing = grid
             editing.focusedElementRole = role
-            #expect(!editing.allowsAltMode, "\(role)")
+            #expect(editing.decision(listedDialogs: []) != .document, "\(role)")
         }
     }
 
     @Test func focusCheckThatRanOutOfTimeRefusesAltMode() {
         var slow = grid
         slow.timedOut = true
-        #expect(!slow.allowsAltMode)
+        #expect(slow.decision(listedDialogs: []) != .document)
     }
 
     @Test func probeBudgetIsOneSharedDeadline() {
