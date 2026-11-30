@@ -7,27 +7,27 @@ Needs macOS 14 or later and Microsoft Office for Mac.
 
 INSTALL (about one minute)
 
-1. Drag Altitude onto the Applications folder in this window.
+1. Drag AltPath onto the Applications folder in this window.
 
-2. Open Applications and double-click Altitude.
-   macOS will say it cannot check the app for malicious software, because Altitude is
+2. Open Applications and double-click AltPath.
+   macOS will say it cannot check the app for malicious software, because AltPath is
    not sold through Apple. Click Done (or Cancel), then:
-   System Settings > Privacy & Security > scroll down > "Altitude was blocked" >
+   System Settings > Privacy & Security > scroll down > "AltPath was blocked" >
    click Open Anyway, and confirm with your password or Touch ID.
-   (On older macOS: right-click Altitude > Open > Open.)
+   (On older macOS: right-click AltPath > Open > Open.)
 
-3. Altitude shows a welcome message. Click Open Settings and switch on Altitude under
+3. AltPath shows a welcome message. Click Open Settings and switch on AltPath under
    Privacy & Security > Accessibility. This lets it see the Option key while Excel, Word or
    PowerPoint is in front. It never reads what you type anywhere else.
 
 4. Open Excel, Word or PowerPoint and tap Option. The first time you run a command,
-   macOS may ask whether Altitude may control the app: click OK.
+   macOS may ask whether AltPath may control the app: click OK.
 
-A small keyboard icon in the menu bar shows Altitude is on. Its menu has Pause, Show Key List Panel, Sound Effects,
+A small keyboard icon in the menu bar shows AltPath is on. Its menu has Pause, Show Key List Panel, Sound Effects,
 Start at Login, How to Use, and Quit.
 
 
 REMOVE
 
-Quit Altitude from its menu bar icon, drag it from Applications to the Trash, and
+Quit AltPath from its menu bar icon, drag it from Applications to the Trash, and
 remove it from System Settings > Privacy & Security > Accessibility.

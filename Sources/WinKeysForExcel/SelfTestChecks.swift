@@ -163,7 +163,7 @@ struct Check {
     ]
     private static let pastedValidation = ["try", #"set t to (validation type of (validation of range "C1" of ws)) as text"#, "on error", #"set t to "none""#, "end try",
                                            #"return t & "|" & (value of range "C1" of ws)"#]
-    /// "All merging conditional formats" is only offered when what was copied has some.
+    /// "All, merge conditional formats" is only offered when what was copied has some.
     private static let copyConditional = numbers + [
         #"set bold of font object of range "D1" of ws to true"#, #"set number format of range "D1" of ws to "0.00""#,
         #"make new format condition at (range "D1" of ws) with properties {format condition type:cell value, condition operator:operator greater, formula 1:"=0"}"#,
@@ -206,20 +206,20 @@ struct Check {
         inPasteSpecial("F", option: "Formulas"),
         inPasteSpecial("V", option: "Values"),
         inPasteSpecial("T", option: "Formats"),
-        inPasteSpecial("C", option: "Comments and notes", setup: toF1(copyNote)),
+        inPasteSpecial("C", option: "Comments and Notes", setup: toF1(copyNote)),
         inPasteSpecial("N", option: "Validation", setup: toF1(copyValidation)),
         inPasteSpecial("H", option: "All using Source theme"),
         inPasteSpecial("X", option: "All except borders"),
         inPasteSpecial("W", option: "Column widths"),
-        inPasteSpecial("R", option: "Formulas and number formats"),
+        inPasteSpecial("R", option: "Formula and number formats"),
         inPasteSpecial("U", option: "Values and number formats"),
-        inPasteSpecial("G", option: "All merging conditional formats", setup: copyConditional),
+        inPasteSpecial("G", option: "All, merge conditional formats", setup: copyConditional),
         inPasteSpecial("O", option: "None", preset: "Add"),
         inPasteSpecial("D", option: "Add"),
         inPasteSpecial("S", option: "Subtract"),
         inPasteSpecial("M", option: "Multiply"),
         inPasteSpecial("I", option: "Divide"),
-        inPasteSpecial("B", option: "Skip blanks"),
+        inPasteSpecial("B", option: "Skip Blanks"),
         inPasteSpecial("E", option: "Transpose"),
         // A button: pastes a link at once and closes the dialog; read back and undone like H V N.
         Check(keys: ["Paste Special: L"], setup: copySeven, read: [linked], expect: "true|true|true", dialogOpenedBy: ["Edit", "Paste Special..."]),
@@ -242,22 +242,22 @@ struct Check {
         pasteSpecial("E S E", option: "Transpose", setup: copyColumn, read: transposed, expect: "true|"),
         // The rest of the Windows Paste Special letters (2026-11-22). Option titles other than the
         // five above and "All", "All except borders", "Values and number formats" and "Paste Link"
-        // (proven by H V K, H V B, H V A, H V N) are guessed; H V O shows "Formulas and number formats" may be wrong.
+        // (proven by H V K, H V B, H V A, H V N) are guessed; H V O shows "Formula and number formats" may be wrong.
         pasteSpecial("E S A", option: "All", setup: copyFormula, read: pasted, expect: "=C1+D1|0.00|true"),
         pasteSpecial("E S H", option: "All using Source theme", setup: copyFormula, read: pasted, expect: "=C1+D1|0.00|true"),
         pasteSpecial("E S X", option: "All except borders", setup: copyOutlined, read: pastedNoBorder, expect: "true|true|line style none"),
-        pasteSpecial("E S C", option: "Comments and notes", setup: copyNote, read: pastedNote, expect: "2|"),
+        pasteSpecial("E S C", option: "Comments and Notes", setup: copyNote, read: pastedNote, expect: "2|"),
         // expected value guessed: the name AppleScript gives a whole-number rule
         pasteSpecial("E S N", option: "Validation", setup: copyValidation, read: pastedValidation, expect: "validate whole number|"),
-        pasteSpecial("E S R", option: "Formulas and number formats", setup: copyFormula, read: pasted, expect: "=C1+D1|0.00|false"),
+        pasteSpecial("E S R", option: "Formula and number formats", setup: copyFormula, read: pasted, expect: "=C1+D1|0.00|false"),
         pasteSpecial("E S U", option: "Values and number formats", setup: copyFormula, read: pasted, expect: "3|0.00|false"),
-        pasteSpecial("E S G", option: "All merging conditional formats", setup: copyConditional, read: pastedConditional, expect: "=C1+D1|0.00|true|1"),
+        pasteSpecial("E S G", option: "All, merge conditional formats", setup: copyConditional, read: pastedConditional, expect: "=C1+D1|0.00|true|1"),
         pasteSpecial("E S O", option: "None", setup: copyForOperation, read: operated, expect: "3000"),
         pasteSpecial("E S D", option: "Add", setup: copyForOperation, read: operated, expect: "13000"),
         pasteSpecial("E S S", option: "Subtract", setup: copyForOperation, read: operated, expect: "7000"),
         pasteSpecial("E S M", option: "Multiply", setup: copyForOperation, read: operated, expect: "30000"),
         pasteSpecial("E S I", option: "Divide", setup: copyForOperation, read: operated, expect: "3333"),
-        pasteSpecial("E S B", option: "Skip blanks", setup: copyWithBlank, read: skippedBlank, expect: "true|true"),
+        pasteSpecial("E S B", option: "Skip Blanks", setup: copyWithBlank, read: skippedBlank, expect: "true|true"),
         // Paste Link is a button: it pastes at once and closes the dialog, as H V N does.
         Check(keys: ["E S L"], setup: copySeven, read: [linked], expect: "true|true|true"),
 

@@ -1,6 +1,7 @@
 {
-  "notes" : {
-    "keytips" : [
+  "notes": {
+    "dialogs": [],
+    "keytips": [
       "## KeyTip positions",
       "",
       "Where the letter badges go on Excel's ribbon, read from the real ribbon through Accessibility with the scratch workbook in front. Frames are x,y of the top-left corner and width x height, in screen points. \"Not found\" keys are listed in the floating panel instead. Keys that have no ribbon home at all (drop-down items such as Alt H O I, and the Excel 2003 menu keys) are always in the panel and are not listed here.",
@@ -13,94 +14,209 @@
       "| A D | Duration: (Animations tab) | found at 1366,144 78x24 |",
       "| A M | Effect Options (Animations tab) | found at 1046,108 50x66 |",
       "| A P | Preview (Animations tab) | found at 115,108 50x66 |",
+      "| A P A | AutoPreview (Animations tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| A P P | Preview (Animations tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| A T | Start: (Animations tab) | found at 1342,111 102x26 |",
+      "| A T A | After Previous (Animations tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| A T C | On Click (Animations tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| A T W | With Previous (Animations tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| G | the Design tab | found at 281,73 68x26 |",
-      "| G D | Design Suggestions (Design tab) | found at 1555,108 68x66 |",
-      "| G H | show more items (Design tab) | found at 1163,112 18x58 |",
-      "| G S | Slide Size (Design tab) | found at 1486,108 50x66 |",
-      "| G V | Variants (Design tab) | found at 1201,108 50x66 |",
+      "| G D | Design Suggestions (Design tab) | found at 1557,108 68x66 |",
+      "| G H | show more items (Design tab) | found at 1165,112 18x58 |",
+      "| G S | Slide Size (Design tab) | found at 1488,108 50x66 |",
+      "| G S C | Page Setup... (Design tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| G V | Variants (Design tab) | found at 1203,108 50x66 |",
+      "| G V B | Background Styles (Design tab) | found at 1353,108 66x66 |",
+      "| G V B B | Format Background... (Design tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| G V B R | Reset Slide Background (Design tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| G V C | Colors (Design tab) | found at 1253,108 50x66 |",
+      "| G V C C | Customize Colors... (Design tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| G V C R | Reset Slide Theme Colors (Design tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| G V F | Fonts (Design tab) | found at 1303,108 50x66 |",
       "| H | the Home tab | found at 107,73 62x26 |",
-      "| H 1 | Bold (Home tab) | found at 406,143 26x26 |",
-      "| H 2 | Italic (Home tab) | found at 432,143 26x26 |",
-      "| H 3 | Underline (Home tab) | found at 458,143 26x26 |",
-      "| H 4 | Strikethrough (Home tab) | found at 484,143 26x26 |",
-      "| H 6 | Character Spacing (Home tab) | found at 562,143 38x26 |",
-      "| H 7 | Change Case (Home tab) | found at 600,143 38x26 |",
-      "| H A C | Center (Home tab) | found at 774,143 26x26 |",
-      "| H A D | Text Direction (Home tab) | found at 867,143 38x26 |",
-      "| H A I | Demote (Home tab) | found at 865,111 26x26 |",
-      "| H A J | Justify (Home tab) | found at 826,143 26x26 |",
-      "| H A L | Align Left (Home tab) | found at 748,143 26x26 |",
-      "| H A M | Columns (Home tab) | found at 959,111 38x26 |",
-      "| H A O | Promote (Home tab) | found at 839,111 26x26 |",
-      "| H A R | Align Right (Home tab) | found at 800,143 26x26 |",
-      "| H A T | Align Text (Home tab) | found at 905,143 38x26 |",
-      "| H C | Copy (Home tab) | found at 169,129 68x22 |",
-      "| H E | Clear Formatting (Home tab) | found at 703,111 26x26 |",
-      "| H F C | Font Color (Home tab) | found at 691,143 38x26 |",
-      "| H F F | Font: (Home tab) | found at 406,111 174x26 |",
-      "| H F G | Increase Font Size (Home tab) | found at 636,111 26x26 |",
-      "| H F K | Decrease Font Size (Home tab) | found at 662,111 26x26 |",
-      "| H F P | Format (Home tab) | found at 169,151 69x22 |",
-      "| H F S | Font Size: (Home tab) | found at 580,111 56x26 |",
-      "| H G | Arrange (Home tab) | found at 1173,108 50x66 |",
-      "| H I | New Slide (Home tab) | found at 257,108 50x66 |",
-      "| H K | Line Spacing (Home tab) | found at 906,111 38x26 |",
-      "| H L | Layout (Home tab) | found at 307,107 76x22 |",
-      "| H M | Convert to SmartArt (Home tab) | found at 958,143 38x26 |",
-      "| H N | Numbering (Home tab) | found at 786,111 38x26 |",
-      "| H R | Reset (Home tab) | found at 307,129 61x22 |",
-      "| H S F | Shape Fill (Home tab) | found at 1273,111 91x26 |",
-      "| H S H | Shapes (Home tab) | found at 1066,108 50x66 |",
-      "| H S O | Shape Outline (Home tab) | found at 1273,143 113x26 |",
-      "| H T | Section (Home tab) | found at 307,151 80x22 |",
-      "| H U | Bullets (Home tab) | found at 748,111 38x26 |",
-      "| H V | Paste (Home tab) | found at 119,108 50x66 |",
-      "| H X | Cut (Home tab) | found at 169,107 51x22 |",
+      "| H 1 | Bold (Home tab) | found at 405,143 26x26 |",
+      "| H 2 | Italic (Home tab) | found at 431,143 26x26 |",
+      "| H 3 | Underline (Home tab) | found at 457,143 26x26 |",
+      "| H 4 | Strikethrough (Home tab) | found at 483,143 26x26 |",
+      "| H 6 | Character Spacing (Home tab) | found at 561,143 38x26 |",
+      "| H 6 L | Loose (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 6 M | More Spacing... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 6 N | Normal (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 6 O | Very Loose (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 6 T | Tight (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 6 V | Very Tight (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 7 | Change Case (Home tab) | found at 599,143 38x26 |",
+      "| H 7 C | Capitalize Each Word (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 7 L | lowercase (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 7 S | Sentence case. (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 7 T | tOGGLE cASE (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H 7 U | UPPERCASE (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A C | Center (Home tab) | found at 773,143 26x26 |",
+      "| H A D | Text Direction (Home tab) | found at 866,143 38x26 |",
+      "| H A D H | Horizontal (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A D M | More Options... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A D O | Rotate all text 270° (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A D R | Rotate all text 90° (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A D S | Stacked (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A I | Demote (Home tab) | found at 864,111 26x26 |",
+      "| H A J | Justify (Home tab) | found at 825,143 26x26 |",
+      "| H A L | Align Left (Home tab) | found at 747,143 26x26 |",
+      "| H A M | Columns (Home tab) | found at 958,111 38x26 |",
+      "| H A M H | Three Columns (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A M M | More Columns... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A M O | One Column (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A M T | Two Columns (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A O | Promote (Home tab) | found at 838,111 26x26 |",
+      "| H A R | Align Right (Home tab) | found at 799,143 26x26 |",
+      "| H A T | Align Text (Home tab) | found at 904,143 38x26 |",
+      "| H A T B | Bottom (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A T M | Middle (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A T O | Align Text Options... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H A T T | Top (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H C | Copy (Home tab) | found at 168,129 68x22 |",
+      "| H C C | Copy (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H C I | Duplicate (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H E | Clear Formatting (Home tab) | found at 702,111 26x26 |",
+      "| H F C | Font Color (Home tab) | found at 690,143 38x26 |",
+      "| H F C M | More Colors... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H F F | Font: (Home tab) | found at 405,111 174x26 |",
+      "| H F G | Increase Font Size (Home tab) | found at 635,111 26x26 |",
+      "| H F K | Decrease Font Size (Home tab) | found at 661,111 26x26 |",
+      "| H F P | Format (Home tab) | found at 168,151 69x22 |",
+      "| H F S | Font Size: (Home tab) | found at 579,111 56x26 |",
+      "| H G | Arrange (Home tab) | found at 1172,108 50x66 |",
+      "| H G A | Align (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A A | Align to Slide (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A B | Align Bottom (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A C | Align Center (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A H | Distribute Horizontally (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A L | Align Left (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A M | Align Middle (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A O | Align Selected Objects (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A R | Align Right (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A T | Align Top (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G A V | Distribute Vertically (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G B | Send Backward (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G E | Regroup (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G F | Bring Forward (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G G | Group (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G K | Send to Back (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G O | Rotate (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G O H | Flip Horizontal (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G O L | Rotate Left 90° (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G O M | More Rotation Options... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G O R | Rotate Right 90° (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G O V | Flip Vertical (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G P | Selection Pane... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G R | Bring to Front (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H G U | Ungroup (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H I | New Slide (Home tab) | found at 256,108 50x66 |",
+      "| H I D | Duplicate Slide (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H I L | Outline... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H I R | Reuse Slides... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H K | Line Spacing (Home tab) | found at 905,111 38x26 |",
+      "| H K 1 | 1.0 (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H K 2 | 2.0 (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H K 3 | 3.0 (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H K 4 | 2.5 (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H K 5 | 1.5 (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H K L | Line Spacing Options... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H L | Layout (Home tab) | found at 306,107 76x22 |",
+      "| H M | Convert to SmartArt (Home tab) | found at 957,143 38x26 |",
+      "| H N | Numbering (Home tab) | found at 785,111 38x26 |",
+      "| H N N | Bullets and Numbering... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H Q | Reset (Home tab) | found at 306,129 61x22 |",
+      "| H S F | Shape Fill (Home tab) | found at 1272,111 91x26 |",
+      "| H S F G | Gradient (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S F G M | More Gradients... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S F M | More Fill Colors... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S F P | Picture... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S F T | Texture (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S F T M | More Textures... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S H | Shapes (Home tab) | found at 1065,108 50x66 |",
+      "| H S O | Shape Outline (Home tab) | found at 1272,143 113x26 |",
+      "| H S O K | Sketched (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S O K M | More Lines... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S O M | More Outline Colors... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S O R | Arrows (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S O R M | More Arrows... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S O S | Dashes (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S O S M | More Lines... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S O W | Weight (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H S O W M | More Lines... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H T | Section (Home tab) | found at 306,151 80x22 |",
+      "| H T A | Add Section (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H T C | Collapse All (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H T E | Expand All (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H T L | Remove All Sections (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H T M | Remove Section (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H T R | Rename Section (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H U | Bullets (Home tab) | found at 747,111 38x26 |",
+      "| H U N | Bullets and Numbering... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| H V | Paste (Home tab) | found at 118,108 50x66 |",
+      "| H X | Cut (Home tab) | found at 168,107 51x22 |",
       "| J I | the Draw tab | found at 226,73 57x26 |",
-      "| J I A | Add (Draw tab) | found at 270,108 50x66 |",
-      "| J I E | Eraser (Draw tab) | found at 115,108 50x66 |",
-      "| J I L | Lasso Select (Draw tab) | found at 165,108 38x66 |",
-      "| J I T | Draw with\nTrackpad (Draw tab) | found at 339,108 62x67 |",
+      "| J I A | Add (Draw tab) | found at 271,108 50x66 |",
+      "| J I E | Eraser (Draw tab) | found at 116,108 50x66 |",
+      "| J I E G | Segment Eraser (Draw tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| J I E L | Small Eraser (Draw tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| J I E M | Medium Eraser (Draw tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| J I E S | Stroke Eraser (Draw tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| J I L | Lasso Select (Draw tab) | found at 166,108 38x66 |",
+      "| J I T | Draw with\nTrackpad (Draw tab) | found at 340,108 62x67 |",
       "| K | the Transitions tab | found at 347,73 94x26 |",
-      "| K E | Duration: (Transitions tab) | found at 1378,112 78x24 |",
-      "| K F | After: (Transitions tab) | found at 1471,143 59x26 |",
-      "| K I | Automatically (Transitions tab) | found at 1531,144 78x24 |",
-      "| K L | Apply To All (Transitions tab) | found at 1624,108 38x66 |",
-      "| K M | On Mouse Click (Transitions tab) | found at 1471,111 108x26 |",
-      "| K O | Effect Options (Transitions tab) | found at 1213,108 50x66 |",
-      "| K P | Preview (Transitions tab) | found at 117,108 45x66 |",
-      "| K T | show more items (Transitions tab) | found at 1194,112 18x58 |",
-      "| K U | Sound: (Transitions tab) | found at 1354,143 102x26 |",
+      "| K E | Duration: (Transitions tab) | found at 1376,112 78x24 |",
+      "| K F | After: (Transitions tab) | found at 1469,143 59x26 |",
+      "| K I | Automatically (Transitions tab) | found at 1529,144 78x24 |",
+      "| K L | Apply To All (Transitions tab) | found at 1622,108 38x66 |",
+      "| K M | On Mouse Click (Transitions tab) | found at 1469,111 108x26 |",
+      "| K O | Effect Options (Transitions tab) | found at 1211,108 50x66 |",
+      "| K P | Preview (Transitions tab) | found at 115,108 45x66 |",
+      "| K T | show more items (Transitions tab) | found at 1192,112 18x58 |",
+      "| K U | Sound: (Transitions tab) | found at 1352,143 102x26 |",
+      "| K U A | Applause (Transitions tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| K U L | Loop Until Next Sound (Transitions tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| K U N | [No Sound] (Transitions tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| K U O | Other Sound... (Transitions tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| K U S | [Stop Previous Sound] (Transitions tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| N | the Insert tab | found at 167,73 61x26 |",
-      "| N C | Chart (Insert tab) | found at 640,108 50x66 |",
-      "| N D | Date & Time (Insert tab) | found at 1070,108 40x66 |",
-      "| N E | Equation (Insert tab) | found at 1216,108 50x66 |",
-      "| N H | Header & Footer (Insert tab) | found at 967,108 53x66 |",
-      "| N I | Link (Insert tab) | found at 759,108 38x66 |",
-      "| N J | Object (Insert tab) | found at 1157,108 39x66 |",
-      "| N K | Action (Insert tab) | found at 797,108 38x66 |",
-      "| N L | Comment (Insert tab) | found at 855,108 55x66 |",
-      "| N M | SmartArt (Insert tab) | found at 589,108 51x66 |",
-      "| N O | Audio (Insert tab) | found at 1379,108 50x66 |",
-      "| N P | Pictures (Insert tab) | found at 258,108 50x66 |",
-      "| N S 3 | 3D Models (Insert tab) | found at 539,108 50x66 |",
-      "| N S C | Screenshot (Insert tab) | found at 308,108 63x66 |",
-      "| N S H | Shapes (Insert tab) | found at 451,108 50x66 |",
-      "| N S N | Slide Number (Insert tab) | found at 1111,108 46x66 |",
-      "| N T | Table (Insert tab) | found at 189,108 50x66 |",
-      "| N U | Symbol (Insert tab) | found at 1266,108 43x66 |",
-      "| N V | Video (Insert tab) | found at 1329,108 50x66 |",
-      "| N W | WordArt (Insert tab) | found at 1020,108 50x66 |",
-      "| N X | Text Box (Insert tab) | found at 929,108 38x66 |",
+      "| N C | Chart (Insert tab) | found at 638,108 50x66 |",
+      "| N D | Date & Time (Insert tab) | found at 1068,108 40x66 |",
+      "| N E | Equation (Insert tab) | found at 1214,108 50x66 |",
+      "| N H | Header & Footer (Insert tab) | found at 965,108 53x66 |",
+      "| N I | Link (Insert tab) | found at 757,108 38x66 |",
+      "| N J | Object (Insert tab) | found at 1155,108 39x66 |",
+      "| N K | Action (Insert tab) | found at 795,108 38x66 |",
+      "| N L | Comment (Insert tab) | found at 853,108 55x66 |",
+      "| N M | SmartArt (Insert tab) | found at 587,108 51x66 |",
+      "| N O | Audio (Insert tab) | found at 1377,108 50x66 |",
+      "| N P | Pictures (Insert tab) | found at 256,108 50x66 |",
+      "| N S 3 | 3D Models (Insert tab) | found at 537,108 50x66 |",
+      "| N S C | Screenshot (Insert tab) | found at 306,108 63x66 |",
+      "| N S H | Shapes (Insert tab) | found at 449,108 50x66 |",
+      "| N S N | Slide Number (Insert tab) | found at 1109,108 46x66 |",
+      "| N T | Table (Insert tab) | found at 187,108 50x66 |",
+      "| N U | Symbol (Insert tab) | found at 1264,108 43x66 |",
+      "| N V | Video (Insert tab) | found at 1327,108 50x66 |",
+      "| N W | WordArt (Insert tab) | found at 1018,108 50x66 |",
+      "| N X | Text Box (Insert tab) | found at 927,108 38x66 |",
       "| R | the Review tab | found at 691,73 69x26 |",
       "| R A 1 | Check Accessibility (Review tab) | found at 240,108 69x66 |",
+      "| R A 1 A | Check Accessibility (Review tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| R A 1 R | Reading Order Pane (Review tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| R A 1 T | Alt Text (Review tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| R C | New Comment (Review tab) | found at 572,108 55x66 |",
       "| R D | Delete (Review tab) | found at 627,108 50x66 |",
+      "| R D A | Delete All Comments on Slide (Review tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| R D D | Delete (Review tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| R D P | Delete All Comments in Presentation (Review tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| R E | Thesaurus (Review tab) | found at 162,108 59x66 |",
       "| R L | Translate (Review tab) | found at 329,108 52x66 |",
       "| R N | Next (Review tab) | found at 727,108 38x66 |",
       "| R P | Show Comments (Review tab) | found at 780,108 60x66 |",
+      "| R P A | Show Advanced Markup (Review tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| R P C | Comments Pane (Review tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| R P M | Show Markup (Review tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| R S | Spelling (Review tab) | found at 116,108 46x66 |",
       "| R U | Language (Review tab) | found at 381,108 55x66 |",
       "| R V | Previous (Review tab) | found at 677,108 49x66 |",
@@ -108,12 +224,25 @@
       "| S B | Play from Start (Slide Show tab) | found at 118,108 53x66 |",
       "| S C | Play from Current Slide (Slide Show tab) | found at 171,108 72x66 |",
       "| S H | Hide Slide (Slide Show tab) | found at 526,108 38x66 |",
+      "| S L | Subtitle Settings (Slide Show tab) | found at 969,143 127x26 |",
+      "| S L A | Above Slide (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| S L B | Bottom (Overlaid) (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| S L T | Top (Overlaid) (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| S L W | Below Slide (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| S N | Record (Slide Show tab) | found at 632,108 50x66 |",
+      "| S N B | From Beginning (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| S N C | From Current Slide (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| S N L | Clear (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| S N L I | Clear Timings on All Slides (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| S N L N | Clear Narration on Current Slide (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| S N L R | Clear Narrations on All Slides (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
+      "| S N L T | Clear Timing on Current Slide (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| S P | Play Narrations (Slide Show tab) | found at 682,143 106x26 |",
       "| S S | Set Up Slide Show (Slide Show tab) | found at 464,108 61x66 |",
       "| S T | Rehearse Timings (Slide Show tab) | found at 579,108 53x66 |",
       "| S U | Use Timings (Slide Show tab) | found at 815,111 92x26 |",
       "| S W | Custom Show (Slide Show tab) | found at 314,108 50x66 |",
+      "| S W W | Custom Slide Show (Slide Show tab) | NOT FOUND (or not exactly one match) on the ribbon |",
       "| W | the View tab | found at 758,73 55x26 |",
       "| W D | Reading View (View tab) | found at 277,108 47x66 |",
       "| W F | Fit to Window (View tab) | found at 663,108 46x66 |",
@@ -131,1194 +260,1922 @@
       "| W S | Guides (View tab) | found at 493,145 66x22 |",
       "| W T | Notes Page (View tab) | found at 239,108 38x66 |",
       "",
-      "KeyTips: 123 of 123 badge positions found on the ribbon; the other 0 fall back to the floating panel.",
+      "KeyTips: 127 of 251 badge positions found on the ribbon; the other 124 fall back to the floating panel.",
       "",
-      "Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Animations 0.31 s, Design 0.19 s, Home 0.13 s, Draw 0.11 s, Transitions 0.17 s, Insert 0.15 s, Review 0.15 s, Slide Show 0.15 s, View 0.15 s."
+      "Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Animations 0.25 s, Design 0.15 s, Home 0.15 s, Draw 0.14 s, Transitions 0.15 s, Insert 0.15 s, Review 0.15 s, Slide Show 0.15 s, View 0.15 s."
     ],
-    "locators" : [
+    "locators": [
       "## Locators",
       "",
       "Every menu path and ribbon control named in `sequences.json`, looked up in Excel without pressing anything. An action is only ever sent to something that matches exactly once; with no match or several, nothing is pressed. (Options inside dialogs and items inside drop-downs are held to the same rule when the action runs.)",
       "",
-      "Locators: 114 of 114 menu paths and ribbon controls match exactly one thing in Excel."
+      "Locators: 211 of 211 menu paths and ribbon controls match exactly one thing in Excel."
     ],
-    "run" : [
-      "Last written by `Altitude --self-test --app powerpoint` on Nov 21, 2026 at 8:25 PM, PowerPoint 16.115.1. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
+    "run": [
+      "Last written by `AltPath --self-test --app powerpoint` on Nov 29, 2026 at 7:21 PM, PowerPoint 16.115.2. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
       "- Open workbooks before: missing value",
-      "- Scratch workbook created by the test: Presentation1",
+      "- Scratch workbook created by the test: Presentation3",
       "- Open workbooks after: missing value",
       "- The scratch workbook was closed without saving and the list of open workbooks is unchanged.",
       "- Hint panel and KeyTip overlay: OK: panel shown=true, overlay shown=true with 37 badges, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, a hint window became key or the app became active=false, flash hid itself=true"
     ]
   },
-  "records" : [
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "019563a49e960a79b2c82e9688ced48074e49e37ed0f637f359c0711ce3199c4",
-      "keys" : "A A A",
-      "result" : "not run",
-      "runner" : "2"
+  "records": [
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "019563a49e960a79b2c82e9688ced48074e49e37ed0f637f359c0711ce3199c4",
+      "keys": "A A A",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Animation Painter\" found exactly once on the Animations tab; not pressed",
-      "fingerprint" : "72b9d61f8a951a054c4764f9fad6ccdcaf519fa4039d7402a7f0d3b37999f8ab",
-      "keys" : "A A P",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Animation Painter\" found exactly once on the Animations tab; not pressed",
+      "fingerprint": "72b9d61f8a951a054c4764f9fad6ccdcaf519fa4039d7402a7f0d3b37999f8ab",
+      "keys": "A A P",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Animation Pane\" found exactly once on the Animations tab; not pressed",
-      "fingerprint" : "a842b8a1473ee14a9c7f8ba4e5cf28ea1a3da4ec681001dbf41045bb093d33f5",
-      "keys" : "A C",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Animation Pane\" found exactly once on the Animations tab; not pressed",
+      "fingerprint": "a842b8a1473ee14a9c7f8ba4e5cf28ea1a3da4ec681001dbf41045bb093d33f5",
+      "keys": "A C",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Duration:\" found exactly once on the Animations tab; not pressed",
-      "fingerprint" : "7e4e10b7a1a460bd07a3986aa1bab0ce7c09a5a6abd9f49dd4e130318d8119ca",
-      "keys" : "A D",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Duration:\" found exactly once on the Animations tab; not pressed",
+      "fingerprint": "7e4e10b7a1a460bd07a3986aa1bab0ce7c09a5a6abd9f49dd4e130318d8119ca",
+      "keys": "A D",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "add6c41d4654243f42f8d2590c4977e03e38158c18078d237921d56276b38cf4",
-      "keys" : "A E",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "add6c41d4654243f42f8d2590c4977e03e38158c18078d237921d56276b38cf4",
+      "keys": "A E",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "44ef6c00cc0b7eb9ada1d7f251239cce8a96b9f70e938e0a24e9af565767580d",
-      "keys" : "A L",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "44ef6c00cc0b7eb9ada1d7f251239cce8a96b9f70e938e0a24e9af565767580d",
+      "keys": "A L",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Effect Options\" found exactly once on the Animations tab; not pressed",
-      "fingerprint" : "4b863c0a4be99345477f9b84652600e0be9c6a81e18b18896634802a82795d59",
-      "keys" : "A M",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Effect Options\" found exactly once on the Animations tab; not pressed",
+      "fingerprint": "4b863c0a4be99345477f9b84652600e0be9c6a81e18b18896634802a82795d59",
+      "keys": "A M",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Preview\" found exactly once on the Animations tab; not pressed",
-      "fingerprint" : "9062e679edfa7363964df716cfdd4a3105223b53e51c29f162f1bf187a655329",
-      "keys" : "A P",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "4f9da3cd1d9501c8d10b88a3b6787e17f5dffa970f93f197cd39f3ecf360dd98",
+      "keys": "A P A",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon (the Mac tab has two unnamed 'show more items' buttons that cannot be told apart)",
-      "fingerprint" : "c4ff975fd9de63af90507f28d7370994b30fc788c3faffb4f2bad5fd3ae875f4",
-      "keys" : "A S",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "7b7fa42186af23c2a720e9991c68fc9ff4e7cf45588de66f14183ffcf92bf0e1",
+      "keys": "A P P",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Start:\" found exactly once on the Animations tab; not pressed",
-      "fingerprint" : "05662290cc9c9f15947d18880be46894844a2092c26ffd367a564d7b88c0252f",
-      "keys" : "A T",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon (the Mac tab has two unnamed 'show more items' buttons that cannot be told apart)",
+      "fingerprint": "c4ff975fd9de63af90507f28d7370994b30fc788c3faffb4f2bad5fd3ae875f4",
+      "keys": "A S",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "032a998e1235798da0953a6a589ed4f4fc7ee9ddbf2c61679126412699f46a5a",
-      "keys" : "G B B",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "fc3e5ec5e70ab2b1924ae55db3a81ffb1ff216012fce62db8243acd3efd30810",
+      "keys": "A T A",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Design Suggestions\" found exactly once on the Design tab; not pressed",
-      "fingerprint" : "a1633f4d387935ffff243c79dfe469796767e3d4abd5d9cf45a429f2d9247731",
-      "keys" : "G D",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "4c00b874e92b441dd001ed4d95f6306ff415b6deea9cd6113892cc7f8c5ce470",
+      "keys": "A T C",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"show more items\" found exactly once on the Design tab; not pressed",
-      "fingerprint" : "eedab5eb45eb96ec70df3b5ba0f0ff8b7f3ed475b1c66bdd36f9de865e083ec1",
-      "keys" : "G H",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "7f3ed04c93c4baffbe5faa925e7b7f87e4538338fb8851b7c2889b2507062491",
+      "keys": "A T W",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Slide Size\" found exactly once on the Design tab; not pressed",
-      "fingerprint" : "8c56a367f8cab169c79b757b315893e256570bb31448c11a86926d61324763c1",
-      "keys" : "G S",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this sequence",
+      "fingerprint": "636678af51cc0079b87ec5a7d9432f495ef300cd55ea12463aa664659e3bf38b",
+      "keys": "G B B",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Variants\" found exactly once on the Design tab; not pressed",
-      "fingerprint" : "0dd295bd772bf0c6ebccdf287958d8449bcdd7eea2185983b844d1a56936d43a",
-      "keys" : "G V",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Design Suggestions\" found exactly once on the Design tab; not pressed",
+      "fingerprint": "a1633f4d387935ffff243c79dfe469796767e3d4abd5d9cf45a429f2d9247731",
+      "keys": "G D",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "procedure 2, 1 check d8e5730b0b1a77c2",
-      "detail" : "read back \"true\" (before: \"false\"); \"Undo Bold\" put the sheet back",
-      "fingerprint" : "6534d7ef4861e07a63e2409f89faa34472cb40b0088b47f26b9357fd3e26e9de",
-      "keys" : "H 1",
-      "result" : "pass",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"show more items\" found exactly once on the Design tab; not pressed",
+      "fingerprint": "eedab5eb45eb96ec70df3b5ba0f0ff8b7f3ed475b1c66bdd36f9de865e083ec1",
+      "keys": "G H",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Italic\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "39473e4865c54314a0c802ab8de63c29e9fc5727d568cb181cc7f5bb883c255c",
-      "keys" : "H 2",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 137c982c2c26d69f",
+      "detail": "\"Page Setup\" opened",
+      "fingerprint": "55d589989441d5a94db0507ba639c725b88966df7e74ea9a8c26ee10759b35a9",
+      "keys": "G S C",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Underline\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "65de73630bf6ce33508c6b16853e1487baddbced256ca4e669d2634ccebc0c11",
-      "keys" : "H 3",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "8ab2b5ff135c5a4c9319ce76dabcd00bcde1bb4d71824bf677f9e5ffa747893a",
+      "keys": "G V B B",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Strikethrough\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "3accd45b053c69670a846c2f9c8d28b60f9b04453e57cc38fe06e062af890256",
-      "keys" : "H 4",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check df14a012b70eb7f0",
+      "detail": "read back \"true\" (before: \"false\"); \"Undo Reset Slide Background\" put the sheet back",
+      "fingerprint": "09d7304fae20d2946d7dbc9749c63598dd45bf44263d0a045e3a733f4907869a",
+      "keys": "G V B R",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "9ee0b253184dea3eeacdc140240f49d8ec7643b179b5e8d2881cf9cd445d1073",
-      "keys" : "H 5",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check 45225f029ed3b932",
+      "detail": "\"Create Theme Colors\" opened",
+      "fingerprint": "b38349230478f1e0e7546a732ce39929d976f953ce0514232bfd2a1d84d772aa",
+      "keys": "G V C C",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Character Spacing\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "87bec719e5731c9e9067983560e7b07cae05426a2839507829a23b45a302d5db",
-      "keys" : "H 6",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "1d43c8f5fc9b4ad964229b6c1b1e8f54278d1a8dd9a7541efda1cb72fb245b8e",
+      "keys": "G V C R",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Change Case\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "84a6d4a80b0401c4bf8c5aa99c68bb59bda4555cb6eb656a6b69d2c050afa511",
-      "keys" : "H 7",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 514f8bfcc9b764e3",
+      "detail": "First try: Nothing opened (expected popup \"Customize Fonts...\"). Open now: nothing. Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "e39feb218eb744e18043507df0cb39f229dcf07288413665b820ead8aa1e4847",
+      "keys": "G V F",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Center\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "05d42a7334a91bf2a0d783a6f877fdd25d596ae758a7d11ba68cf1d2bb16144f",
-      "keys" : "H A C",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check d8e5730b0b1a77c2",
+      "detail": "read back \"true\" (before: \"false\"); \"Undo Bold\" put the sheet back",
+      "fingerprint": "6534d7ef4861e07a63e2409f89faa34472cb40b0088b47f26b9357fd3e26e9de",
+      "keys": "H 1",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Text Direction\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "9c41f802a8f28dfe82b58fd3c5ee07ceba127ee90d2e4a49adf4ea8506bb47dc",
-      "keys" : "H A D",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Italic\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "39473e4865c54314a0c802ab8de63c29e9fc5727d568cb181cc7f5bb883c255c",
+      "keys": "H 2",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Demote\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "9f134996ef9a35a64cded1c6e7d1f6bedf0111ce3c561fdc1823360514f0f1d7",
-      "keys" : "H A I",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Underline\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "65de73630bf6ce33508c6b16853e1487baddbced256ca4e669d2634ccebc0c11",
+      "keys": "H 3",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Justify\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "46f802edcad5fb8e0403e8084f4ba7c9e5d113940e3b61d0d511774537757d2e",
-      "keys" : "H A J",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Strikethrough\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "3accd45b053c69670a846c2f9c8d28b60f9b04453e57cc38fe06e062af890256",
+      "keys": "H 4",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Align Left\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "e1c6077bc9ce844052c915e9bf120869cef08a47becd433e29da4edb4a6ea22c",
-      "keys" : "H A L",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "9ee0b253184dea3eeacdc140240f49d8ec7643b179b5e8d2881cf9cd445d1073",
+      "keys": "H 5",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Columns\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "cf063cdb85795924d0f985043c37c2c400e4c9a10b793a26b04e7ac7fbe99196",
-      "keys" : "H A M",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 1c6b4f9db6133639",
+      "detail": "read back \"3.0\" (before: \"0.0\"); \"Undo Character Spacing\" put the sheet back",
+      "fingerprint": "027fd28186230010af1a1d8ce1ffaa6df820f17ae2635d052cbccf11d84507c9",
+      "keys": "H 6 L",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Promote\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "09eb81f10aa94526050535076a2458ca6e6aa6b54eda784647882fcd73d8aed1",
-      "keys" : "H A O",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 2fa1a49c5e0175d4",
+      "detail": "\"Font\" opened",
+      "fingerprint": "055f0bad7fa0172b81638ca47ac64587a47134630d69bd606cc542eb6aa504e5",
+      "keys": "H 6 M",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Align Right\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "53b0b0513c44c3f8edaaf11f4afa911fcedf8cbcd82bfc430622aea51da5fed7",
-      "keys" : "H A R",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check efac143f94acb936",
+      "detail": "read back \"0.0\" (before: \"3.0\"); \"Undo Character Spacing\" put the sheet back",
+      "fingerprint": "5782e0bfe5b306497d2174284d547c6a53cb63eb29d5964962705dd9383e7583",
+      "keys": "H 6 N",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Align Text\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "744a257557ca20a2c8163bc8d58c5dab8610b15fdf5a2e696297c815c7227c5a",
-      "keys" : "H A T",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 5701b74285128fd0",
+      "detail": "read back \"6.0\" (before: \"0.0\"); \"Undo Character Spacing\" put the sheet back",
+      "fingerprint": "5f584f9d62848ddcd288a23e6799eae5b7571e1776c7c139002cbd2f43d003d6",
+      "keys": "H 6 O",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Copy\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "b4ea83e4e0d073ac69e1c138033520c04985b02804430e874e80386fcc555363",
-      "keys" : "H C",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 3b3f70183ea71b83",
+      "detail": "read back \"-1.5\" (before: \"0.0\"); \"Undo Character Spacing\" put the sheet back",
+      "fingerprint": "482bed0cf866c3dc9105426cfd81282626069e532bcb7c163fecd7fa052ff386",
+      "keys": "H 6 T",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Clear Formatting\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "b3ee3fd7d5a947c97ce1226eeb9de64477cc5e166d76c0aeeaeba5846def6b82",
-      "keys" : "H E",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 90f01b98c475546e",
+      "detail": "read back \"-3.0\" (before: \"0.0\"); \"Undo Character Spacing\" put the sheet back",
+      "fingerprint": "d819470e8925ffe79b89883f4c9242dd582f6e1719a117c13a475f96f54d780f",
+      "keys": "H 6 V",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Font Color\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "59f7d12f8afb6e0a3b2e5f805a13d17591e85eeee0a45a9328638bad6ed20b4f",
-      "keys" : "H F C",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 1ebd13245c4cd651",
+      "detail": "read back \"Body Line One\" (before: \"body line one\"); \"Undo Change Case\" put the sheet back",
+      "fingerprint": "daa323dbf1a26bb470798858428b7e332a4e31e6beb56eee37e265cf3413630e",
+      "keys": "H 7 C",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "2dfd2e2e5dfab889aa049850b4ccc01512fe710649da516a096d10aafe76303e",
-      "keys" : "H F D",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check abb75429f432add5",
+      "detail": "read back \"body line one\" (before: \"Body Line One\"); \"Undo Change Case\" put the sheet back",
+      "fingerprint": "a50004cc0771547e2bea250c568d5d0fb920db02070aa949573f54783c533a03",
+      "keys": "H 7 L",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Font:\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "25d2341306b1c9d8f3c5062be037a05f0d2d60993327378edd30bf08dee54714",
-      "keys" : "H F F",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check a187e04c7608d061",
+      "detail": "read back \"Body line one\" (before: \"body line one\"); \"Undo Change Case\" put the sheet back",
+      "fingerprint": "810f1be839c484f0600bd32793b3789d3f7b3102512a29a99ff0e91bbd3aa844",
+      "keys": "H 7 S",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Increase Font Size\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "b1ec4a890bd827950360b30fedf45f5039c240a77326829df6af3aab8d8f0bf6",
-      "keys" : "H F G",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check b5f2d1fc646d55b2",
+      "detail": "read back \"bODY LINE ONE\" (before: \"Body line one\"); \"Undo Change Case\" put the sheet back",
+      "fingerprint": "5447eaa3eca51d284c9565c4671c10a1621600a305fa53603d7178a9135ffed7",
+      "keys": "H 7 T",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Decrease Font Size\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "e5d3c2a2713c9a9d8c7db0cdd205156f898f72d43decb39138f6e90b7c54e845",
-      "keys" : "H F K",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 2f1ad96f7edda2ff",
+      "detail": "read back \"BODY LINE ONE\" (before: \"Body line one\"); \"Undo Change Case\" put the sheet back",
+      "fingerprint": "b87297be5cc65143daa20bfe863b8bc12b23d82890df924073af9412e83d01ce",
+      "keys": "H 7 U",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "bd68792a5824792b7fdad97a23060788dbce9b8b0c1d941cadc2b816767a617d",
-      "keys" : "H F N",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "\"Center\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "05d42a7334a91bf2a0d783a6f877fdd25d596ae758a7d11ba68cf1d2bb16144f",
+      "keys": "H A C",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "69da80bb45a028250417622d3c4993fa9b3809483e021717cd79368a095ae3bb",
-      "keys" : "H F O",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check 716c1ce44f8b4c0e",
+      "detail": "read back \"horizontal\" (before: \"upward\"); \"Undo Text Direction\" put the sheet back",
+      "fingerprint": "e87a7f5927707d06bcf283e770c874314d317d48f0d7b9b1ab7c374995891b04",
+      "keys": "H A D H",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Format\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "eae4d51c5e66b8a0e921d65e2d9bee7bc035597ef4148ead164224b85bd91bfb",
-      "keys" : "H F P",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "860787775c405691dec2e26c89c6c905fb8063896c967d3f59daf03633702eb7",
+      "keys": "H A D M",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Font Size:\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "e5a74a52ee9165160172ec59964abaa6e4bde978c6e3bf72045f78cae0e0cc0d",
-      "keys" : "H F S",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check c86ccb44b866219d",
+      "detail": "read back \"upward\" (before: \"horizontal\"); \"Undo Text Direction\" put the sheet back",
+      "fingerprint": "1e1b0501a4e56c6e2c2cce644bc6d0a98f3c27596874650c2e32df2bdb080f73",
+      "keys": "H A D O",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Arrange\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "57c1bf2e80db571cd46f102fb204efc0d7a6be4466f78df11d934337ae4803df",
-      "keys" : "H G",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 26dd39f834641713",
+      "detail": "read back \"downward\" (before: \"horizontal\"); \"Undo Text Direction\" put the sheet back",
+      "fingerprint": "ad52ef007edc80cc21a9b1cfd0cfbb8b3ad06c0b18a856faf56834abc63cf7f3",
+      "keys": "H A D R",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"New Slide\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "90c8833f4d8dd1cb1bad9353d3a18249d2d779f0984169ac89ffa40017f51739",
-      "keys" : "H I",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 590997c3408d8e23",
+      "detail": "First try: Read back \"horizontal rotated east asian\", expected \"vertical\" (before the action: \"horizontal\"). Second try: Read back \"horizontal rotated east asian\", expected \"vertical\" (before the action: \"horizontal\")",
+      "fingerprint": "c1264beb4c404ab6e6b08ad88ed4f64d11a6f42ca9dc6c9862bd77b119bfde1a",
+      "keys": "H A D S",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Line Spacing\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "28992beff6bb51e5a5936eff2887ef3ae2735a1a4642aef576b4c3c542346851",
-      "keys" : "H K",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Demote\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "9f134996ef9a35a64cded1c6e7d1f6bedf0111ce3c561fdc1823360514f0f1d7",
+      "keys": "H A I",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Layout\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "ab92758605906a193bcb1b0f33455cef053c1d93712b01ad61b6427cf3adabd9",
-      "keys" : "H L",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Justify\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "46f802edcad5fb8e0403e8084f4ba7c9e5d113940e3b61d0d511774537757d2e",
+      "keys": "H A J",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Convert to SmartArt\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "170acfea7ebf886ae7372d884106a3f1906bc3b2421b7255c2d5d41fc47ee3e0",
-      "keys" : "H M",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Align Left\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "e1c6077bc9ce844052c915e9bf120869cef08a47becd433e29da4edb4a6ea22c",
+      "keys": "H A L",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Numbering\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "e8c9a99f81a25a847b3b64c6fb65bb691fc921db8ec96f589b58ca429453b8d7",
-      "keys" : "H N",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 52d83363df3e2825",
+      "detail": "read back \"3\" (before: \"1\"); \"Undo Columns\" put the sheet back",
+      "fingerprint": "5664f4fd51a96c09165bfed4a91417e26007cd07a18eaf7212356e482e2328b1",
+      "keys": "H A M H",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Reset\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "380d518d36de6a3dc5253fbea76f8ab31c95176de007b6bce79c64090caa42b3",
-      "keys" : "H R",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check e37aee28039f5e1f",
+      "detail": "\"Columns\" opened",
+      "fingerprint": "51af267046ba28edfc42738d6e08640d08abb8dce770d6aabeb75e0cca21835d",
+      "keys": "H A M M",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "048e543d93cb8029aaba9b524bf11490399e58a7ac9d88cfb50eeb7703bac79e",
-      "keys" : "H S E",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check e98c004437e4333c",
+      "detail": "read back \"1\" (before: \"2\"); \"Undo Columns\" put the sheet back",
+      "fingerprint": "1951b920adef0738d26e22edf41665f92789753ae2bd3e4112c385e6237a4118",
+      "keys": "H A M O",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Shape Fill\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "d6739aed00cfc8ee9fc71289e6d88492a95c1e290bcbfa917271306b8f420e38",
-      "keys" : "H S F",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 0f6aa0e277b964c5",
+      "detail": "read back \"2\" (before: \"1\"); \"Undo Columns\" put the sheet back",
+      "fingerprint": "8bdc4e9eab00736e7b86278d973824af1740b6231e19f4c94021d6b7fde455fc",
+      "keys": "H A M T",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Shapes\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "3b69059400a5bedefa48cec25a27bd3452dcba2aaac5258d523b776b7ab4c367",
-      "keys" : "H S H",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Promote\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "09eb81f10aa94526050535076a2458ca6e6aa6b54eda784647882fcd73d8aed1",
+      "keys": "H A O",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "84c897039325e0f621f44df2308f48a5884346f6948189edaf31ca002ac0ec15",
-      "keys" : "H S L",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "\"Align Right\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "53b0b0513c44c3f8edaaf11f4afa911fcedf8cbcd82bfc430622aea51da5fed7",
+      "keys": "H A R",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Shape Outline\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "729ce24ae30780582a5602763a3aae500849c7f368f67513b4502df5a9d30cf6",
-      "keys" : "H S O",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check b39d46980f1b9176",
+      "detail": "read back \"anchor bottom\" (before: \"anchor top\"); \"Undo Align\" put the sheet back",
+      "fingerprint": "f8c07ec02174cb0c2781324ed39f62d2a0eb3f1fdbf60f72207a01157c3fa6e5",
+      "keys": "H A T B",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Section\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "4b859cccbb152df978ac039b972943080ec385e68cbf35b73c9873d98d02f94a",
-      "keys" : "H T",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 11b8ffa995ca033f",
+      "detail": "read back \"anchor middle\" (before: \"anchor top\"); \"Undo Align\" put the sheet back",
+      "fingerprint": "c9906f471c4d42723b5fe7f1dfb747e66b2cfade6c4bae57f3b9a70d386c398d",
+      "keys": "H A T M",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Bullets\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "a9769cb3d440aceee0996c260d0b9f589e3a90c56d7a4cc9b972690c089ea425",
-      "keys" : "H U",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "f1a2cad3df182aba2e1b6aa5e2c29a51d18f9efda7919d8dce935fc8463e4437",
+      "keys": "H A T O",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Paste\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "d1ee5330a761ac9c986aa125b076fbdf5c7004c7f55b9598391220de90a03545",
-      "keys" : "H V",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check a21839b05d2efeef",
+      "detail": "read back \"anchor top\" (before: \"anchor bottom\"); \"Undo Align\" put the sheet back",
+      "fingerprint": "5017fca7055faf76439eaa0da9d61ecbae9943cfaeae943fad4c10c925c65c30",
+      "keys": "H A T T",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Cut\" found exactly once on the Home tab; not pressed",
-      "fingerprint" : "c4ab72a22dabbb61d138a7cee984d86a59fb6fa1f54a5908115dcc98482d9265",
-      "keys" : "H X",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 04d062d90d5bbf22",
+      "detail": "read back \"Body line one\" (before: \"nothing copied yet\"); no undo: copying is not an edit: PowerPoint puts nothing on its undo list (nor does it on Windows) (the Edit menu shows \"Undo Typing\")",
+      "fingerprint": "6a887e8936ca5b9ffa02793aa11a9b551f6c40a09e709b0747e48065fb4b8d26",
+      "keys": "H C C",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Add\" found exactly once on the Draw tab; not pressed",
-      "fingerprint" : "8539a24eaa2302cd2c9488c89879e38056cf33d67bfa3931f4dd5fdc89455e03",
-      "keys" : "J I A",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check dd164cf75e6a4992",
+      "detail": "First try: The action reported: \"Duplicate\" in the \"Copy\" drop-down is greyed out right now. Second try: The action reported: \"Duplicate\" in the \"Copy\" drop-down is greyed out right now",
+      "fingerprint": "172f8b426f8a27959d24292bd948c9319222be209df250a4ed48b93889666f7f",
+      "keys": "H C I",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "d2a7f7daead490902d4ee827cbabb8d8aeee4e578f83060aeb9cd27e7b0c6ac7",
-      "keys" : "J I D",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "\"Clear Formatting\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "b3ee3fd7d5a947c97ce1226eeb9de64477cc5e166d76c0aeeaeba5846def6b82",
+      "keys": "H E",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Eraser\" found exactly once on the Draw tab; not pressed",
-      "fingerprint" : "5734bb884956a7b66bb4ed6b59b4c95427a0629bdf844bc9c312d49cbb7d796a",
-      "keys" : "J I E",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check d6cd50b3e942c9c6",
+      "detail": "\"Colors\" opened",
+      "fingerprint": "d86dff26762ef6c06c19c9bbde408fed9f41e0c559112b004d1edbfaffb70dfa",
+      "keys": "H F C M",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Lasso Select\" found exactly once on the Draw tab; not pressed",
-      "fingerprint" : "98be0ce566acb9bab70757a7e4cf2ca4d575bc9ed58d493380cda8c962dad3c0",
-      "keys" : "J I L",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check c7cddee88c3df173",
+      "detail": "\"Find\" opened",
+      "fingerprint": "07de871b44912516c355b32908c17b23bfdc3b87c163b0c5e1e781809755d15a",
+      "keys": "H F D",
+      "result": "dialog verified",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "924dec8b9a4d535db5425cafa30da4c283a513369943e93ac12932b4b7977d66",
-      "keys" : "J I R",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "\"Font:\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "25d2341306b1c9d8f3c5062be037a05f0d2d60993327378edd30bf08dee54714",
+      "keys": "H F F",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Draw with\nTrackpad\" found exactly once on the Draw tab; not pressed",
-      "fingerprint" : "85903549e1ce6c0e0c9fe356af6bde98490a30813fd853717fba8c3930ccfa5e",
-      "keys" : "J I T",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Increase Font Size\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "b1ec4a890bd827950360b30fedf45f5039c240a77326829df6af3aab8d8f0bf6",
+      "keys": "H F G",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Duration:\" found exactly once on the Transitions tab; not pressed",
-      "fingerprint" : "8d9a5ac7ca9acc75c84bb959a984afb415e650dbf94ea8efb6075c545465da2f",
-      "keys" : "K E",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Decrease Font Size\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "e5d3c2a2713c9a9d8c7db0cdd205156f898f72d43decb39138f6e90b7c54e845",
+      "keys": "H F K",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"After:\" found exactly once on the Transitions tab; not pressed",
-      "fingerprint" : "e66908bffee3874e4a8f3a9e1fdd93fff7275449385ae17fccae553ba9ae7885",
-      "keys" : "K F",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check c75a6e1ce3c4ada7",
+      "detail": "\"Font\" opened",
+      "fingerprint": "b9e3caafd840653245c9c7ade66b8872e2cb4fa5c697bd1953cebb876cba69f1",
+      "keys": "H F N",
+      "result": "dialog verified",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Automatically\" found exactly once on the Transitions tab; not pressed",
-      "fingerprint" : "0d3d08d81f8357f123d75fb77a49126abccc1fb37fa09dd4c1e5b90869caaf50",
-      "keys" : "K I",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "69da80bb45a028250417622d3c4993fa9b3809483e021717cd79368a095ae3bb",
+      "keys": "H F O",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Apply To All\" found exactly once on the Transitions tab; not pressed",
-      "fingerprint" : "58987bae3f1b58a4285c986bae51d5478301655798f05e7ffe613bb03ae8e19a",
-      "keys" : "K L",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Format\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "eae4d51c5e66b8a0e921d65e2d9bee7bc035597ef4148ead164224b85bd91bfb",
+      "keys": "H F P",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"On Mouse Click\" found exactly once on the Transitions tab; not pressed",
-      "fingerprint" : "2b4598eb1a2403f5048c6668407d8126e4a43c16dff6430a88de4100f13fc9e9",
-      "keys" : "K M",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Font Size:\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "e5a74a52ee9165160172ec59964abaa6e4bde978c6e3bf72045f78cae0e0cc0d",
+      "keys": "H F S",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Effect Options\" found exactly once on the Transitions tab; not pressed",
-      "fingerprint" : "b1ccd6e70dc3781e77a5c3ea5f3e42dbd6d60539064cb195a6781468cdebaae1",
-      "keys" : "K O",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "a527941f9f1c42901e09d4ab0bfcb389f4dcb6d01b1ef4605d0dc97892f526aa",
+      "keys": "H G A A",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Preview\" found exactly once on the Transitions tab; not pressed",
-      "fingerprint" : "4f316c7e52783f22b926a23049a9616adb1ee857c9f8b55a104459161ba1e054",
-      "keys" : "K P",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check d6f4c7919f35b759",
+      "detail": "read back \"0\" (before: \"-177\"); \"Undo Align Object\" put the sheet back",
+      "fingerprint": "5958d0b3640a129a6e41cfa88a00fe823a7ae7e33aa2501abc050cab77c45628",
+      "keys": "H G A B",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"show more items\" found exactly once on the Transitions tab; not pressed",
-      "fingerprint" : "6f5241430f5a2b186c13ed5744f2fb6547e82d1bcc3fc6809dd0883c6b4ba073",
-      "keys" : "K T",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 417626b2eeb1def3",
+      "detail": "read back \"0\" (before: \"-46\"); \"Undo Align Object\" put the sheet back",
+      "fingerprint": "05b5da55d8f0578a3ba022d863e44e3339af5d252268e1fc8956670c1fe9fc97",
+      "keys": "H G A C",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Sound:\" found exactly once on the Transitions tab; not pressed",
-      "fingerprint" : "ad33d1f659d9c647778e1e40259e827423172698f27e7fe0a67687925048c03f",
-      "keys" : "K U",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 5abd752a0a4fcfb7",
+      "detail": "read back \"0\" (before: \"-46\"); \"Undo Distribute Object\" put the sheet back",
+      "fingerprint": "ac1385003247a80ec6b4e1882ccb1fc8f6814fab92205d02043ac4ce5ce3b1de",
+      "keys": "H G A H",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "f1ac694c726f59bd9ba8ed76576961e8c7b760519b6c1719182a6a30e6173432",
-      "keys" : "N A",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check d74a0341c693c860",
+      "detail": "First try: Setting up the test sheet failed: 584:623: execution error: Microsoft PowerPoint got an error: Can’t make left position of shape 2 of slide 34 of presentation \"Presentation3\" into type real. (-1700). Second try: Setting up the test sheet failed: 584:623: execution error: Microsoft PowerPoint got an error: Can’t make left position of shape 2 of slide 35 of presentation \"Presentation3\" into type real. (-1700)",
+      "fingerprint": "1e498a6e862b874bf46c121c7843609910588adff18cf8828c4026ffedc56d51",
+      "keys": "H G A L",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Chart\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "d8046234dd26acf648be3ac57dc90593b6d1b07278e57d06d9cf58ae30e1ed56",
-      "keys" : "N C",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check aab930c66ed9e231",
+      "detail": "read back \"0\" (before: \"-79\"); \"Undo Align Object\" put the sheet back",
+      "fingerprint": "27af58ce1ee87ac00d8dfca6d9eb3cbfb320ee287aed8d9d8377e5993c58dd7d",
+      "keys": "H G A M",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Date & Time\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "4d0de7e29762e6cfe9a20839769ba601ac2cd310d9d862795cf26b1386aaf87e",
-      "keys" : "N D",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "9f92f9a6589aadb63bf6e91ff008f5d9848ec166ed1b06508776f977092b34d2",
+      "keys": "H G A O",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Equation\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "2ae7ca9cc7b295b07d08f8aaa3eb47e9359cf28ee1a32d32cdee03785c1fe185",
-      "keys" : "N E",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 029d8d0b8aef9648",
+      "detail": "read back \"0\" (before: \"-112\"); \"Undo Align Object\" put the sheet back",
+      "fingerprint": "2f98aa133d8bd15e3c76c8d5e72a737d4ad70522001c2da097b0557a4d8b0738",
+      "keys": "H G A R",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Header & Footer\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "b9b7906d90087cae548041571d407dcb1c4b4e2b75a9d7ed1fa2e0316b3c1316",
-      "keys" : "N H",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check e5db7667c59bb757",
+      "detail": "First try: Setting up the test sheet failed: 584:613: execution error: Microsoft PowerPoint got an error: Can’t make top of shape 2 of slide 38 of presentation \"Presentation3\" into type real. (-1700). Second try: Setting up the test sheet failed: 584:613: execution error: Microsoft PowerPoint got an error: Can’t make top of shape 2 of slide 39 of presentation \"Presentation3\" into type real. (-1700)",
+      "fingerprint": "7944148552c9cf137413f6c8a1dbfb55021c04fc16d171c44022f7ce2c041378",
+      "keys": "H G A T",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Link\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "cea43a9c7f7860cba21971ed324086db1fd89af45a5f5471c26b6d1c166eccee",
-      "keys" : "N I",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check cca5ebb0054f01d1",
+      "detail": "read back \"0\" (before: \"-79\"); \"Undo Distribute Object\" put the sheet back",
+      "fingerprint": "aa91afd4b326271a5d5846a514e3fda83fc8e52f5399e52aeb1b5d4881b6a4f1",
+      "keys": "H G A V",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Object\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "f35980cec3ecc700d1123dee3acdabe3cf290d4044e0740192c5474aae2e6e45",
-      "keys" : "N J",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 759d996e7a59a765",
+      "detail": "read back \"1\" (before: \"2\"); \"Undo Send Backward\" put the sheet back",
+      "fingerprint": "9d727f020d4ea74c938556fc268a73ed3dd3859e451152e1fdf024feef7fbf0a",
+      "keys": "H G B",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Action\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "939afd6cdb3ed67229af26d4a8198d64ba1ec62d11c31c944cf438d1301aef67",
-      "keys" : "N K",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "769a4ad49f1f4f5dcd320364d830ab3faf9bb211609550c08dd6f72a1c9ff7c4",
+      "keys": "H G E",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Comment\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "38f97c85b4735d654b725898efe16708f63b18fe86450767cad04f36fb92135e",
-      "keys" : "N L",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 97bced358076c20c",
+      "detail": "read back \"3\" (before: \"2\"); \"Undo Bring Forward\" put the sheet back",
+      "fingerprint": "41b2f63f9a285030a8b16f57971e6e418e8ba9a1363fd91b822a9c2b2f917766",
+      "keys": "H G F",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"SmartArt\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "8f1ec7481b47d0db3bb33ccf215a9fc1b1866fbd3a72ef6b8d10f76f5a4d7c80",
-      "keys" : "N M",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "1dac93570f1abe74a1e9a380c8c014a69b12421641b460d7fc5186f54cb64762",
+      "keys": "H G G",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Audio\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "f4fb2c44d453013c7a20da514ba3c85a03db8b600b98e45beedf67847f524caa",
-      "keys" : "N O",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 4429956e7e969068",
+      "detail": "read back \"1\" (before: \"2\"); \"Undo Send to Back\" put the sheet back",
+      "fingerprint": "2c3a40b4eea8b8e32640cd36ec498678057b4097fa7a269d0dd52204d061e0ba",
+      "keys": "H G K",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Pictures\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "1f903bd5e994aa0e1d02d28892971a98a6ce13872afd154eda801a05a1d0551a",
-      "keys" : "N P",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check a33e347b35d7b4a4",
+      "detail": "read back \"true\" (before: \"false\"); \"Undo Flip Object\" put the sheet back",
+      "fingerprint": "5e84a41d9487ac2b139ba4564246522170fe10a5f68e1791521be487caf7841b",
+      "keys": "H G O H",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "d89da91a111b18910d91eb9f7010a21775064583013683661659af60908daa96",
-      "keys" : "N R",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check ad7cdbd45c412f38",
+      "detail": "read back \"270.0\" (before: \"0.0\"); \"Undo Rotate Object\" put the sheet back",
+      "fingerprint": "468636fb4306970d1a0eec3688f9668b56f87453441cdcbea73f71afc52bf6b5",
+      "keys": "H G O L",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"3D Models\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "05d4adb56ab56ce8872903bf2fcad6ea6271d5981a48035b674571712fe7784b",
-      "keys" : "N S 3",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "cc1500c7a2030f7a4da718f620fae04e676619a21fa629e41ac63ed2b85246e1",
+      "keys": "H G O M",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Screenshot\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "fb09d5b54e5a673273f9f1a7e40cbc6b87d23bb9c845cded70943b1814f857b5",
-      "keys" : "N S C",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 6b55b35c71b4cc84",
+      "detail": "read back \"90.0\" (before: \"0.0\"); \"Undo Rotate Object\" put the sheet back",
+      "fingerprint": "ace1a19dc19337fc2e8126e36d28e5d5e4638ef04ff31f2dbf2f401ecea79796",
+      "keys": "H G O R",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Shapes\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "500f860852b7dde7401e26a8ed7e0f99457b3739891d4efd9163c66183caec07",
-      "keys" : "N S H",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 0b688e9bd45332b2",
+      "detail": "read back \"true\" (before: \"false\"); \"Undo Flip Object\" put the sheet back",
+      "fingerprint": "3e9d66ea943570a8b2fb30edc0c8f57f460d1bcc3e1f5c60040b860eb4be6722",
+      "keys": "H G O V",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Slide Number\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "bb2f4063e73dae897075c1be0c188c4882c685e3065b1b067126f33e3865b951",
-      "keys" : "N S N",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "d7fe8bbe8bf873a9e4199ba464b162fe6468828ecea1aa1f2510c254450f7898",
+      "keys": "H G P",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Table\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "03e1688034af9d6dd229dc1ac1df8e5f1b914266abef3b284005febb2b1778fb",
-      "keys" : "N T",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 6127a10e7b26fa17",
+      "detail": "read back \"3\" (before: \"2\"); \"Undo Bring to Front\" put the sheet back",
+      "fingerprint": "078d7066fbcbe14baa685fad62738c48d92dfa46f9f6428995dc146dae2c9582",
+      "keys": "H G R",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Symbol\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "5bfb6d6eb824373a0050d0922aa71ae7f82fb38d1cc9d76f08652091e4b14d99",
-      "keys" : "N U",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "a1100a51d0acfe0f2ca13a6f52d740a0e0da86ea037df72d96676865468190cb",
+      "keys": "H G U",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Video\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "de63923fe77ce447fb405642e99dc245f9f447f9691fd3fd2bdc61e3c17767c0",
-      "keys" : "N V",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 6bfc2907cf53fa79",
+      "detail": "read back \"Duplicate me\" (before: \"Altitude title\"); \"Undo Duplicate Slide\" put the sheet back",
+      "fingerprint": "acf06489aee58c4b0d18eb153c76324ecac01204d794c9a32bb9ebe7ad53fbd3",
+      "keys": "H I D",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"WordArt\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "58854557fa4136146fdccee06c96ba85572cc59d2162f745d42934f9f60f43d3",
-      "keys" : "N W",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 186ff2f1720b1d0c",
+      "detail": "First try: A dialog opened but not the expected one (\"Choose a File\"): AXSheet \"\" showing: open, List, Where:, Choose a File, Cancel, Insert, sidebar, back, forward, search, list view, Recents, clock, Shared, Shared Folder, Favorites, Applications, Downloads, Arrow Down Circle, Desktop, Documents, document, Locations, iCloud Drive, iCloud, OneDrive, markveltre, home, Tags, Red. Second try: A dialog opened but not the expected one (\"Choose a File\"): AXSheet \"\" showing: open, List, Where:, Choose a File, Cancel, Insert, sidebar, back, forward, search, list view, Recents, clock, Shared, Shared Folder, Favorites, Applications, Downloads, Arrow Down Circle, Desktop, Documents, document, Locations, iCloud Drive, iCloud, OneDrive, markveltre, home, Tags, Red",
+      "fingerprint": "851ce3d5ef8981b97392fb6749c04d31b08505018a92b9e775db1e231c50051e",
+      "keys": "H I L",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Text Box\" found exactly once on the Insert tab; not pressed",
-      "fingerprint" : "985835567b5b8344eb7f09e49a3118e3b9dc73b2da175cf064b12091267947c3",
-      "keys" : "N X",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "52b8c8870ed00f8e64659024026046e10d9fcfcbcb13954332671b945602a11f",
+      "keys": "H I R",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Check Accessibility\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "745a4d8ca422ca6d0e83bcb87759b260cfa9afcfc40efe389f18dc60b0ba6197",
-      "keys" : "R A 1",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 794f61a26f79abfd",
+      "detail": "read back \"1.0\" (before: \"0.899999976158\"); \"Undo Line Spacing\" put the sheet back",
+      "fingerprint": "846d7d595df4edc68e1c192737797dae7703d0c9bea7cfe01ec4eff07615dee7",
+      "keys": "H K 1",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "e7e604ceaab46bd158f79166228464f55ba1fb51c92e7dab2c718b166dc78858",
-      "keys" : "R A 2",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check fa5ddfee23a56a31",
+      "detail": "read back \"2.0\" (before: \"0.899999976158\"); \"Undo Line Spacing\" put the sheet back",
+      "fingerprint": "2b354a5288feda57801e038acdf80347db7403bc8a2a2bd4d319d91aae7fd28d",
+      "keys": "H K 2",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"New Comment\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "905e66189d31cc79110aadaaae77d07d7fd9c5483be368fe7842a20b16c8b21b",
-      "keys" : "R C",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 0bf690b3e09162c6",
+      "detail": "read back \"3.0\" (before: \"0.899999976158\"); \"Undo Line Spacing\" put the sheet back",
+      "fingerprint": "767c695f4f7db70b95cf2b292669087e8c0ce0abccf37bd2754685aa46e7e2ed",
+      "keys": "H K 3",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Delete\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "e9f5bc94c62adc32a9fdfaa3fc022b77bdcc0e59344d29a9bd56a1bc032d0b85",
-      "keys" : "R D",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 68efb30c56332b07",
+      "detail": "read back \"2.5\" (before: \"0.899999976158\"); \"Undo Line Spacing\" put the sheet back",
+      "fingerprint": "fb8e3df660fdeaa73ff86d2818760fcbf506556c3f69bb1ac95f6d0004e053bd",
+      "keys": "H K 4",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Thesaurus\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "59efa329fa335022113252c1bedc4b2d720fe1fb70cb7622645222820c6418ea",
-      "keys" : "R E",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 1d64fe77e0308aaf",
+      "detail": "read back \"1.5\" (before: \"0.899999976158\"); \"Undo Line Spacing\" put the sheet back",
+      "fingerprint": "7600e0a2dcc15742937feca03d141d6a3135350608e8d7369960be14b5a48653",
+      "keys": "H K 5",
+      "result": "pass",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "6f24e32f93461b7f5a798938ba5eee7dac448a1079e1fd18e619b2e7f463d99f",
-      "keys" : "R F",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check 8397ee2a03534319",
+      "detail": "\"Paragraph\" opened",
+      "fingerprint": "4f21209b5076dc71651529cfcb3324b686e18102d12cacdf6a92783f8e08c6e6",
+      "keys": "H K L",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "8524ea08de7bbd2ea5450b176f5587f6a3f4d2613132bb7e59e12a29cb207c60",
-      "keys" : "R G",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "\"Layout\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "ab92758605906a193bcb1b0f33455cef053c1d93712b01ad61b6427cf3adabd9",
+      "keys": "H L",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "6061d93055583d0a11e0120a9ef5c35496b7feb54bbda1538e1f4de19ef64fc5",
-      "keys" : "R H",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "\"Convert to SmartArt\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "170acfea7ebf886ae7372d884106a3f1906bc3b2421b7255c2d5d41fc47ee3e0",
+      "keys": "H M",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "ff8edef3c9e58b3e088503a505cde5f2b37dc3abaf6c4a4d2fd363045c9e9342",
-      "keys" : "R I",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check 02adb954e62e2c76",
+      "detail": "\"Bullets and Numbering\" opened",
+      "fingerprint": "7945f4e5eb2c7386bd63159442513bd8a7ccb9e49410a4962bdddbd44d0975a1",
+      "keys": "H N N",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "e24dfe692da1ce7fc8c5bc0938fd0b004f7cb953de7c2bcf4b31fbdb45899dc5",
-      "keys" : "R J",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "\"Reset\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "692940641ef638cce317fa93210de9601b758f9b82dd4f5877d864b526c8fdaa",
+      "keys": "H Q",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Translate\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "71668f471363c3191e1dfdcb0becdf13f3cd5319cec29deee24d05c5555c6f88",
-      "keys" : "R L",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check b2ddd537775c4193",
+      "detail": "First try: Nothing opened (expected dialog \"Replace\"). Open now: nothing. Second try: Nothing opened (expected dialog \"Replace\"). Open now: nothing",
+      "fingerprint": "7d86075bf717f69cd4260b4ccc83a3e3cd0e03072967bf88f9707643b6e31c2a",
+      "keys": "H R",
+      "result": "FAIL",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Next\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "b7f8984666bf06f3fa3d4b676cb63ffb6b61edd6921d0af871d21eaae2a65395",
-      "keys" : "R N",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "048e543d93cb8029aaba9b524bf11490399e58a7ac9d88cfb50eeb7703bac79e",
+      "keys": "H S E",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Show Comments\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "d799d037e279e8e2b1f61465014ab6b90c77b8c6cad50cf515ab329d7d73aa39",
-      "keys" : "R P",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "17f671b5f27df735cfacb93ebd576aa6abd3bb2b49e13ced238b52c8037d1029",
+      "keys": "H S F G M",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "94640d946e7514fa6589fa9014f6b66aea3eeffec1bbb985dfe6d9016687616a",
-      "keys" : "R R",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check b9474ddaa963552a",
+      "detail": "\"Colors\" opened",
+      "fingerprint": "1a447cf1400a1bd3d8645998117a8ce628d80543e06073a2390f6acbd5947314",
+      "keys": "H S F M",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Spelling\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "68e1ebd513826ac33d6750b2f1a3c603fc9c065cbdbb348853a752a98a7be06f",
-      "keys" : "R S",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 8b7c5e3deef95c53",
+      "detail": "\"Choose a Picture\" opened",
+      "fingerprint": "78ccdfda2c01d777407fff98c3b060daa0b48413b1ccba2260c724fc22507d15",
+      "keys": "H S F P",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Language\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "037853c169bd7b57395ec104aa30f7000e1c563b848bdac51f1ed022d9e83f1c",
-      "keys" : "R U",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "b7fa0c2f09f9b50aef5660e1c9551623d095f49848f0ce299d4ea5cf4a727b02",
+      "keys": "H S F T M",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Previous\" found exactly once on the Review tab; not pressed",
-      "fingerprint" : "4a4bb41eaf1b7d36adfa9d075b9dfefc1b4fe585408a599a99c5efec53754313",
-      "keys" : "R V",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Shapes\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "3b69059400a5bedefa48cec25a27bd3452dcba2aaac5258d523b776b7ab4c367",
+      "keys": "H S H",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "a82670f2c45efb40eb76bc4f4c2914b9748d5fdfd03d5db2601dbeb72e081de6",
-      "keys" : "R W",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "84c897039325e0f621f44df2308f48a5884346f6948189edaf31ca002ac0ec15",
+      "keys": "H S L",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Play from Start\" found exactly once on the Slide Show tab; not pressed",
-      "fingerprint" : "d5b7223231e7ca478d16f098ecaec6df714497a18021fdb1864dba9d4581af0e",
-      "keys" : "S B",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "19bb14e9b41abb829e9611a4bda27199f1cc1322c2f0247fdfe8b131f105d6f8",
+      "keys": "H S O K M",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Play from Current Slide\" found exactly once on the Slide Show tab; not pressed",
-      "fingerprint" : "2cacaa72641f114077d7d170a84faa68b15688d95719cb948c26fd157582349e",
-      "keys" : "S C",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check dd2d5cfab2af950e",
+      "detail": "\"Colors\" opened",
+      "fingerprint": "00bc9b2ba595259bc438e32a7aad90678e4f795c7c6c84ba1dac8c45607f5b6a",
+      "keys": "H S O M",
+      "result": "dialog verified",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Hide Slide\" found exactly once on the Slide Show tab; not pressed",
-      "fingerprint" : "9f8ed0254741e75595bcf5506d5814fce5955bc994a073d3f87deb363408bcc2",
-      "keys" : "S H",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "7b24687329bad2e750eb55e16ee37b6d7fb8a63ad05a128e284ddace35d941b7",
+      "keys": "H S O R M",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Record\" found exactly once on the Slide Show tab; not pressed",
-      "fingerprint" : "70a9572fda2ab838bc9e813101375ef044f9ef84c85cb3a952fd36675434a915",
-      "keys" : "S N",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "97bcdc9a1eadea596223bfe78b586956a938069960c399345663d78daaefae65",
+      "keys": "H S O S M",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Play Narrations\" found exactly once on the Slide Show tab; not pressed",
-      "fingerprint" : "e25200a869c4e1d5fc2fcfbb7e7651fe91172fefec85ccc548f8c0bc4b15ee47",
-      "keys" : "S P",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "83e99d4467d191eef0213eab9f90c492fb9176f792f24c5951b5878486b2a5cd",
+      "keys": "H S O W M",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Set Up Slide Show\" found exactly once on the Slide Show tab; not pressed",
-      "fingerprint" : "c57486bc29cfcfa0112652eb650c1b1eb15f4fd428699ddf8210a72f70830134",
-      "keys" : "S S",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 082509f9f34cca19",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "97bc1df90d2f2f1ef2382b8e2abddafd7f4c08620ebe2d9f2b6648a23582d6ea",
+      "keys": "H T A",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Rehearse Timings\" found exactly once on the Slide Show tab; not pressed",
-      "fingerprint" : "8afed04624dcbf1b9207fcb9ef6852fd068ecd743ff80e23265894ddee216176",
-      "keys" : "S T",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check ab4e105b3eec0698",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "250ff6c9edc0994302605b7d3e0d54f233078645232b38294100e011ba210010",
+      "keys": "H T C",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Use Timings\" found exactly once on the Slide Show tab; not pressed",
-      "fingerprint" : "1d04a00047fb5b145884b0de4a1a0a642adc321a97a4dad1bbeabb5ac63ed355",
-      "keys" : "S U",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 64c88bca34b5b59c",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "816c313443a0e3c71025341ea04509ac969dda204b1c222de695516be9a1f19c",
+      "keys": "H T E",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Custom Show\" found exactly once on the Slide Show tab; not pressed",
-      "fingerprint" : "07b3289bca84560c5a70495b3754c9108672f27744d5cb0840a98d12bc61746e",
-      "keys" : "S W",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "procedure 2, 1 check 34cfbd4893b588a0",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "05388f943cbc36af6ad59113ae20d4cd3f518afd61cd56caaced04646d010d8d",
+      "keys": "H T L",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "9c261c870b998bf013bcaee227a9fee548c9bf0ff8aad55db79bbd078c92f108",
-      "keys" : "W A",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check 3f6264306435e219",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "dce14c3f46e2ba4b12ce78304fae120750c48ff3e1aefd6bfe5b5f541220e3d9",
+      "keys": "H T M",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "3279826c99251906f9df6a8489123099a90bdf3a82364812b913179ec8e5e752",
-      "keys" : "W B",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check ef84855713a9c4b3",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "a1ecb9cb95913f18114336bcd02afa964ea8f6ebd06b29afec7737bbc280ef1e",
+      "keys": "H T R",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "b790557ef599705d4f2fac0fe811bc9ff6a932dcb8c1ab30108a2f1b64dd9e72",
-      "keys" : "W C",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "procedure 2, 1 check cee37837f1828251",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "d516729319f55753b7bcb1ae96942ef4fb922060750e0ca7b8b10560cef3496c",
+      "keys": "H U N",
+      "result": "FAIL",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Reading View\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "a58201f742e9f2ef9957dd3aba59fd284e3629919c974b6b1acf9e8736dd2abf",
-      "keys" : "W D",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Paste\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "d1ee5330a761ac9c986aa125b076fbdf5c7004c7f55b9598391220de90a03545",
+      "keys": "H V",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "0c1609602e5ca204f1e1cdc9b08969623eaa4f7be39d0ee93e2f68cb82af4067",
-      "keys" : "W E",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "\"Cut\" found exactly once on the Home tab; not pressed",
+      "fingerprint": "c4ab72a22dabbb61d138a7cee984d86a59fb6fa1f54a5908115dcc98482d9265",
+      "keys": "H X",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Fit to Window\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "ea5f73bf4522af997c13d5f9892642d3ca1122644e87bbc84a0d742796c0ca3d",
-      "keys" : "W F",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "\"Add\" found exactly once on the Draw tab; not pressed",
+      "fingerprint": "8539a24eaa2302cd2c9488c89879e38056cf33d67bfa3931f4dd5fdc89455e03",
+      "keys": "J I A",
+      "result": "located",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Gridlines\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "cf2bbf3408f26347c12053a1ac2dfd2f1086b69efc7fe6f010819931ed6a6f15",
-      "keys" : "W G",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "d2a7f7daead490902d4ee827cbabb8d8aeee4e578f83060aeb9cd27e7b0c6ac7",
+      "keys": "J I D",
+      "result": "not run",
+      "runner": "2"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Handout Master\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "6f4816af10e82d8f34edd9c30ac46c4ea8184891beaffbd3fda277ad4ff1b1d4",
-      "keys" : "W H",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "9dd34d5f434d450ac445b8f2213f7d6eb8a116a32abad962aed54cda7c14fbc3",
+      "keys": "J I E G",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Slide Sorter\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "1329e1f378fa063b6399ed990068918208faa09e879e52810a48bb005e3d238c",
-      "keys" : "W I",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "de129b3c62a354692ed6d10aedae4e004d7a86fe9a50501142e1bda67e58adc3",
+      "keys": "J I E L",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Notes Master\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "5ccb98376462e41054d04b3f8129201d10ad77fe4be47cf1cb56f3a2859e37a7",
-      "keys" : "W K",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "26890e526a02cc330039aee1b7ff99a1f85feecafa255bbc9f6fb9960c7a3c39",
+      "keys": "J I E M",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Normal\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "b3ee044b21d81d112cb99f29f2a98befbd71db8e50c524e048718ba5e6dad08a",
-      "keys" : "W L",
-      "result" : "located",
-      "runner" : "4"
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "a7e7f9dffa7040dbb521805624fe8655a0de7f86627be9f8d97e9b7b08af1edb",
+      "keys": "J I E S",
+      "result": "not run",
+      "runner": "4"
     },
-    {
-      "check" : "no checks",
-      "detail" : "\"Slide Master\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "3edc67a40411749a26b808cdcc26b3c22c68320e27a2ed536c89f59e25ff2590",
-      "keys" : "W M",
-      "result" : "located",
-      "runner" : "4"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "3888070bde046221ead76362a21c0faaa9d47c9233215b4b3bc5b8e35aadef82",
-      "keys" : "W N",
-      "result" : "not run",
-      "runner" : "2"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "3b6d053386fac33dae5bdc57c54dd24439824e00bfd21528b86f9fbfc9e96d0a",
-      "keys" : "W O",
-      "result" : "not run",
-      "runner" : "2"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "\"Macros\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "ac03784015be7bab29bc9344d4053925cf72d4eb483e6c9533642060f3797a2f",
-      "keys" : "W P M",
-      "result" : "located",
-      "runner" : "4"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "\"Notes\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "d2616c3d32f8710da07389ceb2d85cbbe5e5582b8b6b9c433a0d6f3daee1d575",
-      "keys" : "W P N",
-      "result" : "located",
-      "runner" : "4"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "\"Outline View\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "22d8e5ec89a1654a9cacf2e3b1cba72731c047575d9b0ec1bd6e752350eac781",
-      "keys" : "W P O",
-      "result" : "located",
-      "runner" : "4"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "\"Zoom\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "be54d52aabd3d60e37ff46d611cea7508f874aeb882ba74cfe7883beb0bfb943",
-      "keys" : "W Q",
-      "result" : "located",
-      "runner" : "4"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "\"Ruler\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "debc87047aceb875671e41b32f67ef83673cb38931226c490b192e332fc647b3",
-      "keys" : "W R",
-      "result" : "located",
-      "runner" : "4"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "\"Guides\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "6a188c8979a2b0aeca69ba5d134c7100420657976e44a4bcb393c0f40328b7a0",
-      "keys" : "W S",
-      "result" : "located",
-      "runner" : "4"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "\"Notes Page\" found exactly once on the View tab; not pressed",
-      "fingerprint" : "63dbb8c2b7dfd8bcfd2a098a6f05df4e13170ba0d529bda5de0df14719d43f79",
-      "keys" : "W T",
-      "result" : "located",
-      "runner" : "4"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "0ba4da398604b2db90f71de987a55782ecf02c65484609bf8ddccac1d9607beb",
-      "keys" : "W V",
-      "result" : "not run",
-      "runner" : "2"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "59dca696c49ce94514f58caf5f6aec68abc66c5c159b609f9a6412993d7928a6",
-      "keys" : "W W",
-      "result" : "not run",
-      "runner" : "2"
-    },
-    {
-      "check" : "no checks",
-      "detail" : "No such control on the Mac ribbon",
-      "fingerprint" : "87624c17bcc45da3207f26f28d63db90badb903020bc69c261a1cbdff78a3bba",
-      "keys" : "W X",
-      "result" : "not run",
-      "runner" : "2"
+    {
+      "check": "no checks",
+      "detail": "\"Lasso Select\" found exactly once on the Draw tab; not pressed",
+      "fingerprint": "98be0ce566acb9bab70757a7e4cf2ca4d575bc9ed58d493380cda8c962dad3c0",
+      "keys": "J I L",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "924dec8b9a4d535db5425cafa30da4c283a513369943e93ac12932b4b7977d66",
+      "keys": "J I R",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Draw with\nTrackpad\" found exactly once on the Draw tab; not pressed",
+      "fingerprint": "85903549e1ce6c0e0c9fe356af6bde98490a30813fd853717fba8c3930ccfa5e",
+      "keys": "J I T",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Duration:\" found exactly once on the Transitions tab; not pressed",
+      "fingerprint": "8d9a5ac7ca9acc75c84bb959a984afb415e650dbf94ea8efb6075c545465da2f",
+      "keys": "K E",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"After:\" found exactly once on the Transitions tab; not pressed",
+      "fingerprint": "e66908bffee3874e4a8f3a9e1fdd93fff7275449385ae17fccae553ba9ae7885",
+      "keys": "K F",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Automatically\" found exactly once on the Transitions tab; not pressed",
+      "fingerprint": "0d3d08d81f8357f123d75fb77a49126abccc1fb37fa09dd4c1e5b90869caaf50",
+      "keys": "K I",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Apply To All\" found exactly once on the Transitions tab; not pressed",
+      "fingerprint": "58987bae3f1b58a4285c986bae51d5478301655798f05e7ffe613bb03ae8e19a",
+      "keys": "K L",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"On Mouse Click\" found exactly once on the Transitions tab; not pressed",
+      "fingerprint": "2b4598eb1a2403f5048c6668407d8126e4a43c16dff6430a88de4100f13fc9e9",
+      "keys": "K M",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Effect Options\" found exactly once on the Transitions tab; not pressed",
+      "fingerprint": "b1ccd6e70dc3781e77a5c3ea5f3e42dbd6d60539064cb195a6781468cdebaae1",
+      "keys": "K O",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Preview\" found exactly once on the Transitions tab; not pressed",
+      "fingerprint": "4f316c7e52783f22b926a23049a9616adb1ee857c9f8b55a104459161ba1e054",
+      "keys": "K P",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"show more items\" found exactly once on the Transitions tab; not pressed",
+      "fingerprint": "6f5241430f5a2b186c13ed5744f2fb6547e82d1bcc3fc6809dd0883c6b4ba073",
+      "keys": "K T",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "procedure 2, 1 check f8f91b050580a84c",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "14069e6fa18ec069de3f34c4e91b29cf9e3b33e1a562e94f59d1934e5964a736",
+      "keys": "K U A",
+      "result": "FAIL",
+      "runner": "4"
+    },
+    {
+      "check": "procedure 2, 1 check 940213bd09c320f2",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "1f5ddb987d9541c1bf9ca4a085e23b88bc087af81601754f833853d4262e5048",
+      "keys": "K U L",
+      "result": "FAIL",
+      "runner": "4"
+    },
+    {
+      "check": "procedure 2, 1 check 6be8c8bd9d9f6756",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "b1673a38666fe94229647bb4285fdf762a926350f51858b428dd4ab992eb3e2f",
+      "keys": "K U N",
+      "result": "FAIL",
+      "runner": "4"
+    },
+    {
+      "check": "procedure 2, 1 check 9c067f64b5102fe1",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "93481f52d1209a5b54d0121f6dcb02b86003df4f9229ec3f21f58008ca6ca018",
+      "keys": "K U O",
+      "result": "FAIL",
+      "runner": "4"
+    },
+    {
+      "check": "procedure 2, 1 check e37b6ed822cfadd0",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "553f1ace9efb7129b1eaad7cee2d0ac7dd61ba48f0231784dac65028cf36813f",
+      "keys": "K U S",
+      "result": "FAIL",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "f1ac694c726f59bd9ba8ed76576961e8c7b760519b6c1719182a6a30e6173432",
+      "keys": "N A",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Chart\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "d8046234dd26acf648be3ac57dc90593b6d1b07278e57d06d9cf58ae30e1ed56",
+      "keys": "N C",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Date & Time\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "4d0de7e29762e6cfe9a20839769ba601ac2cd310d9d862795cf26b1386aaf87e",
+      "keys": "N D",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Equation\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "2ae7ca9cc7b295b07d08f8aaa3eb47e9359cf28ee1a32d32cdee03785c1fe185",
+      "keys": "N E",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Header & Footer\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "b9b7906d90087cae548041571d407dcb1c4b4e2b75a9d7ed1fa2e0316b3c1316",
+      "keys": "N H",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Link\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "cea43a9c7f7860cba21971ed324086db1fd89af45a5f5471c26b6d1c166eccee",
+      "keys": "N I",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Object\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "f35980cec3ecc700d1123dee3acdabe3cf290d4044e0740192c5474aae2e6e45",
+      "keys": "N J",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Action\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "939afd6cdb3ed67229af26d4a8198d64ba1ec62d11c31c944cf438d1301aef67",
+      "keys": "N K",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Comment\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "38f97c85b4735d654b725898efe16708f63b18fe86450767cad04f36fb92135e",
+      "keys": "N L",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"SmartArt\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "8f1ec7481b47d0db3bb33ccf215a9fc1b1866fbd3a72ef6b8d10f76f5a4d7c80",
+      "keys": "N M",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Audio\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "f4fb2c44d453013c7a20da514ba3c85a03db8b600b98e45beedf67847f524caa",
+      "keys": "N O",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Pictures\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "1f903bd5e994aa0e1d02d28892971a98a6ce13872afd154eda801a05a1d0551a",
+      "keys": "N P",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "d89da91a111b18910d91eb9f7010a21775064583013683661659af60908daa96",
+      "keys": "N R",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"3D Models\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "05d4adb56ab56ce8872903bf2fcad6ea6271d5981a48035b674571712fe7784b",
+      "keys": "N S 3",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Screenshot\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "fb09d5b54e5a673273f9f1a7e40cbc6b87d23bb9c845cded70943b1814f857b5",
+      "keys": "N S C",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Shapes\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "500f860852b7dde7401e26a8ed7e0f99457b3739891d4efd9163c66183caec07",
+      "keys": "N S H",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Slide Number\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "bb2f4063e73dae897075c1be0c188c4882c685e3065b1b067126f33e3865b951",
+      "keys": "N S N",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Table\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "03e1688034af9d6dd229dc1ac1df8e5f1b914266abef3b284005febb2b1778fb",
+      "keys": "N T",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Symbol\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "5bfb6d6eb824373a0050d0922aa71ae7f82fb38d1cc9d76f08652091e4b14d99",
+      "keys": "N U",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Video\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "de63923fe77ce447fb405642e99dc245f9f447f9691fd3fd2bdc61e3c17767c0",
+      "keys": "N V",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"WordArt\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "58854557fa4136146fdccee06c96ba85572cc59d2162f745d42934f9f60f43d3",
+      "keys": "N W",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Text Box\" found exactly once on the Insert tab; not pressed",
+      "fingerprint": "985835567b5b8344eb7f09e49a3118e3b9dc73b2da175cf064b12091267947c3",
+      "keys": "N X",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "f3fe6d25353f3a9d39eb00363385a982bb689e0d3fd174cf6abc951e6876aabf",
+      "keys": "R A 1 A",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "ae31dd5e838f4b0e26bb1cfbc2cc84c953f9ec9d2c5285c57c16741bb757db0a",
+      "keys": "R A 1 R",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "4b1eacfa17f8ccae1e6d969a7c8a08f5f74591ce0985f53dee2dad34c355dd1e",
+      "keys": "R A 1 T",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "e7e604ceaab46bd158f79166228464f55ba1fb51c92e7dab2c718b166dc78858",
+      "keys": "R A 2",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"New Comment\" found exactly once on the Review tab; not pressed",
+      "fingerprint": "905e66189d31cc79110aadaaae77d07d7fd9c5483be368fe7842a20b16c8b21b",
+      "keys": "R C",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "2a3df058e23c71459b090e88b992117177423e05e1d4838edf0ba180f02529f3",
+      "keys": "R D A",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "6c52ef74ad3328d77243ba01d8e3fa75dd422dea50f9a706cacf11df76456ed0",
+      "keys": "R D D",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "ee85dd173d9f18dbc7bb5307df98d5e4374b231ce5ea6e81c33e5d44cd8413b7",
+      "keys": "R D P",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Thesaurus\" found exactly once on the Review tab; not pressed",
+      "fingerprint": "59efa329fa335022113252c1bedc4b2d720fe1fb70cb7622645222820c6418ea",
+      "keys": "R E",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "6f24e32f93461b7f5a798938ba5eee7dac448a1079e1fd18e619b2e7f463d99f",
+      "keys": "R F",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "8524ea08de7bbd2ea5450b176f5587f6a3f4d2613132bb7e59e12a29cb207c60",
+      "keys": "R G",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "6061d93055583d0a11e0120a9ef5c35496b7feb54bbda1538e1f4de19ef64fc5",
+      "keys": "R H",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "ff8edef3c9e58b3e088503a505cde5f2b37dc3abaf6c4a4d2fd363045c9e9342",
+      "keys": "R I",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "e24dfe692da1ce7fc8c5bc0938fd0b004f7cb953de7c2bcf4b31fbdb45899dc5",
+      "keys": "R J",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Translate\" found exactly once on the Review tab; not pressed",
+      "fingerprint": "71668f471363c3191e1dfdcb0becdf13f3cd5319cec29deee24d05c5555c6f88",
+      "keys": "R L",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Next\" found exactly once on the Review tab; not pressed",
+      "fingerprint": "b7f8984666bf06f3fa3d4b676cb63ffb6b61edd6921d0af871d21eaae2a65395",
+      "keys": "R N",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "392b4fc74a58a60f01194f7ad82877e615e69a22654d2c4f2da46d89b497d23a",
+      "keys": "R P A",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "503aa3dfd926a6f4f68010c69e0f8eeed5c56ace953ed8f8d96135438237d245",
+      "keys": "R P C",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "68d7ef9c3eea8c01ed307f83320e17324b8fd3636525bbc194d7d2dbf5ec6eb2",
+      "keys": "R P M",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "94640d946e7514fa6589fa9014f6b66aea3eeffec1bbb985dfe6d9016687616a",
+      "keys": "R R",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Spelling\" found exactly once on the Review tab; not pressed",
+      "fingerprint": "68e1ebd513826ac33d6750b2f1a3c603fc9c065cbdbb348853a752a98a7be06f",
+      "keys": "R S",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Language\" found exactly once on the Review tab; not pressed",
+      "fingerprint": "037853c169bd7b57395ec104aa30f7000e1c563b848bdac51f1ed022d9e83f1c",
+      "keys": "R U",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Previous\" found exactly once on the Review tab; not pressed",
+      "fingerprint": "4a4bb41eaf1b7d36adfa9d075b9dfefc1b4fe585408a599a99c5efec53754313",
+      "keys": "R V",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "a82670f2c45efb40eb76bc4f4c2914b9748d5fdfd03d5db2601dbeb72e081de6",
+      "keys": "R W",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Play from Start\" found exactly once on the Slide Show tab; not pressed",
+      "fingerprint": "d5b7223231e7ca478d16f098ecaec6df714497a18021fdb1864dba9d4581af0e",
+      "keys": "S B",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Play from Current Slide\" found exactly once on the Slide Show tab; not pressed",
+      "fingerprint": "2cacaa72641f114077d7d170a84faa68b15688d95719cb948c26fd157582349e",
+      "keys": "S C",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Hide Slide\" found exactly once on the Slide Show tab; not pressed",
+      "fingerprint": "9f8ed0254741e75595bcf5506d5814fce5955bc994a073d3f87deb363408bcc2",
+      "keys": "S H",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "7213199892557fdeafdb0d0f45b65fb2b2902a3edb25e2882d3416edcb398a2b",
+      "keys": "S L A",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "89063bc19e9ff7ad7e7cc561e5c90284419b370a880071d8e8f9383651e1ffeb",
+      "keys": "S L B",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "b515787ed6c2b7c6289e770e6a823267dc3c307cdb944ce1732a7eb474b154c4",
+      "keys": "S L T",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "bcbfccaf67b7681df64e0d953c302577a1730657e443b240248f8161c84c4eb6",
+      "keys": "S L W",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "8b8f0f2b85a95757432c19fe163cb2e0231fbe904fd0387cc108c87e9c5bb139",
+      "keys": "S N B",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "1f4403253d6de6b1a3d5ca4781dc74c9bb671e23e70a2198f8b40a3cb2780536",
+      "keys": "S N C",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "procedure 2, 1 check 3fc95de9e91f4959",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "25a0a11adf7e00852ad671a3fa82239ada636ae82f38cd9ef84f51a936ab3043",
+      "keys": "S N L I",
+      "result": "FAIL",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "54c1746ee928c6bac5f6675690da7bdb19dcde603f9188b1a2413056ac5868ad",
+      "keys": "S N L N",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this drop-down item",
+      "fingerprint": "a293c460bcbe6dd04497a89ddea0ecfcdf8956922ad2090ac21cabd227633655",
+      "keys": "S N L R",
+      "result": "not run",
+      "runner": "4"
+    },
+    {
+      "check": "procedure 2, 1 check 4595560b4bd597f7",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "a64086f55b0c3d70621e74801a3719710265860d4ff69c2d669e3af0c7ec60d3",
+      "keys": "S N L T",
+      "result": "FAIL",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Play Narrations\" found exactly once on the Slide Show tab; not pressed",
+      "fingerprint": "e25200a869c4e1d5fc2fcfbb7e7651fe91172fefec85ccc548f8c0bc4b15ee47",
+      "keys": "S P",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Set Up Slide Show\" found exactly once on the Slide Show tab; not pressed",
+      "fingerprint": "c57486bc29cfcfa0112652eb650c1b1eb15f4fd428699ddf8210a72f70830134",
+      "keys": "S S",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Rehearse Timings\" found exactly once on the Slide Show tab; not pressed",
+      "fingerprint": "8afed04624dcbf1b9207fcb9ef6852fd068ecd743ff80e23265894ddee216176",
+      "keys": "S T",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Use Timings\" found exactly once on the Slide Show tab; not pressed",
+      "fingerprint": "1d04a00047fb5b145884b0de4a1a0a642adc321a97a4dad1bbeabb5ac63ed355",
+      "keys": "S U",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "procedure 2, 1 check 0da25a9f16881832",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "fbf66e10d55e0427079871d66c5ca4e4ceb9907e92b34bafaad24caf5f3068ca",
+      "keys": "S W W",
+      "result": "FAIL",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this sequence",
+      "fingerprint": "fb936613814ccecd80e5ee338f70ed17d4a469977274e1199bcc9be3acff30d3",
+      "keys": "W A",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "3279826c99251906f9df6a8489123099a90bdf3a82364812b913179ec8e5e752",
+      "keys": "W B",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "b790557ef599705d4f2fac0fe811bc9ff6a932dcb8c1ab30108a2f1b64dd9e72",
+      "keys": "W C",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Reading View\" found exactly once on the View tab; not pressed",
+      "fingerprint": "a58201f742e9f2ef9957dd3aba59fd284e3629919c974b6b1acf9e8736dd2abf",
+      "keys": "W D",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "0c1609602e5ca204f1e1cdc9b08969623eaa4f7be39d0ee93e2f68cb82af4067",
+      "keys": "W E",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Fit to Window\" found exactly once on the View tab; not pressed",
+      "fingerprint": "ea5f73bf4522af997c13d5f9892642d3ca1122644e87bbc84a0d742796c0ca3d",
+      "keys": "W F",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Gridlines\" found exactly once on the View tab; not pressed",
+      "fingerprint": "cf2bbf3408f26347c12053a1ac2dfd2f1086b69efc7fe6f010819931ed6a6f15",
+      "keys": "W G",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Handout Master\" found exactly once on the View tab; not pressed",
+      "fingerprint": "6f4816af10e82d8f34edd9c30ac46c4ea8184891beaffbd3fda277ad4ff1b1d4",
+      "keys": "W H",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Slide Sorter\" found exactly once on the View tab; not pressed",
+      "fingerprint": "1329e1f378fa063b6399ed990068918208faa09e879e52810a48bb005e3d238c",
+      "keys": "W I",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Notes Master\" found exactly once on the View tab; not pressed",
+      "fingerprint": "5ccb98376462e41054d04b3f8129201d10ad77fe4be47cf1cb56f3a2859e37a7",
+      "keys": "W K",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Normal\" found exactly once on the View tab; not pressed",
+      "fingerprint": "b3ee044b21d81d112cb99f29f2a98befbd71db8e50c524e048718ba5e6dad08a",
+      "keys": "W L",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Slide Master\" found exactly once on the View tab; not pressed",
+      "fingerprint": "3edc67a40411749a26b808cdcc26b3c22c68320e27a2ed536c89f59e25ff2590",
+      "keys": "W M",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No check has been written for this sequence",
+      "fingerprint": "1f1e2a8bfe334f3890803d57d67b2fe14b0e6f0f6201a857c110d5e51b849303",
+      "keys": "W N",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "3b6d053386fac33dae5bdc57c54dd24439824e00bfd21528b86f9fbfc9e96d0a",
+      "keys": "W O",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Macros\" found exactly once on the View tab; not pressed",
+      "fingerprint": "ac03784015be7bab29bc9344d4053925cf72d4eb483e6c9533642060f3797a2f",
+      "keys": "W P M",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Notes\" found exactly once on the View tab; not pressed",
+      "fingerprint": "d2616c3d32f8710da07389ceb2d85cbbe5e5582b8b6b9c433a0d6f3daee1d575",
+      "keys": "W P N",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Outline View\" found exactly once on the View tab; not pressed",
+      "fingerprint": "22d8e5ec89a1654a9cacf2e3b1cba72731c047575d9b0ec1bd6e752350eac781",
+      "keys": "W P O",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Zoom\" found exactly once on the View tab; not pressed",
+      "fingerprint": "be54d52aabd3d60e37ff46d611cea7508f874aeb882ba74cfe7883beb0bfb943",
+      "keys": "W Q",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Ruler\" found exactly once on the View tab; not pressed",
+      "fingerprint": "debc87047aceb875671e41b32f67ef83673cb38931226c490b192e332fc647b3",
+      "keys": "W R",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Guides\" found exactly once on the View tab; not pressed",
+      "fingerprint": "6a188c8979a2b0aeca69ba5d134c7100420657976e44a4bcb393c0f40328b7a0",
+      "keys": "W S",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "\"Notes Page\" found exactly once on the View tab; not pressed",
+      "fingerprint": "63dbb8c2b7dfd8bcfd2a098a6f05df4e13170ba0d529bda5de0df14719d43f79",
+      "keys": "W T",
+      "result": "located",
+      "runner": "4"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "0ba4da398604b2db90f71de987a55782ecf02c65484609bf8ddccac1d9607beb",
+      "keys": "W V",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "no checks",
+      "detail": "No such control on the Mac ribbon",
+      "fingerprint": "59dca696c49ce94514f58caf5f6aec68abc66c5c159b609f9a6412993d7928a6",
+      "keys": "W W",
+      "result": "not run",
+      "runner": "2"
+    },
+    {
+      "check": "procedure 2, 1 check cf6f695cbbcec728",
+      "detail": "First try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712). Second try: Setting up the test sheet failed: 66:74: execution error: Microsoft PowerPoint got an error: AppleEvent timed out. (-1712)",
+      "fingerprint": "2b73886ed80259d5072b082ffb52ee7b9692d7dffa4f9316cc91dc2ed345f0ce",
+      "keys": "W X",
+      "result": "FAIL",
+      "runner": "2"
     }
   ]
 }

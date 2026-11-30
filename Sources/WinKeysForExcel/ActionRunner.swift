@@ -100,8 +100,9 @@ enum ActionRunner {
     }
 
     /// `requireWorkbook` is only set by the self-test: nothing is done unless the workbook
-    /// in front has exactly this name.
-    static func perform(_ route: ActionRoute, excelPID: pid_t, gate: ActionGate, requireWorkbook: String? = nil) -> ActionOutcome {
+    /// in front has exactly this name. `windowsBefore` (self-test only): the app's windows
+    /// recorded before the test's own press, by which a dialog window is known to be its own.
+    static func perform(_ route: ActionRoute, excelPID: pid_t, gate: ActionGate, requireWorkbook: String? = nil, windowsBefore: [AXUIElement]? = nil) -> ActionOutcome {
         let limit = gate.deadline
         ExcelAX.giveUpAt.withLock { $0 = limit }
         defer { ExcelAX.giveUpAt.withLock { $0 = .infinity } }
@@ -155,7 +156,7 @@ enum ActionRunner {
             // nothing else; with that dialog gone, or no single match, nothing is pressed.
             if let requireWorkbook {
                 // The self-test: the dialog must belong to the scratch workbook.
-                let check = ExcelAX.dialogBelongs(to: requireWorkbook, excelPID)
+                let check = ExcelAX.dialogBelongs(to: requireWorkbook, excelPID, windowsBefore: windowsBefore)
                 lastScratchCheck.withLock { $0 = check.how }
                 guard check.belongs else { return .notRun("\(ExcelScript.wrongWorkbookMarker) (\(check.how))") }
             }

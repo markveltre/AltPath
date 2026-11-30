@@ -164,9 +164,16 @@ enum SelfTest {
             }
             print("\(row.result.padding(toLength: 16, withPad: " ", startingAt: 0)) \(sequence.recordKey.padding(toLength: 8, withPad: " ", startingAt: 0)) \(sequence.name)\(row.detail.isEmpty ? "" : "  [\(row.detail)]")")
             rows.append(row)
+            // A stopped run goes no further: the rows not reached keep their earlier records
+            // rather than being written over with "not run".
+            if session.aborted {
+                stoppedEarly = true
+                print("The test stopped: \(session.stopReason). The rows not reached keep whatever result they had.")
+                break
+            }
         }
 
-        if stoppedEarly {
+        if stoppedEarly, !session.aborted {
             print(session.excelIsBusy
                 ? "Excel is in the middle of something else (a cell being edited, or a dialog open?), so the test stopped early. The rows not reached keep whatever result they had."
                 : "The Mac stayed in use, so the test stopped early. The rows not reached keep whatever result they had.")
@@ -196,7 +203,7 @@ enum SelfTest {
         let version = (try? ActionRunner.runAppleScript(app.script(["return version"])).get()) ?? "unknown"
         let results = SelfTestResults(records: records, notes: [
             "run": [
-                "Last written by `Altitude --self-test\(app == .excel ? "" : " --app \(app.rawValue)")` on \(Date().formatted(date: .abbreviated, time: .shortened)), \(app.name) \(version). " +
+                "Last written by `AltPath --self-test\(app == .excel ? "" : " --app \(app.rawValue)")` on \(Date().formatted(date: .abbreviated, time: .shortened)), \(app.name) \(version). " +
                     "A run of only some sequences replaces just their rows; the workbook lists below are from the last run.",
                 "- Open workbooks before: \(before)",
                 "- Scratch workbook created by the test: \(session.workbook)",
@@ -290,6 +297,11 @@ struct Session {
     /// Set by `openDialog` when the dialog in front turned out not to be the scratch
     /// workbook's: it is the user's, and is never cancelled.
     private var dialogInFrontIsNotOurs = false
+    /// The app's windows recorded just before this check's own press, with the scratch
+    /// document in front and no dialog open: a dialog window not among them is the test's own.
+    /// Nil between checks once nothing of ours is left open, so a dialog already there when a
+    /// check starts is never taken for the test's.
+    private var windowsBeforePress: [AXUIElement]?
     /// The letters of each listed dialog, so that the first check to open a dialog can
     /// report whether each letter's control and badge are found in it.
     var dialogTables: [String: SequenceTable] = [:]
@@ -343,8 +355,8 @@ struct Session {
     }
 
     /// The dialog holding Excel's focus, if any, and whether it is the scratch workbook's,
-    /// decided by `ExcelAX.dialogBelongs` (a sheet by its window, a dialog window by the
-    /// main or frontmost workbook window), never by its subrole alone.
+    /// decided by `ExcelAX.dialogBelongs` (a sheet by its window, a dialog window by being
+    /// new since this check's press), never by its subrole alone.
     private func frontDialog() -> FrontDialog {
         switch ExcelAX.dialog(excelPID) {
         case .none: return .none
@@ -353,7 +365,7 @@ struct Session {
             // The ordinary window a check expects (Find & Replace) is the scratch workbook's too.
             if let expectedWindowTitle, ExcelAX.string(dialog, "AXSubrole") == "AXStandardWindow",
                ExcelAX.string(dialog, "AXTitle") == expectedWindowTitle { return .ours }
-            let belongs = ExcelAX.dialogBelongs(to: workbook, excelPID)
+            let belongs = ExcelAX.dialogBelongs(to: workbook, excelPID, windowsBefore: windowsBeforePress)
             return belongs.belongs ? .ours : .foreign(belongs.how)
         }
     }
@@ -363,7 +375,7 @@ struct Session {
     private mutating func stopForForeignDialog(_ how: String) {
         aborted = true
         mayHaveLeftDialogOpen = false
-        stopReason = "a dialog that is not the scratch workbook's is open in Excel (\(how)); it was left as it is. Close it and run the self-test again"
+        stopReason = "a dialog that is not the scratch \(app.fileKind)'s is open in \(app.name) (\(how)); it was left as it is. Close it and run the self-test again"
         print("STOPPED: \(stopReason).")
     }
 
@@ -421,6 +433,9 @@ struct Session {
         }
         closeLeftoverDialog()
         guard !aborted else { return row(SelfTest.notRun, "The self-test stopped early: \(stopReason)") }
+        // Nothing of ours is left open: whatever dialog shows from here on, until this check's
+        // press, was not opened by the test.
+        if !mayHaveLeftDialogOpen { windowsBeforePress = nil }
         sheetNumber += 1
         let sheet = "T\(sheetNumber)"
         let wb = ExcelScript.quoted(workbook)
@@ -488,6 +503,9 @@ struct Session {
         if app == .powerpoint, !selectSlideText(shape: check.selectShape ?? 2) {
             return row(SelfTest.failed, "The text of shape \(check.selectShape ?? 2) on the test slide could not be selected")
         }
+        // The scratch document is in front with no dialog open: any dialog window that is
+        // not in this list afterwards was opened by the press below.
+        windowsBeforePress = ExcelAX.windows(excelPID)
 
         if case .ribbon(let tab, _, _, _) = route {
             // Start from another tab, so the action has to find its own way to the right one.
@@ -518,7 +536,7 @@ struct Session {
         defer { expectedWindowTitle = nil }
         // Under the time limits a key press gets, so a pass here is a pass at the keyboard's pace.
         ActionRunner.lastScratchCheck.withLock { $0 = "" }
-        let outcome = ActionRunner.perform(route, excelPID: excelPID, gate: .timedLikeTheKeyboard(), requireWorkbook: workbook)
+        let outcome = ActionRunner.perform(route, excelPID: excelPID, gate: .timedLikeTheKeyboard(), requireWorkbook: workbook, windowsBefore: windowsBeforePress)
         if let why = outcome.problem {
             // If the scratch workbook lost the front, whatever is open now is the user's: leave it alone.
             guard scratchOrItsDialogHasFocus() else {
@@ -633,7 +651,7 @@ struct Session {
         guard let dialog else { return "The \(title) dialog did not open (open now: \(describeOpen() ?? "nothing"))" }
         // Nothing in it is touched (not even the preset) unless it is the scratch workbook's:
         // a "Paste Special" of the user's own is left exactly as it is.
-        let belongs = ExcelAX.dialogBelongs(to: workbook, excelPID)
+        let belongs = ExcelAX.dialogBelongs(to: workbook, excelPID, windowsBefore: windowsBeforePress)
         guard belongs.belongs else {
             dialogInFrontIsNotOurs = true
             return "The \(title) dialog in front is not the scratch workbook's (\(belongs.how)), so nothing in it was touched"
@@ -762,7 +780,7 @@ struct Session {
             let title = ExcelAX.string(window, "AXTitle")
             return title == workbook || (expectedWindowTitle != nil && title == expectedWindowTitle)
         }
-        return ExcelAX.dialogBelongs(to: workbook, excelPID).belongs
+        return ExcelAX.dialogBelongs(to: workbook, excelPID, windowsBefore: windowsBeforePress).belongs
     }
 
     /// What the action opened: a dialog, a sheet on the scratch window, or the ordinary
@@ -966,6 +984,10 @@ struct Session {
             if let dialog = openWindow(),
                let target = titles.lazy.compactMap({ ExcelAX.find(title: $0, roles: ["AXButton"], under: dialog) }).first {
                 try? ExcelAX.perform("AXPress", on: target)
+            } else if let dialog = openWindow(), ExcelAX.string(dialog, "AXSubrole") != "AXStandardWindow",
+                      let close = ExcelAX.element(ExcelAX.attribute(dialog, "AXCloseButton")) {
+                // A dialog window of ours with no Cancel/Close/Done button: its close button.
+                try? ExcelAX.perform("AXPress", on: close)
             } else if let popup = openPopup() {
                 // A drop-down ignores a posted Esc; it has its own cancel action.
                 try? ExcelAX.perform("AXCancel", on: popup)

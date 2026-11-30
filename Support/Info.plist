@@ -5,11 +5,11 @@
     <key>CFBundleIdentifier</key>
     <string>app.altitudekeys.Altitude</string>
     <key>CFBundleName</key>
-    <string>Altitude</string>
+    <string>AltPath</string>
     <key>CFBundleDisplayName</key>
-    <string>Altitude</string>
+    <string>AltPath</string>
     <key>CFBundleExecutable</key>
-    <string>Altitude</string>
+    <string>AltPath</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundlePackageType</key>
@@ -25,7 +25,7 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Altitude tells Excel what to do when you type an Alt key sequence (for example, paste values or freeze panes).</string>
+    <string>AltPath tells Excel what to do when you type an Alt key sequence (for example, paste values or freeze panes).</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>

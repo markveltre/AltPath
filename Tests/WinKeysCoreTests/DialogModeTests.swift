@@ -99,7 +99,7 @@ extension AltModeEngine {
         }
         // A hand-written marker other than the table's.
         #expect(throws: SequenceFileError.badAction(name: "bad")) {
-            try SequenceTable(jsonData: file(dialogs: entry(#"{ "type": "dialog", "press": "Values", "dialogMarker": "Skip blanks" }"#, marker: "Transpose")))
+            try SequenceTable(jsonData: file(dialogs: entry(#"{ "type": "dialog", "press": "Values", "dialogMarker": "Skip Blanks" }"#, marker: "Transpose")))
         }
         // The same one is fine.
         #expect(throws: Never.self) {
@@ -220,7 +220,7 @@ extension AltModeEngine {
         }
         #expect(marked(nil) == dialogV.fingerprint(check: "c", runner: "r"))
         #expect(marked("Transpose") != marked(nil))
-        #expect(marked("Transpose") != marked("Skip blanks"))
+        #expect(marked("Transpose") != marked("Skip Blanks"))
     }
 
     @Test func dialogTablesAreGatedLikeTheMainTable() throws {
@@ -634,10 +634,10 @@ extension AltModeEngine {
 
     /// The Windows Paste Special dialog's underlined letters, with the Mac dialog's control titles.
     private static let windowsLetters: [String: String] = [
-        "A": "All", "F": "Formulas", "V": "Values", "T": "Formats", "C": "Comments and notes", "N": "Validation",
-        "H": "All using Source theme", "X": "All except borders", "W": "Column widths", "R": "Formulas and number formats",
-        "U": "Values and number formats", "G": "All merging conditional formats", "O": "None", "D": "Add", "S": "Subtract",
-        "M": "Multiply", "I": "Divide", "B": "Skip blanks", "E": "Transpose", "L": "Paste Link",
+        "A": "All", "F": "Formulas", "V": "Values", "T": "Formats", "C": "Comments and Notes", "N": "Validation",
+        "H": "All using Source theme", "X": "All except borders", "W": "Column widths", "R": "Formula and number formats",
+        "U": "Values and number formats", "G": "All, merge conditional formats", "O": "None", "D": "Add", "S": "Subtract",
+        "M": "Multiply", "I": "Divide", "B": "Skip Blanks", "E": "Transpose", "L": "Paste Link",
     ]
 
     private func table() throws -> SequenceTable {

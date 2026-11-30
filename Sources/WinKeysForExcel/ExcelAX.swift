@@ -238,12 +238,14 @@ enum ExcelAX {
         element(attribute(application(pid), "AXMainWindow"))
     }
 
-    /// The self-test's check that the dialog in front belongs to the workbook `title`, and
-    /// how it was made (for the report): a sheet by the window it sits on (its parent); a
-    /// dialog window by Excel's main window if that is an ordinary window with that title,
-    /// otherwise by the frontmost ordinary window (windows are listed front to back), as the other routes go
-    /// by the window in front.
-    static func dialogBelongs(to title: String, _ pid: pid_t) -> (belongs: Bool, how: String) {
+    /// The self-test's check that the dialog in front is its own, and how it was decided (for
+    /// the report): a sheet by the window it sits on (its parent must be the document `title`);
+    /// a dialog window by being new: not among `windowsBefore`, the app's windows recorded just
+    /// before the test's own press, with the scratch document in front and no dialog open.
+    /// (Word and PowerPoint report an app-modal dialog window as the main window, with no
+    /// document window in front, so its owner cannot be read from the window list.) With no
+    /// record of the windows before, a dialog window is never taken for the test's own.
+    static func dialogBelongs(to title: String, _ pid: pid_t, windowsBefore: [AXUIElement]?) -> (belongs: Bool, how: String) {
         guard case .open(let open) = dialog(pid) else { return (false, "no dialog in front") }
         func describe(_ window: AXUIElement?) -> (standard: Bool, title: String) {
             (window.flatMap { string($0, "AXSubrole") } == "AXStandardWindow", window.flatMap { string($0, "AXTitle") } ?? "none")
@@ -252,12 +254,19 @@ enum ExcelAX {
             let parent = describe(element(attribute(open, "AXParent")))
             return (parent.standard && parent.title == title, "sheet on the window \"\(parent.title)\"")
         }
-        let main = describe(mainWindow(pid))
-        if main.standard, main.title == title { return (true, "dialog window; main window \"\(main.title)\"") }
-        let windows = attribute(application(pid), "AXWindows") as? [AXUIElement] ?? []
-        let front = describe(windows.first { string($0, "AXSubrole") == "AXStandardWindow" })
-        let mainSaid = main.standard ? "main window \"\(main.title)\"" : "main window \"\(main.title)\" is not a document"
-        return (front.standard && front.title == title, "dialog window; \(mainSaid), frontmost document window \"\(front.title)\"")
+        let name = string(open, "AXTitle") ?? "untitled"
+        guard let windowsBefore else {
+            return (false, "dialog window \"\(name)\"; no record of the windows before the test's press")
+        }
+        if windowsBefore.contains(where: { CFEqual($0, open) }) {
+            return (false, "dialog window \"\(name)\" was already open before the test's press")
+        }
+        return (true, "dialog window \"\(name)\" opened after the test's press")
+    }
+
+    /// The app's windows right now (front to back), for `dialogBelongs`.
+    static func windows(_ pid: pid_t) -> [AXUIElement] {
+        attribute(application(pid), "AXWindows") as? [AXUIElement] ?? []
     }
 
     enum DialogReading {

@@ -531,15 +531,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Mac, or after the permission was taken away.
     private func showWelcome() {
         let alert = NSAlert()
-        alert.messageText = "Welcome to Altitude"
+        alert.messageText = "Welcome to AltPath"
         alert.informativeText = """
-            Altitude gives Excel, Word and PowerPoint the Windows Alt keys: tap Option and letters appear on \
+            AltPath gives Excel, Word and PowerPoint the Windows Alt keys: tap Option and letters appear on \
             the ribbon, just like Alt on a Windows PC.
 
-            It needs one permission first. Click Open Settings, then switch on Altitude under \
-            Privacy & Security > Accessibility. Altitude starts working by itself as soon as you do.
+            It needs one permission first. Click Open Settings, then switch on AltPath under \
+            Privacy & Security > Accessibility. AltPath starts working by itself as soon as you do.
 
-            The first time you use a key sequence, macOS also asks whether Altitude may control \
+            The first time you use a key sequence, macOS also asks whether AltPath may control \
             Excel. Click OK.
             """
         alert.addButton(withTitle: "Open Settings")
@@ -550,9 +550,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// "Share AltPath…": packs the running app into a disk image and opens the share menu.
+    @objc private func shareApp() {
+        ShareApp.shared.share(from: statusItem.button)
+    }
+
     @objc private func showHowTo() {
         let alert = NSAlert()
-        alert.messageText = "How to use Altitude"
+        alert.messageText = "How to use AltPath"
         alert.informativeText = """
             In Excel, Word or PowerPoint, tap Option (press and let go) the way you would tap Alt on Windows. Letters \
             appear on the ribbon tabs; type them to go where they point, for example H then V then V \
@@ -560,11 +565,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
             Esc goes back one level. Tapping Option again closes the letters.
 
-            A dialog can have letters of its own once they have passed Altitude's self-test (Excel's \
+            A dialog can have letters of its own once they have passed AltPath's self-test (Excel's \
             Paste Special: V for Values, E for Transpose...). Where a dialog has them, tap Option in it, \
             type a letter, then press Return. In any other dialog, tapping Option does nothing.
 
-            Altitude does nothing in other apps. The menu bar icon pauses it and shows whether it is on.
+            AltPath does nothing in other apps. The menu bar icon pauses it and shows whether it is on.
             """
         alert.addButton(withTitle: "OK")
         NSApp.activate(ignoringOtherApps: true)
@@ -658,7 +663,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             log.error("Start at login change failed: \(String(describing: error), privacy: .public)")
             let alert = NSAlert()
             alert.messageText = "Could not change Start at Login"
-            alert.informativeText = "Move Altitude to the Applications folder and try again. (\(error.localizedDescription))"
+            alert.informativeText = "Move AltPath to the Applications folder and try again. (\(error.localizedDescription))"
             NSApp.activate(ignoringOtherApps: true)
             alert.runModal()
         }
@@ -688,11 +693,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(soundsItem)
         loginItem.target = self
         menu.addItem(loginItem)
-        let help = NSMenuItem(title: "How to Use Altitude…", action: #selector(showHowTo), keyEquivalent: "")
+        let help = NSMenuItem(title: "How to Use AltPath…", action: #selector(showHowTo), keyEquivalent: "")
         help.target = self
         menu.addItem(help)
+        let share = NSMenuItem(title: ShareApp.menuTitle, action: #selector(shareApp), keyEquivalent: "")
+        share.target = self
+        menu.addItem(share)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit Altitude", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit AltPath", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
         refreshSoundMenu()
     }
@@ -702,7 +710,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         permissionItem.isHidden = status != .waitingForPermission
 
         guard let button = statusItem.button else { return }
-        let description = "Altitude: \(status.title)"
+        let description = "AltPath: \(status.title)"
         let image = NSImage(systemSymbolName: status.symbol, accessibilityDescription: description)
         image?.isTemplate = true
         button.image = image

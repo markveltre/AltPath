@@ -1,7 +1,7 @@
 import Foundation
 import WinKeysCore
 
-/// The Office apps Altitude works in. Each has its own sequence file and self-test results
+/// The Office apps AltPath works in. Each has its own sequence file and self-test results
 /// in the app bundle (and in Resources/ of the project).
 enum OfficeApp: String, CaseIterable, Sendable {
     case excel, word, powerpoint

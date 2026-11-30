@@ -1,14 +1,14 @@
 # Self-test results
 
-Last written by `Altitude --self-test` on Nov 21, 2026 at 5:46 PM, Excel 16.115. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
+Last written by `AltPath --self-test` on Nov 29, 2026 at 7:22 PM, Excel 16.115.2. A run of only some sequences replaces just their rows; the workbook lists below are from the last run.
 Every action was run through the same code the keyboard uses, on a scratch workbook the test created itself. This page is written from `Resources/selftest-results.json`, the file the app itself consults: a sequence is only switched on if that file holds a pass for the entry exactly as it is written in `sequences.json`.
 
-- Open workbooks before: Book1
-- Scratch workbook created by the test: Book13
-- Open workbooks after: Book1
+- Open workbooks before: missing value
+- Scratch workbook created by the test: Book3
+- Open workbooks after: missing value
 - The scratch workbook was closed without saving and the list of open workbooks is unchanged.
 - Hint panel and KeyTip overlay: OK: panel shown=true, overlay shown=true with 42 badges, Excel still the front app=true, same Excel window focused=true, Excel's focused element before/after=AXLayoutArea/AXLayoutArea, a hint window became key or the app became active=false, flash hid itself=true
-- Totals: 7 FAIL, 93 dialog verified, 112 located, 75 not run, 132 pass, 12 unverified
+- Totals: 6 FAIL, 112 dialog verified, 112 located, 75 not run, 149 pass, 12 unverified
 
 What the results mean: **pass** = the effect was read back from the scratch workbook, was right, was not there before the action, and (for everything Excel can undo) Edit > Undo put the sheet back as it was. **dialog verified** = the expected dialog, menu or edit box opened and was closed again without changing anything. **unverified** = the action ran without an error and changed no cell, but Excel offers no way to read its effect back. **FAIL**, **unverified** and **not run** = the sequence stays switched off.
 
@@ -110,6 +110,21 @@ What the results mean: **pass** = the effect was read back from the scratch work
 | E S T | Paste Special: Formats (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Formats" selected; read back "0.00/true" (before: "General/true"); "Undo Paste Special" put the sheet back |
 | E S W | Paste Special: Column widths (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Column widths" selected; read back "true/" (before: "false/"); "Undo Paste Special" put the sheet back |
 | E S E | Paste Special: Transpose (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Transpose" selected; read back "true/" (before: "false/"); "Undo Paste Special" put the sheet back |
+| E S A | Paste Special: All (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "All" selected; read back "=C1+D1/0.00/true" (before: "/General/false"); "Undo Paste Special" put the sheet back |
+| E S H | Paste Special: All using Source theme (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "All using Source theme" selected; read back "=C1+D1/0.00/true" (before: "/General/false"); "Undo Paste Special" put the sheet back |
+| E S X | Paste Special: All except borders (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "All except borders" selected; read back "true/true/line style none" (before: "false/false/line style none"); "Undo Paste Special" put the sheet back |
+| E S C | Paste Special: Comments and notes (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Comments and Notes" selected; read back "2/" (before: "1/"); "Undo Paste Special" put the sheet back |
+| E S N | Paste Special: Validation (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Validation" selected; read back "validate whole number/" (before: "missing value/"); "Undo Paste Special" put the sheet back |
+| E S R | Paste Special: Formulas and number formats (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Formula and number formats" selected; read back "=C1+D1/0.00/false" (before: "/General/false"); "Undo Paste Special" put the sheet back |
+| E S U | Paste Special: Values and number formats (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Values and number formats" selected; read back "3/0.00/false" (before: "/General/false"); "Undo Paste Special" put the sheet back |
+| E S G | Paste Special: All merging conditional formats (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "All, merge conditional formats" selected; read back "=C1+D1/0.00/true/1" (before: "/General/false/0"); "Undo Paste Special" put the sheet back |
+| E S O | Paste Special: None (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "None" selected; read back "3000" (before: "10000"); "Undo Paste Special" put the sheet back |
+| E S D | Paste Special: Add (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Add" selected; read back "13000" (before: "10000"); "Undo Paste Special" put the sheet back |
+| E S S | Paste Special: Subtract (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Subtract" selected; read back "7000" (before: "10000"); "Undo Paste Special" put the sheet back |
+| E S M | Paste Special: Multiply (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Multiply" selected; read back "30000" (before: "10000"); "Undo Paste Special" put the sheet back |
+| E S I | Paste Special: Divide (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Divide" selected; read back "3333" (before: "10000"); "Undo Paste Special" put the sheet back |
+| E S B | Paste Special: Skip blanks (press Return to paste) | Menu bar, then dialog options | pass | "Paste Special" opened with "Skip Blanks" selected; read back "true/true" (before: "true/false"); "Undo Paste Special" put the sheet back |
+| E S L | Paste Special: Paste link | Menu bar, then dialog options | pass | read back "true/true/true" (before: "false/false/false"); "Undo Paste Link" put the sheet back |
 | E D | Delete cells dialog | Menu bar | dialog verified | "Delete" opened |
 | E A A | Clear all | Menu bar | pass | read back "/General" (before: "5.0/0.00"); "Undo Clear" put the sheet back |
 | E A F | Clear formats | Menu bar | pass | read back "true/General" (before: "true/0.00"); "Undo Clear" put the sheet back |
@@ -310,7 +325,7 @@ What the results mean: **pass** = the effect was read back from the scratch work
 | H C P | Copy as picture | Ribbon drop-down item | dialog verified | "Copy Picture" opened |
 | H F O | Clipboard pane | None | not run | Not in Mac Excel |
 | H V P | Paste | Menu bar | pass | read back "=C1+D1/0.00/true" (before: "/General/false"); "Undo Paste" put the sheet back |
-| H V O | Paste formulas and number formatting | Menu bar, then dialog options | FAIL | First try: The action reported: No dialog with "Formulas and number formats" appeared; the dialog it had opened was cancelled. Second try: The action reported: No dialog with "Formulas and number formats" appeared; the dialog it had opened was cancelled |
+| H V O | Paste formulas and number formatting | Menu bar, then dialog options | pass | read back "=C1+D1/0.00/false" (before: "/General/false"); "Undo Paste Special" put the sheet back |
 | H V K | Paste keeping source formatting | Menu bar, then dialog options | pass | read back "=C1+D1/0.00/true" (before: "/General/false"); "Undo Paste Special" put the sheet back |
 | H V B | Paste with no borders | Menu bar, then dialog options | pass | read back "true/true/line style none" (before: "false/false/line style none"); "Undo Paste Special" put the sheet back |
 | H V W | Paste keeping source column widths | Menu bar, then dialog options | pass | read back "true/" (before: "false/"); "Undo Paste Special" put the sheet back |
@@ -445,15 +460,43 @@ What the results mean: **pass** = the effect was read back from the scratch work
 | 4 | Redo (Quick Access Toolbar) | None | not run | Not in Mac Excel |
 | L | Developer tab | None | not run | Not in Mac Excel |
 | Y 2 | Help tab | None | not run | Not in Mac Excel |
+| Paste Special: A | Paste all | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "All" selected; read back "" (before: "") |
+| Paste Special: F | Paste formulas | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Formulas" selected; read back "" (before: "") |
+| Paste Special: V | Paste values | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Values" selected; read back "" (before: "") |
+| Paste Special: T | Paste formats | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Formats" selected; read back "" (before: "") |
+| Paste Special: C | Paste comments and notes | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Comments and Notes" selected; read back "" (before: "") |
+| Paste Special: N | Paste validation | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Validation" selected; read back "" (before: "") |
+| Paste Special: H | Paste all using source theme | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "All using Source theme" selected; read back "" (before: "") |
+| Paste Special: X | Paste all except borders | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "All except borders" selected; read back "" (before: "") |
+| Paste Special: W | Paste column widths | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Column widths" selected; read back "" (before: "") |
+| Paste Special: R | Paste formulas and number formats | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Formula and number formats" selected; read back "" (before: "") |
+| Paste Special: U | Paste values and number formats | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Values and number formats" selected; read back "" (before: "") |
+| Paste Special: G | Paste all merging conditional formats | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "All, merge conditional formats" selected; read back "" (before: "") |
+| Paste Special: O | Operation: none | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "None" selected; read back "" (before: "") |
+| Paste Special: D | Operation: add | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Add" selected; read back "" (before: "") |
+| Paste Special: S | Operation: subtract | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Subtract" selected; read back "" (before: "") |
+| Paste Special: M | Operation: multiply | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Multiply" selected; read back "" (before: "") |
+| Paste Special: I | Operation: divide | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Divide" selected; read back "" (before: "") |
+| Paste Special: B | Skip blanks on/off | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Skip Blanks" selected; read back "" (before: "") |
+| Paste Special: E | Transpose on/off | Option in the open dialog | dialog verified | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); "Paste Special" opened with "Transpose" selected; read back "" (before: "") |
+| Paste Special: L | Paste link (pastes at once) | Option in the open dialog | pass | dialog belongs to the scratch workbook (dialog window "Paste Special" opened after the test's press); read back "true/true/true" (before: "false/false/false"); "Undo Paste Link" put the sheet back |
 
 ## Locators
 
 Every menu path and ribbon control named in `sequences.json`, looked up in Excel without pressing anything. An action is only ever sent to something that matches exactly once; with no match or several, nothing is pressed. (Options inside dialogs and items inside drop-downs are held to the same rule when the action runs.)
 
-Locators: 382 of 383 menu paths and ribbon controls match exactly one thing in Excel.
+Locators: 389 of 398 menu paths and ribbon controls match exactly one thing in Excel.
 
 | Keys | Looks for | Problem |
 |------|-----------|---------|
+| W K | Navigation (View tab) | 0 matches |
+| W R | Ruler (View tab) | 0 matches |
+| W V F | Formula Bar (View tab) | 0 matches |
+| W V H | Headings (View tab) | 0 matches |
+| W E F | Focus Cell (View tab) | 0 matches |
+| W M V | View Macros (View tab) | 0 matches |
+| W M R | Record Macro (View tab) | 0 matches |
+| W M U | Use Relative References (View tab) | 0 matches |
 | F T | Excel > Settings... | Excel shows no menu item "Settings..." under Excel > Settings... |
 
 ## KeyTip positions
@@ -462,10 +505,10 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 
 | Keys so far | Badge goes on | Result |
 |-------------|---------------|--------|
-| H | the Home tab | found at 7,73 62x26 |
-| H V | Paste (Home tab) | found at 17,108 50x66 |
+| H | the Home tab | found at 161,123 62x26 |
+| H V | Paste (Home tab) | found at 171,158 50x66 |
 | H V S | Paste Special... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H O | Format (Home tab) | found at 1184,108 50x66 |
+| H O | Format (Home tab) | found at 1025,201 78x22 |
 | H O I | AutoFit Column Width (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H O A | AutoFit Row Height (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H O W | Column Width... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
@@ -473,17 +516,17 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | H O R | Rename Sheet (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H O E | Format Cells... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H O U | Hide & Unhide (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H I | Insert (Home tab) | found at 1084,108 50x66 |
+| H I | Insert (Home tab) | found at 1025,157 71x22 |
 | H I R | Insert Sheet Rows (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H I C | Insert Sheet Columns (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H I I | Insert Cells... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H I S | Insert Sheet (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H D | Delete (Home tab) | found at 1134,108 50x66 |
+| H D | Delete (Home tab) | found at 1025,179 75x22 |
 | H D R | Delete Sheet Rows (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H D C | Delete Sheet Columns (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H D D | Delete Cells... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H D S | Delete Sheet (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H B | Borders (Home tab) | found at 260,143 38x26 |
+| H B | Borders (Home tab) | found at 381,193 38x26 |
 | H B A | All Borders (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B S | Outside Borders (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B T | Thick Box Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
@@ -492,208 +535,208 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | H B L | Left Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B R | Right Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B N | No Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H H | Shading (Home tab) | found at 313,143 38x26 |
-| H F C | Font Color (Home tab) | found at 351,143 38x26 |
-| H F P | Format (Home tab) | found at 67,151 69x22 |
-| H F D | Find & Select (Home tab) | found at 1390,108 50x66 |
+| H H | Shading (Home tab) | found at 434,193 38x26 |
+| H F C | Font Color (Home tab) | found at 472,193 38x26 |
+| H F P | Format (Home tab) | found at 221,201 24x22 |
+| H F D | Find & Select (Home tab) | found at 1208,158 50x66 |
 | H F D F | Find... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F D R | Replace... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F D G | Go To... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F D S | Go To Special... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H 1 | Bold (Home tab) | found at 155,143 26x26 |
-| H 2 | Italic (Home tab) | found at 181,143 26x26 |
-| H 3 | Underline (Home tab) | found at 207,143 38x26 |
+| H 1 | Bold (Home tab) | found at 276,193 26x26 |
+| H 2 | Italic (Home tab) | found at 302,193 26x26 |
+| H 3 | Underline (Home tab) | found at 328,193 38x26 |
 | H 3 U | Underline (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H K | Comma Style (Home tab) | found at 789,143 26x26 |
-| H P | Percent Style (Home tab) | found at 763,143 26x26 |
-| H A N | Accounting Number Format (Home tab) | found at 725,143 38x26 |
-| H 0 | Increase Decimal (Home tab) | found at 830,143 26x26 |
-| H 9 | Decrease Decimal (Home tab) | found at 856,143 26x26 |
-| H A L | Align Left (Home tab) | found at 425,143 26x26 |
-| H A C | Center (Home tab) | found at 451,143 26x26 |
-| H A R | Align Right (Home tab) | found at 477,143 26x26 |
-| H A T | Top Align (Home tab) | found at 425,111 26x26 |
-| H A M | Middle Align (Home tab) | found at 451,111 26x26 |
-| H A B | Bottom Align (Home tab) | found at 477,111 26x26 |
-| H M | Merge & Center (Home tab) | found at 585,143 121x26 |
+| H K | Comma Style (Home tab) | found at 737,193 26x26 |
+| H P | Percent Style (Home tab) | found at 711,193 26x26 |
+| H A N | Accounting Number Format (Home tab) | found at 673,193 38x26 |
+| H 0 | Increase Decimal (Home tab) | found at 778,193 26x26 |
+| H 9 | Decrease Decimal (Home tab) | found at 804,193 26x26 |
+| H A L | Align Left (Home tab) | found at 546,179 24x22 |
+| H A C | Center (Home tab) | found at 570,179 24x22 |
+| H A R | Align Right (Home tab) | found at 594,179 24x22 |
+| H A T | Top Align (Home tab) | found at 546,157 24x22 |
+| H A M | Middle Align (Home tab) | found at 570,157 24x22 |
+| H A B | Bottom Align (Home tab) | found at 594,157 24x22 |
+| H M | Merge & Center (Home tab) | found at 618,179 36x22 |
 | H M C | Merge & Center (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H M U | Unmerge Cells (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H W | Wrap Text (Home tab) | found at 585,111 93x26 |
-| H E | Clear (Home tab) | found at 1253,151 68x22 |
+| H W | Wrap Text (Home tab) | found at 618,157 36x22 |
+| H E | Clear (Home tab) | found at 1122,201 36x22 |
 | H E A | Clear All (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H E F | Clear Formats (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H E C | Clear Contents (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H S | Sort & Filter (Home tab) | found at 1340,108 50x66 |
+| H S | Sort & Filter (Home tab) | found at 1158,158 50x66 |
 | H S S | Sort A to Z (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H S O | Sort Z to A (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H S U | Custom Sort... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H S F | Filter (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H S C | Clear (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A | the Data tab | found at 362,73 54x26 |
-| A S A | Sort A to Z (Data tab) | found at 708,111 26x26 |
-| A S D | Sort Z to A (Data tab) | found at 708,143 26x26 |
-| A S S | Sort (Data tab) | found at 734,108 38x66 |
-| A T | Filter (Data tab) | found at 772,108 38x66 |
-| A C | Clear (Data tab) | found at 810,107 59x22 |
-| A G | Group (Data tab) | found at 1344,107 73x22 |
-| A U | Ungroup (Data tab) | found at 1344,129 85x22 |
-| A J | Show Detail (Data tab) | found at 1430,111 26x26 |
-| A H | Hide Detail (Data tab) | found at 1430,143 26x26 |
-| A V | Data Validation (Data tab) | found at 1138,111 118x26 |
+| A | the Data tab | found at 516,123 54x26 |
+| A S A | Sort A to Z (Data tab) | found at 790,161 26x26 |
+| A S D | Sort Z to A (Data tab) | found at 790,193 26x26 |
+| A S S | Sort (Data tab) | found at 816,158 38x66 |
+| A T | Filter (Data tab) | found at 854,158 38x66 |
+| A C | Clear (Data tab) | found at 892,157 59x22 |
+| A G | Group (Data tab) | found at 1242,157 73x22 |
+| A U | Ungroup (Data tab) | found at 1242,179 85x22 |
+| A J | Show Detail (Data tab) | found at 1328,161 26x26 |
+| A H | Hide Detail (Data tab) | found at 1328,193 26x26 |
+| A V | Data Validation (Data tab) | found at 1116,161 38x26 |
 | A V V | Data Validation... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A E | Text to Columns (Data tab) | found at 912,108 50x66 |
-| A M | Remove Duplicates (Data tab) | found at 1008,139 130x26 |
-| M | the Formulas tab | found at 281,73 83x26 |
-| M H | Show Formulas (Formulas tab) | found at 903,108 52x66 |
-| M N | Name Manager (Formulas tab) | found at 566,108 50x66 |
-| M M | Define Name (Formulas tab) | found at 616,107 107x22 |
+| A E | Text to Columns (Data tab) | found at 994,158 50x66 |
+| A M | Remove Duplicates (Data tab) | found at 1090,189 26x26 |
+| M | the Formulas tab | found at 435,123 83x26 |
+| M H | Show Formulas (Formulas tab) | found at 1058,158 52x66 |
+| M N | Name Manager (Formulas tab) | found at 721,158 50x66 |
+| M M | Define Name (Formulas tab) | found at 771,157 107x22 |
 | M M D | Define Name... (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| N | the Insert tab | found at 67,73 61x26 |
-| N V | PivotTable (Insert tab) | found at 18,108 58x66 |
-| W | the View tab | found at 481,73 55x26 |
-| W F | Freeze Panes (View tab) | found at 1076,108 50x66 |
+| N | the Insert tab | found at 221,123 61x26 |
+| N V | PivotTable (Insert tab) | found at 171,158 58x66 |
+| W | the View tab | found at 635,123 55x26 |
+| W F | Freeze Panes (View tab) | found at 1018,158 50x66 |
 | W F F | Freeze Panes (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | W F R | Freeze Top Row (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | W F C | Freeze First Column (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| W V G | Gridlines (View tab) | found at 547,129 75x22 |
-| W Q | Zoom (View tab) | found at 810,111 101x26 |
-| W J | Zoom to 100% (View tab) | found at 767,143 107x26 |
-| W G | Zoom to Selection (View tab) | found at 911,108 53x66 |
-| P | the Page Layout tab | found at 181,73 102x26 |
-| P S P | Page Setup (Page Layout tab) | found at 530,108 38x66 |
-| M F | Insert Function (Formulas tab) | found at 18,108 50x66 |
-| M U | AutoSum (Formulas tab) | found at 83,108 51x66 |
+| W V G | Gridlines (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| W Q | Zoom (View tab) | found at 752,161 101x26 |
+| W J | Zoom to 100% (View tab) | found at 709,193 107x26 |
+| W G | Zoom to Selection (View tab) | found at 853,158 53x66 |
+| P | the Page Layout tab | found at 335,123 102x26 |
+| P S P | Page Setup (Page Layout tab) | found at 684,158 38x66 |
+| M F | Insert Function (Formulas tab) | found at 173,158 50x66 |
+| M U | AutoSum (Formulas tab) | found at 238,158 51x66 |
 | M U S | Sum (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M U A | Average (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M U C | Count Numbers (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M U M | Max (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | M U I | Min (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M R | Recently Used (Formulas tab) | found at 134,108 50x66 |
-| M I | Financial (Formulas tab) | found at 184,108 50x66 |
-| M L | Logical (Formulas tab) | found at 235,108 50x66 |
-| M T | Text (Formulas tab) | found at 285,108 50x66 |
-| M E | Date & Time (Formulas tab) | found at 335,108 50x66 |
-| M O | Lookup & Reference (Formulas tab) | found at 385,108 57x66 |
-| M G | Math & Trig (Formulas tab) | found at 442,108 50x66 |
+| M R | Recently Used (Formulas tab) | found at 289,158 50x66 |
+| M I | Financial (Formulas tab) | found at 339,158 50x66 |
+| M L | Logical (Formulas tab) | found at 390,158 50x66 |
+| M T | Text (Formulas tab) | found at 440,158 50x66 |
+| M E | Date & Time (Formulas tab) | found at 490,158 50x66 |
+| M O | Lookup & Reference (Formulas tab) | found at 540,158 57x66 |
+| M G | Math & Trig (Formulas tab) | found at 597,158 50x66 |
 | M M A | Apply Names... (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M S | Use in Formula (Formulas tab) | found at 616,129 117x22 |
+| M S | Use in Formula (Formulas tab) | found at 771,179 117x22 |
 | M S P | Paste Names... (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M C | Create from Selection (Formulas tab) | found at 616,151 143x22 |
-| M K | Error Checking (Formulas tab) | found at 956,108 53x66 |
+| M C | Create from Selection (Formulas tab) | found at 771,201 143x22 |
+| M K | Error Checking (Formulas tab) | found at 1111,158 53x66 |
 | M K K | Error Checking... (Formulas tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| M W | Watch Window (Formulas tab) | found at 1009,108 46x66 |
-| M B | Calculate Now (Formulas tab) | found at 1137,111 106x26 |
-| M J | Calculate Sheet (Formulas tab) | found at 1137,143 113x26 |
-| P T H | Themes (Page Layout tab) | found at 18,108 50x66 |
+| M W | Watch Window (Formulas tab) | found at 1164,158 46x66 |
+| M B | Calculate Now (Formulas tab) | found at 1292,161 106x26 |
+| M J | Calculate Sheet (Formulas tab) | found at 1292,193 113x26 |
+| P T H | Themes (Page Layout tab) | found at 172,158 50x66 |
 | P T H B | Browse for Themes... (Page Layout tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | P T H A | Save Current Theme... (Page Layout tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| P T C | Colors (Page Layout tab) | found at 68,111 76x26 |
-| P T F | Fonts (Page Layout tab) | found at 68,143 71x26 |
-| P M | Margins (Page Layout tab) | found at 163,108 50x66 |
+| P T C | Colors (Page Layout tab) | found at 222,161 76x26 |
+| P T F | Fonts (Page Layout tab) | found at 222,193 71x26 |
+| P M | Margins (Page Layout tab) | found at 317,158 50x66 |
 | P M A | Custom Margins... (Page Layout tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| P O | Orientation (Page Layout tab) | found at 213,108 62x66 |
-| P S Z | Size (Page Layout tab) | found at 275,108 50x66 |
-| P R | Print Area (Page Layout tab) | found at 325,108 50x66 |
+| P O | Orientation (Page Layout tab) | found at 367,158 62x66 |
+| P S Z | Size (Page Layout tab) | found at 429,158 50x66 |
+| P R | Print Area (Page Layout tab) | found at 479,158 50x66 |
 | P R S | Set Print Area (Page Layout tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | P R C | Clear Print Area (Page Layout tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| P B | Breaks (Page Layout tab) | found at 375,108 50x66 |
+| P B | Breaks (Page Layout tab) | found at 529,158 50x66 |
 | P B I | Insert Page Break (Page Layout tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | P B R | Remove Page Break (Page Layout tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | P B A | Reset All Page Breaks (Page Layout tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| P G | Background (Page Layout tab) | found at 425,108 66x66 |
-| P I | Print Titles (Page Layout tab) | found at 492,108 38x66 |
-| P S O | Page Setup (Page Layout tab) | found at 530,108 38x66 |
-| P W | Width: (Page Layout tab) | found at 670,111 91x26 |
-| P H | Height: (Page Layout tab) | found at 670,143 91x26 |
-| P V G | View@View Gridlines (Page Layout tab) | found at 780,129 56x22 |
-| P P G | Print@Print Gridlines (Page Layout tab) | found at 780,151 55x22 |
-| P V H | View@View Headings (Page Layout tab) | found at 839,129 56x22 |
-| P P H | Print@Print Headings (Page Layout tab) | found at 839,151 55x22 |
-| A P N | Get Data (Power Query) (Data tab) | found at 15,108 88x66 |
-| A O | Queries & Connections (Data tab) | found at 279,107 149x22 |
-| A K | Workbook Links (Data tab) | found at 279,151 113x22 |
-| A Y 3 | Reapply (Data tab) | found at 810,129 73x22 |
-| A Q | Advanced (Data tab) | found at 810,151 83x22 |
-| A F F | Flash Fill (Data tab) | found at 1008,111 78x26 |
-| A N | Consolidate (Data tab) | found at 1138,139 94x26 |
-| A W | What-If Analysis (Data tab) | found at 1275,108 50x66 |
+| P G | Background (Page Layout tab) | found at 579,158 66x66 |
+| P I | Print Titles (Page Layout tab) | found at 646,158 38x66 |
+| P S O | Page Setup (Page Layout tab) | found at 684,158 38x66 |
+| P W | Width: (Page Layout tab) | found at 824,161 91x26 |
+| P H | Height: (Page Layout tab) | found at 824,193 91x26 |
+| P V G | View@View Gridlines (Page Layout tab) | found at 934,179 56x22 |
+| P P G | Print@Print Gridlines (Page Layout tab) | found at 934,201 55x22 |
+| P V H | View@View Headings (Page Layout tab) | found at 993,179 56x22 |
+| P P H | Print@Print Headings (Page Layout tab) | found at 993,201 55x22 |
+| A P N | Get Data (Power Query) (Data tab) | found at 168,158 88x66 |
+| A O | Queries & Connections (Data tab) | found at 361,157 149x22 |
+| A K | Workbook Links (Data tab) | found at 361,201 113x22 |
+| A Y 3 | Reapply (Data tab) | found at 892,179 73x22 |
+| A Q | Advanced (Data tab) | found at 892,201 83x22 |
+| A F F | Flash Fill (Data tab) | found at 1090,161 26x26 |
+| A N | Consolidate (Data tab) | found at 1116,189 26x26 |
+| A W | What-If Analysis (Data tab) | found at 1173,158 50x66 |
 | A W S | Scenario Manager... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | A W G | Goal Seek... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | A W T | Data Table... (Data tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| A B | Subtotal (Data tab) | found at 1344,151 75x22 |
-| A Y 2 | Data Analysis (Data tab) | found at 1475,143 102x26 |
-| R | the Review tab | found at 414,73 69x26 |
-| R S | Spelling (Review tab) | found at 16,108 46x66 |
-| R E | Thesaurus (Review tab) | found at 62,108 59x66 |
-| R W | Workbook Statistics (Review tab) | found at 121,108 57x66 |
-| R A | Check Accessibility (Review tab) | found at 197,108 69x66 |
-| R L | Translate (Review tab) | found at 286,108 52x66 |
-| R G | Show Changes (Review tab) | found at 357,108 50x66 |
-| R C | New Comment (Review tab) | found at 427,108 55x66 |
-| R D | Delete (Review tab) | found at 482,108 39x66 |
-| R V | Previous Comment (Review tab) | found at 521,108 55x66 |
-| R N | Next Comment (Review tab) | found at 576,108 55x66 |
-| R H | Show Comments (Review tab) | found at 631,108 60x66 |
-| R T | Notes (Review tab) | found at 710,108 50x66 |
-| R P S | Protect Sheet (Review tab) | found at 779,108 43x66 |
-| R P W | Protect Workbook (Review tab) | found at 822,108 57x66 |
-| R I | Hide Ink (Review tab) | found at 1050,108 50x66 |
-| N S P | Recommended PivotTables (Insert tab) | found at 76,108 81x66 |
-| N T | Table (Insert tab) | found at 157,108 38x66 |
-| N P | Pictures (Insert tab) | found at 352,108 50x66 |
-| N S H | Shapes (Insert tab) | found at 402,108 50x66 |
-| N S 3 | 3D Models (Insert tab) | found at 490,107 96x22 |
-| N M | SmartArt (Insert tab) | found at 490,129 87x22 |
-| N S C | Screenshot (Insert tab) | found at 490,151 99x22 |
-| N C B | Checkbox (Insert tab) | found at 609,108 56x66 |
-| N R | Recommended Charts (Insert tab) | found at 684,108 81x66 |
-| N H I | Hierarchy (Insert tab) | found at 801,107 36x22 |
-| N S A | Statistical (Insert tab) | found at 801,126 36x22 |
-| N D | X Y (Scatter) (Insert tab) | found at 801,145 36x22 |
-| N I 1 | Waterfall (Insert tab) | found at 837,111 38x26 |
-| N S D | Combo (Insert tab) | found at 837,139 38x26 |
-| N S Z | PivotChart (Insert tab) | found at 925,108 59x66 |
-| N S L | Sparklines (Insert tab) | found at 1004,108 58x66 |
-| N S O | Sparklines (Insert tab) | found at 1004,108 58x66 |
-| N S W | Sparklines (Insert tab) | found at 1004,108 58x66 |
-| N S F | Slicer (Insert tab) | found at 1081,108 38x66 |
-| N S T | Timeline (Insert tab) | found at 1119,108 48x66 |
-| N I 2 | Link (Insert tab) | found at 1187,108 38x66 |
-| N X | Text Box (Insert tab) | found at 1318,108 38x66 |
-| N H 1 | Header & Footer (Insert tab) | found at 1356,108 53x66 |
-| N W | WordArt (Insert tab) | found at 1409,108 50x66 |
-| N J | Object (Insert tab) | found at 1459,108 39x66 |
-| N E | Equation (Insert tab) | found at 1518,108 50x66 |
-| N U | Symbol (Insert tab) | found at 1568,108 43x66 |
-| W L | Normal (View tab) | found at 277,108 42x66 |
-| W I | Page Break Preview (View tab) | found at 320,108 63x66 |
-| W P | Page Layout (View tab) | found at 383,108 40x66 |
-| W C | Custom Views (View tab) | found at 423,108 45x66 |
-| W K | Navigation (View tab) | found at 487,108 60x66 |
-| W R | Ruler (View tab) | found at 547,107 58x22 |
-| W V F | Formula Bar (View tab) | found at 547,151 91x22 |
-| W V H | Headings (View tab) | found at 638,107 78x22 |
-| W N | New Window (View tab) | found at 983,108 46x66 |
-| W A | Arrange All (View tab) | found at 1029,108 46x66 |
-| W S | Split (View tab) | found at 1126,107 56x22 |
-| W H | Hide (View tab) | found at 1126,129 56x22 |
-| W U | Unhide (View tab) | found at 1126,151 69x22 |
-| W B | View Side by Side (View tab) | found at 1210,107 123x22 |
-| W Y | Synchronous Scrolling (View tab) | found at 1210,129 146x22 |
-| W T | Reset Window Position (View tab) | found at 1210,151 148x22 |
-| W W | Switch Windows (View tab) | found at 1373,108 51x66 |
-| W M V | View Macros (View tab) | found at 1443,108 43x66 |
-| W M R | Record Macro (View tab) | found at 1486,108 42x66 |
-| W M U | Use Relative References (View tab) | found at 1528,108 68x66 |
-| H X | Cut (Home tab) | found at 67,107 51x22 |
-| H C | Copy (Home tab) | found at 67,129 68x22 |
+| A B | Subtotal (Data tab) | found at 1242,201 75x22 |
+| A Y 2 | Data Analysis (Data tab) | found at 1373,193 102x26 |
+| R | the Review tab | found at 568,123 69x26 |
+| R S | Spelling (Review tab) | found at 170,158 46x66 |
+| R E | Thesaurus (Review tab) | found at 216,158 59x66 |
+| R W | Workbook Statistics (Review tab) | found at 275,158 57x66 |
+| R A | Check Accessibility (Review tab) | found at 351,158 69x66 |
+| R L | Translate (Review tab) | found at 440,158 52x66 |
+| R G | Show Changes (Review tab) | found at 511,158 50x66 |
+| R C | New Comment (Review tab) | found at 581,158 55x66 |
+| R D | Delete (Review tab) | found at 636,158 39x66 |
+| R V | Previous Comment (Review tab) | found at 675,158 55x66 |
+| R N | Next Comment (Review tab) | found at 730,158 55x66 |
+| R H | Show Comments (Review tab) | found at 785,158 60x66 |
+| R T | Notes (Review tab) | found at 864,158 50x66 |
+| R P S | Protect Sheet (Review tab) | found at 933,158 43x66 |
+| R P W | Protect Workbook (Review tab) | found at 976,158 57x66 |
+| R I | Hide Ink (Review tab) | found at 1204,158 50x66 |
+| N S P | Recommended PivotTables (Insert tab) | found at 229,158 81x66 |
+| N T | Table (Insert tab) | found at 310,158 38x66 |
+| N P | Pictures (Insert tab) | found at 505,157 36x22 |
+| N S H | Shapes (Insert tab) | found at 505,179 36x22 |
+| N S 3 | 3D Models (Insert tab) | found at 541,157 36x22 |
+| N M | SmartArt (Insert tab) | found at 541,179 36x22 |
+| N S C | Screenshot (Insert tab) | found at 541,201 36x22 |
+| N C B | Checkbox (Insert tab) | found at 596,158 56x66 |
+| N R | Recommended Charts (Insert tab) | found at 671,158 81x66 |
+| N H I | Hierarchy (Insert tab) | found at 789,157 36x22 |
+| N S A | Statistical (Insert tab) | found at 789,176 36x22 |
+| N D | X Y (Scatter) (Insert tab) | found at 789,195 36x22 |
+| N I 1 | Waterfall (Insert tab) | found at 825,161 38x26 |
+| N S D | Combo (Insert tab) | found at 825,189 38x26 |
+| N S Z | PivotChart (Insert tab) | found at 913,158 59x66 |
+| N S L | Sparklines (Insert tab) | found at 991,158 58x66 |
+| N S O | Sparklines (Insert tab) | found at 991,158 58x66 |
+| N S W | Sparklines (Insert tab) | found at 991,158 58x66 |
+| N S F | Slicer (Insert tab) | found at 1069,161 62x26 |
+| N S T | Timeline (Insert tab) | found at 1069,193 76x26 |
+| N I 2 | Link (Insert tab) | found at 1164,158 38x66 |
+| N X | Text Box (Insert tab) | found at 1295,158 38x66 |
+| N H 1 | Header & Footer (Insert tab) | found at 1333,158 53x66 |
+| N W | WordArt (Insert tab) | found at 1387,161 38x26 |
+| N J | Object (Insert tab) | found at 1387,193 26x26 |
+| N E | Equation (Insert tab) | found at 1444,161 86x26 |
+| N U | Symbol (Insert tab) | found at 1444,193 71x26 |
+| W L | Normal (View tab) | found at 430,158 42x66 |
+| W I | Page Break Preview (View tab) | found at 473,158 63x66 |
+| W P | Page Layout (View tab) | found at 536,158 40x66 |
+| W C | Custom Views (View tab) | found at 576,158 45x66 |
+| W K | Navigation (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| W R | Ruler (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| W V F | Formula Bar (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| W V H | Headings (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| W N | New Window (View tab) | found at 925,158 46x66 |
+| W A | Arrange All (View tab) | found at 971,158 46x66 |
+| W S | Split (View tab) | found at 1068,157 56x22 |
+| W H | Hide (View tab) | found at 1068,179 56x22 |
+| W U | Unhide (View tab) | found at 1068,201 69x22 |
+| W B | View Side by Side (View tab) | found at 1152,157 123x22 |
+| W Y | Synchronous Scrolling (View tab) | found at 1152,179 146x22 |
+| W T | Reset Window Position (View tab) | found at 1152,201 148x22 |
+| W W | Switch Windows (View tab) | found at 1315,158 51x66 |
+| W M V | View Macros (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| W M R | Record Macro (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| W M U | Use Relative References (View tab) | NOT FOUND (or not exactly one match) on the ribbon |
+| H X | Cut (Home tab) | found at 221,157 24x22 |
+| H C | Copy (Home tab) | found at 221,179 36x22 |
 | H C C | Copy (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H C P | Copy as Picture... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H V K | Keep Source Formatting (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F F | Font: (Home tab) | found at 155,111 143x26 |
-| H F S | Font Size: (Home tab) | found at 298,111 56x26 |
-| H F G | Increase Font Size (Home tab) | found at 354,111 26x26 |
-| H F K | Decrease Font Size (Home tab) | found at 380,111 26x26 |
+| H F F | Font: (Home tab) | found at 276,161 143x26 |
+| H F S | Font Size: (Home tab) | found at 419,161 56x26 |
+| H F G | Increase Font Size (Home tab) | found at 475,161 26x26 |
+| H F K | Decrease Font Size (Home tab) | found at 501,161 26x26 |
 | H 3 D | Double Underline (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B B | Bottom Double Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B H | Thick Bottom Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
@@ -701,23 +744,23 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | H B C | Top and Thick Bottom Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B U | Top and Double Bottom Border (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H B M | More Borders... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F Q | Orientation (Home tab) | found at 518,111 38x26 |
+| H F Q | Orientation (Home tab) | found at 609,201 36x22 |
 | H F Q M | Format Cell Alignment (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H 5 | Decrease Indent (Home tab) | found at 518,143 26x26 |
-| H 6 | Increase Indent (Home tab) | found at 544,143 26x26 |
+| H 5 | Decrease Indent (Home tab) | found at 546,201 24x22 |
+| H 6 | Increase Indent (Home tab) | found at 570,201 24x22 |
 | H M A | Merge Across (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H M M | Merge Cells (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H N | Number Format (Home tab) | found at 725,111 157x26 |
+| H N | Number Format (Home tab) | found at 673,161 157x26 |
 | H O D | Default Width... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H O M | Move or Copy Sheet... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H O L | Lock Cell (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H U | AutoSum (Home tab) | found at 1253,107 87x22 |
+| H U | AutoSum (Home tab) | found at 1122,157 36x22 |
 | H U S | Sum (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H U A | Average (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H U C | Count Numbers (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H U M | Max (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H U I | Min (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H F I | Fill (Home tab) | found at 1253,129 56x22 |
+| H F I | Fill (Home tab) | found at 1122,179 36x22 |
 | H F I D | Down (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F I R | Right (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F I U | Up (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
@@ -734,14 +777,14 @@ Where the letter badges go on Excel's ribbon, read from the real ribbon through 
 | H F D C | Conditional Formatting (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F D N | Constants (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H F D V | Data Validation (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| J I | the Draw tab | found at 126,73 57x26 |
-| J I L | Lasso Select (Draw tab) | found at 106,108 38x66 |
-| J I E | Eraser (Draw tab) | found at 56,108 50x66 |
-| J I D | Draw (Draw tab) | found at 18,108 38x66 |
-| J I A | Add (Draw tab) | found at 411,108 50x66 |
+| J I | the Draw tab | found at 280,123 57x26 |
+| J I L | Lasso Select (Draw tab) | found at 259,158 38x66 |
+| J I E | Eraser (Draw tab) | found at 209,158 50x66 |
+| J I D | Draw (Draw tab) | found at 171,158 38x66 |
+| J I A | Add (Draw tab) | found at 564,158 50x66 |
 | J I T | Draw with
-Trackpad (Draw tab) | found at 480,108 62x67 |
-| H L | Conditional Formatting (Home tab) | found at 901,108 63x66 |
+Trackpad (Draw tab) | found at 633,158 62x67 |
+| H L | Conditional Formatting (Home tab) | found at 849,157 157x22 |
 | H L H | Highlight Cells Rules (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L H G | Greater Than... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L H L | Less Than... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
@@ -770,19 +813,51 @@ Trackpad (Draw tab) | found at 480,108 62x67 |
 | H L C E | Clear Rules from Entire Sheet (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L N | New Rule... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H L R | Manage Rules... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H T | Format as Table (Home tab) | found at 965,108 50x66 |
+| H T | Format as Table (Home tab) | found at 849,179 122x22 |
 | H T N | New Table Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H T P | New PivotTable Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| H J | Cell Styles (Home tab) | found at 1015,108 50x66 |
+| H J | Cell Styles (Home tab) | found at 849,201 95x22 |
 | H J N | New Cell Style... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
 | H J M | Merge Styles... (Home tab) | NOT FOUND (or not exactly one match) on the ribbon |
-| N N S | Icons (Insert tab) | found at 452,108 38x66 |
-| N F R | Forms (Insert tab) | found at 214,108 50x66 |
-| P S C | Page Setup (Page Layout tab) | found at 530,108 38x66 |
-| N C 1 | Column (Insert tab) | found at 765,107 36x22 |
-| N N 1 | Line (Insert tab) | found at 765,126 36x22 |
-| N Q | Pie (Insert tab) | found at 765,145 36x22 |
+| N N S | Icons (Insert tab) | found at 505,201 24x22 |
+| N F R | Forms (Insert tab) | found at 367,158 50x66 |
+| P S C | Page Setup (Page Layout tab) | found at 684,158 38x66 |
+| N C 1 | Column (Insert tab) | found at 753,157 36x22 |
+| N N 1 | Line (Insert tab) | found at 753,176 36x22 |
+| N Q | Pie (Insert tab) | found at 753,195 36x22 |
 
-KeyTips: 187 of 319 badge positions found on the ribbon; the other 132 fall back to the floating panel.
+KeyTips: 179 of 319 badge positions found on the ribbon; the other 140 fall back to the floating panel.
 
-Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.01 s, Data 0.16 s, Formulas 0.15 s, Insert 0.15 s, View 0.15 s, Page Layout 0.15 s, Review 0.15 s, Draw 0.15 s.
+Each tab was shown and read the way the live hints do it, within their 0.7 s allowance. Measured: Home 0.01 s, Data 0.24 s, Formulas 0.10 s, Insert 0.16 s, View 0.15 s, Page Layout 0.15 s, Review 0.15 s, Draw 0.27 s.
+
+## Letters in the Paste Special dialog
+
+Read from the real dialog, opened on the scratch workbook by a dialog check, before anything in it was pressed, the way the live badges read it (within 0.7 s). A letter presses only a control found exactly once.
+
+| Letter | Presses | Found | Badge |
+|--------|---------|-------|-------|
+| Paste Special: A | All | exactly once | at 694,386 |
+| Paste Special: F | Formulas | exactly once | at 694,408 |
+| Paste Special: V | Values | exactly once | at 694,430 |
+| Paste Special: T | Formats | exactly once | at 694,452 |
+| Paste Special: C | Comments and Notes | exactly once | at 694,474 |
+| Paste Special: N | Validation | exactly once | at 694,496 |
+| Paste Special: H | All using Source theme | exactly once | at 897,386 |
+| Paste Special: X | All except borders | exactly once | at 897,408 |
+| Paste Special: W | Column widths | exactly once | at 897,430 |
+| Paste Special: R | Formula and number formats | exactly once | at 897,452 |
+| Paste Special: U | Values and number formats | exactly once | at 897,474 |
+| Paste Special: G | All, merge conditional formats | exactly once | at 897,496 |
+| Paste Special: O | None | exactly once | at 693,568 |
+| Paste Special: D | Add | exactly once | at 693,590 |
+| Paste Special: S | Subtract | exactly once | at 693,612 |
+| Paste Special: M | Multiply | exactly once | at 835,568 |
+| Paste Special: I | Divide | exactly once | at 835,590 |
+| Paste Special: B | Skip Blanks | exactly once | at 693,661 |
+| Paste Special: E | Transpose | exactly once | at 835,661 |
+| Paste Special: L | Paste Link | exactly once | at 681,701 |
+
+Controls the dialog has (radio buttons, checkboxes, buttons): All, All except borders, All using Source theme, Column widths, Formula and number formats, Formulas, Values and number formats, Formats, Values, Comments and Notes, Validation, All, merge conditional formats, Skip Blanks, Transpose, Paste Link, Cancel, OK, None, Add, Subtract, Multiply, Divide
+
+Paste Special letters: 20 of 20 controls found exactly once in the dialog.
+
