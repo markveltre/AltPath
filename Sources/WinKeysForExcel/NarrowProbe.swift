@@ -11,6 +11,11 @@ import WinKeysCore
 /// pass/fail per width to dist/narrow-probe/<app>/results.md.
 @MainActor
 enum NarrowProbe {
+    /// The open files as a list; the app answers "missing value" when none is open.
+    static func names(_ list: String) -> [String] {
+        list.isEmpty || list == "missing value" ? [] : list.components(separatedBy: ", ")
+    }
+
     static let widths: [CGFloat] = [1400, 1100, 900, 750, 600]
     static let height: CGFloat = 800
 
@@ -25,7 +30,7 @@ enum NarrowProbe {
     /// Home entries in groups that collapse first; those not in the app's file are skipped.
     static func entries(_ app: OfficeApp) -> [String] {
         switch app {
-        case .excel: ["H A C", "H A L", "H A R", "H 1", "H N", "H F C", "H O I", "H B B", "H W", "H M C"]
+        case .excel: ["H A C", "H A L", "H A R", "H 1", "H N", "H O I", "H B B", "H W", "H M C"]  // H F C left out: its colour menu does not close again in Excel 16.115 even on a wide ribbon
         case .word: ["H 1", "H A C", "H A L", "H A R", "H B B", "H F C M", "H E"]
         case .powerpoint: ["H 1", "H A C", "H A L", "H A R", "H F C M", "H E"]
         }
@@ -72,7 +77,9 @@ enum NarrowProbe {
             NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, _ in started.signal() }
             launchedHere = true
             let deadline = Date().addingTimeInterval(60)
-            while Date() < deadline, (try? SelfTest.workbookNames(app).get()) == nil {
+            while Date() < deadline,
+                  (try? SelfTest.workbookNames(app).get()) == nil
+                    || NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).isEmpty {
                 RunLoop.current.run(until: Date().addingTimeInterval(1))
             }
         }
@@ -98,7 +105,7 @@ enum NarrowProbe {
         if userTouched() { print("Stopped: \(inUse). Nothing was run."); return 2 }
         guard session.createScratchWorkbook(existing: before) else { return 2 }
         print("Scratch \(app.fileKind): \(session.workbook)")
-        let expected = (before.isEmpty ? [] : before.components(separatedBy: ", ")) + [session.workbook]
+        let expected = NarrowProbe.names(before) + [session.workbook]
 
         var results = ["# Narrow-window probe: \(app.name)", "",
                        "Written by `AltPath --probe-narrow --app \(app.rawValue)` on \(Date().formatted(date: .abbreviated, time: .shortened)).", "",
@@ -115,7 +122,7 @@ enum NarrowProbe {
             if userTouched() { stop = inUse; break }
             guard let window = scratchWindow(pid, title: session.workbook) else { stop = "the scratch window is no longer in front"; break }
             guard let names = try? SelfTest.workbookNames(app).get(),
-                  Set(names.isEmpty ? [] : names.components(separatedBy: ", ")) == Set(expected) else {
+                  Set(NarrowProbe.names(names)) == Set(expected) else {
                 stop = "the list of open \(app.fileKind)s changed unexpectedly"
                 break
             }
@@ -159,7 +166,7 @@ enum NarrowProbe {
         let after = (try? SelfTest.workbookNames(app).get()) ?? "(\(app.name) did not answer)"
         print("Open \(app.fileKind)s after:  \(after)")
         let untouched = closed && after == before
-        if launchedHere, untouched, after.isEmpty {
+        if launchedHere, untouched, NarrowProbe.names(after).isEmpty {
             _ = ActionRunner.runAppleScript(app.script(["quit"]))
         }
         if !userTouched(), let appInFront, appInFront.bundleIdentifier != app.bundleID { appInFront.activate() }
