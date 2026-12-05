@@ -594,6 +594,36 @@ The last one runs no sequence at all: it re-reads where the ribbon badges go and
 that every menu path and ribbon control in the file matches exactly one thing in Excel
 (a few seconds).
 
+## Narrow windows and a collapsed ribbon
+
+The letters are the same at every window size, as on Windows. When the window is so narrow
+that Office folds a ribbon group into one button (Alignment, Number, Font...), typing the
+letters of a control inside it opens that group, presses the control and closes the group
+again (a drop-down or box asked for stays open). A typed command opens only one group: the
+one the control is known to sit in, else the first group button shown; if the control is not
+in it, that group is closed and nothing else is tried (within the action's own time limit).
+The key hints, when showing a drop-down's items, may try up to six groups, best guess first,
+within about 1 s. Only buttons named after
+one of the tab's groups are ever opened, and nothing named like a command in the sequence
+file (so a group sharing a command's name, such as Page Setup, is not reached yet). Every group opened and not used is closed with
+its own cancel action, never with a key press. With the ribbon collapsed to its tab names,
+a tab letter presses the tab even when it is already selected, so its commands show (at most
+once in 4 s per window, and only with the app in front); AltPath does not fold the ribbon
+back afterwards: close it yourself as usual. Badges
+for controls hidden in a collapsed group stay in the floating panel.
+
+None of this has been seen working in a narrow window yet. To check, with the Mac left
+alone (it waits for 30 idle seconds, like the self-test, and refuses a full-screen window):
+
+    dist/AltPath.app/Contents/MacOS/AltPath --probe-narrow [--app excel|word|powerpoint]
+
+It makes a scratch file the way the self-test does, sets its window to 1400, 1100, 900, 750
+and 600 points wide, and at each width writes what Accessibility shows on every main tab
+(and inside each collapsed group on Home) to `dist/narrow-probe/<app>/width-<w>.txt`, then
+runs the self-test's checks for some Home entries in groups that collapse first and writes
+pass/fail per width to `dist/narrow-probe/<app>/results.md`. It puts the window back, closes
+the scratch file unsaved, and quits the app only if it started it and nothing else is open.
+
 ## Still to check with real Excel
 
 Each Option tap writes a line to the log (see below) saying whether it was accepted and

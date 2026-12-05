@@ -9,6 +9,17 @@ if let flag = CommandLine.arguments.firstIndex(of: "--self-test") {
         app: rest.firstIndex(of: "--app").flatMap { rest.indices.contains($0 + 1) ? OfficeApp(rawValue: rest[$0 + 1].lowercased()) : nil } ?? .excel))
 }
 
+if let flag = CommandLine.arguments.firstIndex(of: "--probe-narrow") {
+    let rest = Array(CommandLine.arguments[(flag + 1)...])
+    setvbuf(stdout, nil, _IOLBF, 0)
+    let named = rest.firstIndex(of: "--app").flatMap { rest.indices.contains($0 + 1) ? rest[$0 + 1].lowercased() : nil }
+    guard let office = named.map({ OfficeApp(rawValue: $0) }) ?? .excel else {
+        print("Unknown app \(named ?? ""): use excel, word or powerpoint.")
+        exit(2)
+    }
+    exit(NarrowProbe.run(app: office))
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

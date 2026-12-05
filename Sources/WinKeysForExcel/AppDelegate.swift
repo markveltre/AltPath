@@ -319,6 +319,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let ticket = hintTicket, number = hintTicket.advance()
         excelQueue.async {
             let stillWanted = { ticket.isCurrent(number) }
+            // A collapsed group handed to an action that never took it.
+            ExcelAX.closeParkedGroup()
+            // New letters: a drop-down or box still in use from the last action is let go.
+            if typed.isEmpty { ExcelAX.releaseInUse() }
             // A drop-down left open from an earlier level is closed, unless it is the one wanted now.
             // Kept only for the same drop-down, and only if no sub-menu of it is open when its
             // own lines are wanted again (after Esc from a sub-menu).
@@ -326,12 +330,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 ExcelAX.closeMenu(open)
                 dropDown.menu = nil
                 dropDown.submenuOpen = false
+                if let group = dropDown.group { ExcelAX.closeGroup(group) }
+                dropDown.group = nil
             }
             guard let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: HintTiming.ribbonReadAllowance, stillWanted: stillWanted)
             else { return }
             var elements = snapshot.elements, visible = snapshot.ribbon
-            if let wanted, stillWanted(), let opened = ExcelAX.openDropDown(excelPID, tab: wanted.tab, control: wanted.control, role: wanted.role) {
+            // The same drop-down again, inside a collapsed group already open: the search below
+            // takes that group over instead of opening (and so toggling) its button again.
+            // Parked only by a reading still wanted: a superseded one leaves it for the next reading or Esc to close.
+            if let wanted, stillWanted(), let group = dropDown.group, dropDown.control == "\(wanted.tab)|\(wanted.control)" {
+                ExcelAX.parkGroup(group, for: dropDown.control)
+                dropDown.group = nil
+            }
+            if let wanted, stillWanted(), let opened = ExcelAX.openDropDown(
+                excelPID, tab: wanted.tab, control: wanted.control, role: wanted.role, stillWanted: stillWanted) {
                 dropDown.menu = opened.menu
+                dropDown.group = opened.group
                 dropDown.control = "\(wanted.tab)|\(wanted.control)"
                 elements += opened.items
                 visible = snapshot.window
@@ -412,18 +427,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             default: break
             }
             let id = "\(tab)|\(control)"
-            excelQueue.async { [dropDown] in
-                if keep, dropDown.control == id { dropDown.menu = nil; dropDown.submenuOpen = false; return }
-                if let open = dropDown.menu { ExcelAX.closeMenu(open) }
-                dropDown.menu = nil
-                dropDown.submenuOpen = false
+            excelQueue.async { [dropDown, keep] in
+                if keep, dropDown.control == id {
+                    // The action takes the drop-down over, with the collapsed group it sits in.
+                    if let group = dropDown.group { ExcelAX.parkGroup(group, for: id) }
+                    dropDown.menu = nil
+                    dropDown.group = nil
+                    dropDown.submenuOpen = false
+                    ExcelAX.releaseInUse()
+                    return
+                }
+                dropDown.closeAll()
             }
             return
         }
         excelQueue.async { [dropDown] in
-            if let open = dropDown.menu { ExcelAX.closeMenu(open) }
-            dropDown.menu = nil
-            dropDown.submenuOpen = false
+            dropDown.closeAll()
         }
     }
 
@@ -448,6 +467,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             runsAction: sequence.runsAction && held != nil, excelInFront: excelPID != nil, actionRunning: actionRunning)
         guard decision == .run, let route = sequence.action.route, let excelPID, let held else {
             finish()
+            // Nothing will run: a collapsed group handed over for this action is closed now.
+            excelQueue.async { ExcelAX.closeParkedGroup() }
             switch decision {
             case .excelNotInFront:
                 log.notice("Alt \(keys, privacy: .public): Excel is no longer in front, nothing done")
@@ -474,6 +495,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     DispatchQueue.main.async { _ = self.engine.prolongActionHold(held.token) }
                 })
             let outcome = ActionRunner.perform(route, excelPID: excelPID, gate: gate)
+            // A drop-down or box left open in a collapsed group or ribbon: watched until the user is done.
+            if ExcelAX.hasGroupInUse { ExcelAX.watchInUse(on: self.excelQueue) }
             DispatchQueue.main.async {
                 self.actionRunning = false
                 self.engine.actionFinished(held.token)
@@ -724,4 +747,18 @@ final class OpenDropDown: @unchecked Sendable {
     var menu: AXUIElement?
     var control = ""
     var submenuOpen = false
+    /// The collapsed ribbon group (narrow window) opened to reach the drop-down.
+    var group: ExcelAX.OpenedGroup?
+
+    /// Closes the drop-down and the group it sits in. Only on the queue that talks to the app.
+    /// Also closes a parked group and lets go of a group in use.
+    func closeAll() {
+        if let menu { ExcelAX.closeMenu(menu) }
+        if let group { ExcelAX.closeGroup(group) }
+        ExcelAX.closeParkedGroup()
+        ExcelAX.releaseInUse()
+        menu = nil
+        group = nil
+        submenuOpen = false
+    }
 }

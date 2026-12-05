@@ -34,7 +34,7 @@ enum SelfTest {
 
     /// Seconds since a real key press or mouse click (events the test posts itself do not
     /// count). Zero while the screen is locked or asleep: Excel does nothing then.
-    private static func secondsSinceUserInput() -> TimeInterval {
+    static func secondsSinceUserInput() -> TimeInterval {
         let session = CGSessionCopyCurrentDictionary() as? [String: Any]
         if session?["CGSSessionScreenIsLocked"] != nil || CGDisplayIsAsleep(CGMainDisplayID()) != 0 { return 0 }
         return [CGEventType.keyDown, .leftMouseDown, .rightMouseDown, .scrollWheel]
@@ -307,6 +307,18 @@ struct Session {
     var dialogTables: [String: SequenceTable] = [:]
     /// Per dialog title: the report written the first time a check opened that dialog.
     private(set) var dialogReport: [String: [String]] = [:]
+    /// The narrow-window probe's "the user is back" test. When it answers true the check
+    /// stops before its next step that brings the app forward or presses anything, and the
+    /// run stops. Nil for the self-test, which repeats a disturbed row instead.
+    var userIsBack: (() -> Bool)?
+
+    /// True (and the run stopped) once `userIsBack` says so.
+    private mutating func stopIfUserIsBack() -> Bool {
+        guard let userIsBack, userIsBack() else { return false }
+        aborted = true
+        stopReason = "the keyboard or mouse was used, so the run stopped at once"
+        return true
+    }
 
     init(excelPID: pid_t, app: OfficeApp = .excel) {
         self.excelPID = excelPID
@@ -379,8 +391,10 @@ struct Session {
         print("STOPPED: \(stopReason).")
     }
 
-    mutating func closeScratchWorkbook() -> Bool {
-        closeLeftoverDialog()
+    /// `mayActivate` false (the narrow-window probe after the user was seen at the Mac): no
+    /// leftover dialog is looked for, since that brings the app to the front.
+    mutating func closeScratchWorkbook(mayActivate: Bool = true) -> Bool {
+        if mayActivate { closeLeftoverDialog() }
         let quoted = ExcelScript.quoted(workbook)
         let kind = app.fileKind
         guard case .success(let left) = excel([
@@ -393,6 +407,9 @@ struct Session {
     // MARK: - One sequence
 
     mutating func test(_ sequence: KeySequence) -> SelfTest.Row {
+        // No app timer watches a drop-down or box left open in a collapsed group here (the
+        // live app has one): it is let go at the end of every check, on every way out.
+        defer { ExcelAX.releaseInUse() }
         func row(_ result: String, _ detail: String) -> SelfTest.Row {
             SelfTest.Row(sequence: sequence, result: result, detail: detail)
         }
@@ -401,6 +418,7 @@ struct Session {
             return row(SelfTest.notRun, sequence.reason ?? "No Mac equivalent")
         }
         guard !aborted else { return row(SelfTest.notRun, "The self-test stopped early: \(stopReason)") }
+        if stopIfUserIsBack() { return row(SelfTest.notRun, stopReason) }
         let checks = Check.checks(for: app)
         guard let check = checks.all.first(where: { $0.keys.contains(keys) }) else {
             // A plain ribbon button, drop-down or box with no check of its own: the badge is
@@ -409,8 +427,12 @@ struct Session {
                 if case .chooseItem = use { return row(SelfTest.notRun, "No check has been written for this drop-down item") }
                 guard waitUntilScratchHasFocus() else { return row(SelfTest.notRun, "The scratch workbook was not in front") }
                 do {
-                    _ = try ExcelAX.ribbonControl(excelPID, tab: tab, control: control, role: role)
-                    return row(SelfTestResults.located, "\"\(control)\" found exactly once on the \(tab) tab; not pressed")
+                    let hit = try ExcelAX.findRibbonControl(excelPID, tab: tab, control: control, role: role)
+                    guard let group = hit.group else {
+                        return row(SelfTestResults.located, "\"\(control)\" found exactly once on the \(tab) tab; not pressed")
+                    }
+                    ExcelAX.closeGroup(group)
+                    return row(SelfTestResults.located, "\"\(control)\" found exactly once in the collapsed \(group.name) group on the \(tab) tab; not pressed")
                 } catch {
                     return row(SelfTest.failed, (error as? AXFailure)?.message ?? "\(error)")
                 }
@@ -431,6 +453,7 @@ struct Session {
         func row(_ result: String, _ detail: String) -> SelfTest.Row {
             SelfTest.Row(sequence: sequence, result: result, detail: detail)
         }
+        if stopIfUserIsBack() { return row(SelfTest.notRun, stopReason) }
         closeLeftoverDialog()
         guard !aborted else { return row(SelfTest.notRun, "The self-test stopped early: \(stopReason)") }
         // Nothing of ours is left open: whatever dialog shows from here on, until this check's
@@ -479,6 +502,7 @@ struct Session {
             "set sld to slide (count of slides of pres) of pres",
         ]
         }
+        if stopIfUserIsBack() { return row(SelfTest.notRun, stopReason) }
         let setup = excel(prepare + check.setup + (check.read.isEmpty ? ["return \"\""] : check.read))
         let before: String
         switch setup {
@@ -536,6 +560,7 @@ struct Session {
         defer { expectedWindowTitle = nil }
         // Under the time limits a key press gets, so a pass here is a pass at the keyboard's pace.
         ActionRunner.lastScratchCheck.withLock { $0 = "" }
+        if stopIfUserIsBack() { return row(SelfTest.notRun, stopReason) }
         let outcome = ActionRunner.perform(route, excelPID: excelPID, gate: .timedLikeTheKeyboard(), requireWorkbook: workbook, windowsBefore: windowsBeforePress)
         if let why = outcome.problem {
             // If the scratch workbook lost the front, whatever is open now is the user's: leave it alone.
@@ -603,6 +628,7 @@ struct Session {
             notes.append("no undo: \(why) (the Edit menu shows \"\(ExcelAX.undoMenuTitle(excelPID) ?? "?")\")")
         } else {
             // Undo is pressed in the scratch workbook or not at all.
+            if stopIfUserIsBack() { return row(SelfTest.notRun, "It ran; undo was not tried: \(stopReason)") }
             guard waitUntilScratchHasFocus() else {
                 let window = ExcelAX.focusedWindow(excelPID)
                 let front = "Excel in front: \(ExcelAX.isFrontmost(excelPID)), focused window: \(window.flatMap { ExcelAX.string($0, "AXTitle") } ?? "none")"

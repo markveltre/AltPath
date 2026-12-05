@@ -47,7 +47,8 @@ final class ActionGate {
             stillWanted: { true }, cleanupBegins: {})
     }
 
-    var mayPress: Bool { stillWanted() && ExcelAX.now < deadline }
+    /// Never once cleanup has begun: from then on the action only closes what it opened.
+    var mayPress: Bool { !cleaningUp && stillWanted() && ExcelAX.now < deadline }
 
     func press(_ action: String, on element: AXUIElement, isTheCommand: Bool = true) throws {
         // Nothing that waits on Excel may come between this question and the press.
@@ -106,6 +107,9 @@ enum ActionRunner {
         let limit = gate.deadline
         ExcelAX.giveUpAt.withLock { $0 = limit }
         defer { ExcelAX.giveUpAt.withLock { $0 = .infinity } }
+        // A collapsed group the badges opened and handed to this action: if the action did not
+        // take it over (it stopped early, or is another route), it is closed on every way out.
+        defer { ExcelAX.closeParkedGroup() }
         guard ExcelAX.isFrontmost(excelPID) else { return .notRun("Excel is not the front app") }
 
         switch route {
