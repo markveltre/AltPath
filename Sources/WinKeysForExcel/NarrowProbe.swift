@@ -6,7 +6,9 @@ import WinKeysCore
 /// to run while nobody uses the Mac. On a scratch file made the way the self-test makes one
 /// (and closed unsaved the same way), it sets the window to several widths and, at each,
 /// writes what Accessibility shows of every main tab's commands (and of each collapsed group
-/// on Home, opened and closed again) to dist/narrow-probe/<app>/width-<w>.txt, then runs the
+/// on Home, opened and closed again) to dist/narrow-probe/<app>/width-<w>.txt, with the badges
+/// the live app would draw there (the tab's control badges, the collapsed groups' "Z" KeyTips,
+/// and on Home, with each group opened the way its KeyTip opens it, the badges inside), then runs the
 /// self-test's own checks for some Home entries in commonly collapsing groups and writes
 /// pass/fail per width to dist/narrow-probe/<app>/results.md.
 @MainActor
@@ -134,6 +136,8 @@ enum NarrowProbe {
                 if userTouched() { stop = inUse; break }
                 guard scratchWindow(pid, title: session.workbook) != nil else { stop = "the scratch window lost the front"; break }
                 dump += dumpTab(pid, tab: tab, app: app, openGroups: tab == "Home")
+                if userTouched() { stop = inUse; break }
+                dump += badgeLines(pid, tab: tab, app: app, table: table, openGroups: tab == "Home")
             }
             try? dump.joined(separator: "\n").write(to: folder.appendingPathComponent("width-\(Int(width)).txt"), atomically: true, encoding: .utf8)
             print("Wrote width-\(Int(width)).txt")
@@ -281,6 +285,70 @@ enum NarrowProbe {
             } catch {
                 lines.append("    failed: \((error as? AXFailure)?.message ?? "\(error)")")
             }
+        }
+        return lines
+    }
+
+    private static func rect(_ element: AXUIElement) -> CGRect {
+        var frame = CGRect.zero
+        if let value = ExcelAX.attribute(element, "AXFrame"), CFGetTypeID(value as CFTypeRef) == AXValueGetTypeID() {
+            AXValueGetValue(value as! AXValue, .cgRect, &frame)
+        }
+        return frame
+    }
+
+    private static func describe(_ badge: KeyTipBadge) -> String {
+        "\(badge.key)\(badge.isOff ? " (off)" : "") at (\(Int(badge.anchor.x)),\(Int(badge.anchor.y)))"
+    }
+
+    /// The badges the live app would draw after the tab's keys, read the way it reads them
+    /// (`ribbonSnapshot`, `KeyTipLayout`, `NarrowRibbon.groupBadges`), and, with `openGroups`,
+    /// those inside each collapsed group opened the way its KeyTip opens it
+    /// (`openGroupForBadges`), each checked against the frame of what opened.
+    private static func badgeLines(_ pid: pid_t, tab: String, app: OfficeApp, table: SequenceTable, openGroups: Bool) -> [String] {
+        var lines = ["", "--- badges AltPath would draw on \(tab)"]
+        guard let prefix = table.tabKeys(tab) else { return lines + ["(no keys show this tab)"] }
+        guard let snapshot = ExcelAX.ribbonSnapshot(pid, showing: tab, within: 1.5, stillWanted: { !userTouched() }) else {
+            return lines + ["(the ribbon could not be read in time)"]
+        }
+        let key = app.rawValue
+        let groups = ExcelAX.commandNames(app: key, tab: tab).map {
+            NarrowRibbon.shownGroupKeys(snapshot.elements, app: key, tab: tab, prefix: prefix, table: table, commands: $0)
+        } ?? []
+        let items = table.hints(after: prefix)
+        let placed = KeyTipLayout.place(items: items, after: prefix, table: table, elements: snapshot.elements, visible: snapshot.ribbon)
+        let groupBadges = NarrowRibbon.groupBadges(groups, after: prefix, elements: snapshot.elements, tab: tab, visible: snapshot.ribbon)
+        let ribbon = snapshot.ribbon.insetBy(dx: -2, dy: -2)
+        lines.append("After \(prefix.joined(separator: " ")): \(placed.badges.count) control badges, \(groupBadges.count) group badges, "
+            + "\(placed.panel.count) keys left for the panel; ribbon frame (\(Int(snapshot.ribbon.minX)),\(Int(snapshot.ribbon.minY)) "
+            + "\(Int(snapshot.ribbon.width))x\(Int(snapshot.ribbon.height)))")
+        for badge in placed.badges {
+            lines.append("  badge \(describe(badge))" + (ribbon.contains(badge.anchor) ? "" : " OUTSIDE the ribbon"))
+        }
+        if !placed.panel.isEmpty { lines.append("  panel: " + placed.panel.map { "\($0.key) \($0.label)" }.joined(separator: "; ")) }
+        for group in groups {
+            let badge = groupBadges.first { $0.key == group.label }
+            lines.append("  group \(group.label) \(group.name): " + (badge.map { "badge " + describe($0) } ?? "NOT placed"))
+        }
+        guard openGroups else { return lines }
+        for group in groups {
+            if userTouched() { lines.append("(stopped: \(inUse))"); break }
+            guard let opened = ExcelAX.openGroupForBadges(pid, tab: tab, name: group.name, within: 1.5, stillWanted: { !NarrowProbe.userTouched() }) else {
+                lines.append("  after \(group.label): the \(group.name) group could not be opened")
+                continue
+            }
+            Thread.sleep(forTimeInterval: 0.2)
+            let frame = rect(opened.group.container)
+            let inner = KeyTipLayout.place(items: items, after: prefix, table: table, elements: opened.elements, visible: snapshot.window)
+            lines.append("  after \(group.label) (\(group.name) open as \(opened.group.isWindow ? "a window" : "an element") at "
+                + "(\(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))), \(opened.elements.count) things read): "
+                + "\(inner.badges.count) badges")
+            for badge in inner.badges {
+                let inside = frame.width > 0 && frame.insetBy(dx: -2, dy: -2).contains(badge.anchor)
+                lines.append("    badge \(describe(badge))" + (inside ? " inside the group" : " OUTSIDE the group's frame"))
+            }
+            lines.append("    closed again: \(ExcelAX.closeGroup(opened.group))")
+            Thread.sleep(forTimeInterval: 0.3)
         }
         return lines
     }

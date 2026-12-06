@@ -50,6 +50,9 @@ public enum HintTiming {
     /// One question to Excel. A question cannot be taken back once asked, so this is the
     /// longest a reading nobody wants any more can keep an action waiting.
     public static let longestSingleRead: TimeInterval = 0.25
+    /// Opening a collapsed group because its KeyTip was typed, and reading what it shows
+    /// (as long as opening a drop-down for its items' badges may take).
+    public static let groupOpenAllowance: TimeInterval = 1.0
 }
 
 /// Numbers requests so that work started for an older one can tell it has been superseded.

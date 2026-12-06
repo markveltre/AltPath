@@ -796,6 +796,74 @@ enum ExcelAX {
         return !groupIsShown(group)
     }
 
+    /// Everything inside an opened group, with frames, for the badges of its controls: walked as
+    /// `controls(in:)` walks it (through holders only, never into a control). Reads draw on
+    /// `giveUpAt`.
+    static func groupElements(_ group: OpenedGroup, tab: String) -> [RibbonElement] {
+        let holders: Set<String> = ["AXGroup", "AXScrollArea", "AXPopover", "AXWindow", "AXMenu"]
+        var result: [RibbonElement] = []
+        var level = [group.container]
+        for depth in 0...4 {
+            var next: [AXUIElement] = []
+            for element in level {
+                let role = string(element, "AXRole") ?? ""
+                if holders.contains(role) {
+                    next += children(element)
+                } else if depth > 0 {
+                    result.append(RibbonElement(
+                        title: string(element, "AXTitle") ?? "", description: string(element, "AXDescription") ?? "",
+                        help: string(element, "AXHelp") ?? "", role: role, frame: frame(attribute(element, "AXFrame")), tab: tab,
+                        hasValue: !(string(element, "AXValue") ?? "").isEmpty))
+                }
+            }
+            guard !next.isEmpty else { break }
+            level = next
+        }
+        return result
+    }
+
+    /// Opens the collapsed group `name` on `tab` because its KeyTip was typed, for its
+    /// controls' badges: only a button named after one of the tab's groups (`NarrowRibbon`),
+    /// shown exactly once, with no value, and not a name the sequence file uses on the tab.
+    /// Opening shows the group and changes nothing in the document (`openGroup`, no gate:
+    /// `stillWanted` is asked right before the press). Every question ends within `allowance`
+    /// (closing what it opened excepted). Nil: not opened, and nothing of ours left open.
+    static func openGroupForBadges(
+        _ pid: pid_t, tab: String, name: String, within allowance: TimeInterval, stillWanted: () -> Bool
+    ) -> (group: OpenedGroup, elements: [RibbonElement])? {
+        let limit = now + allowance
+        giveUpAt.withLock { $0 = limit }
+        defer { giveUpAt.withLock { $0 = .infinity } }
+        let app = appKey(pid)
+        guard NarrowRibbon.groupNames(app: app, tab: tab).contains(name), let commands = commandNames(app: app, tab: tab),
+              !commands.contains(name), stillWanted(), let ribbon = try? selectRibbonTab(pid, tab: tab, stillWanted: stillWanted) else { return nil }
+        // Counted by the same filter as the badges (`NarrowRibbon.isGroupButton`): a zero-size
+        // leftover with the same name is neither counted nor opened.
+        let buttons = groupButtons(tabItems(tabAreas(pid, ribbon: ribbon, tab: tab))).filter {
+            $0.button.label == name && !$0.button.hasValue && NarrowRibbon.hasButtonSize(frame(attribute($0.element, "AXFrame")))
+        }
+        guard buttons.count == 1, attribute(buttons[0].element, "AXEnabled") as? Bool != false,
+              let group = try? openGroup(pid, button: buttons[0].element, name: name, gate: nil, until: limit, stillWanted: stillWanted)
+        else { return nil }
+        // Let it finish drawing its controls.
+        var elements = groupElements(group, tab: tab)
+        let settle = min(limit, now + 0.3)
+        // A superseded reading stops waiting at once; the caller still keeps or closes the group.
+        while !elements.contains(where: { $0.frame.width >= 4 }), mayWait(until: settle), stillWanted() {
+            Thread.sleep(forTimeInterval: 0.05)
+            elements = groupElements(group, tab: tab)
+        }
+        return (group, elements)
+    }
+
+    /// `groupElements` within `allowance`, for a later level's badges in a group still open.
+    static func groupElements(_ group: OpenedGroup, tab: String, within allowance: TimeInterval) -> [RibbonElement] {
+        let limit = now + allowance
+        giveUpAt.withLock { $0 = limit }
+        defer { giveUpAt.withLock { $0 = .infinity } }
+        return groupElements(group, tab: tab)
+    }
+
     /// When the tab shows no control by that name, its collapsed groups are opened one at a
     /// time (best guess first, at most `NarrowRibbon.candidateCap`) and searched; the first
     /// that holds the control exactly once is left open and returned. Every other one is
@@ -1359,7 +1427,8 @@ enum ExcelAX {
                 } else {
                     result.append(RibbonElement(
                         title: elementFacts[1] as? String ?? "", description: elementFacts[2] as? String ?? "",
-                        help: elementFacts[6] as? String ?? "", role: role, frame: frame(elementFacts[3]), tab: tab))
+                        help: elementFacts[6] as? String ?? "", role: role, frame: frame(elementFacts[3]), tab: tab,
+                        hasValue: !(elementFacts[5] as? String ?? "").isEmpty))
                 }
             }
             level = next

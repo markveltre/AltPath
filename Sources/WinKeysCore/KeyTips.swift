@@ -150,9 +150,15 @@ public struct RibbonElement: Equatable, Sendable {
     /// A control of an open dialog, not of the ribbon: its badge sits over the control's
     /// own box or button face, at its left edge, so it does not cover the line below.
     public let inDialog: Bool
+    /// It shows a current value (a font name, a colour): a box, never a collapsed group's button.
+    public let hasValue: Bool
 
-    public init(title: String, description: String = "", help: String = "", role: String, frame: CGRect, isTab: Bool = false, tab: String = "", inDialog: Bool = false) {
+    public init(
+        title: String, description: String = "", help: String = "", role: String, frame: CGRect, isTab: Bool = false, tab: String = "",
+        inDialog: Bool = false, hasValue: Bool = false
+    ) {
         self.inDialog = inDialog
+        self.hasValue = hasValue
         self.tab = tab
         self.title = title
         self.description = description
@@ -172,6 +178,16 @@ public struct RibbonElement: Equatable, Sendable {
             return !isTab && tab == wantedTab && RibbonControlName(wanted).matches(title: title, description: description, help: help)
                 && (wantedRole == nil || wantedRole == role)
         }
+    }
+
+    /// `matches`, and also an icon-only ribbon control of a narrow window that keeps its name
+    /// as help text only (`RibbonControlName.matchesLoosely`). Never for a tab, a drop-down's
+    /// item or a dialog's control.
+    func matchesLoosely(_ anchor: TipAnchor) -> Bool {
+        guard case .control(let wantedTab, let wanted, let wantedRole) = anchor, wantedRole != "AXMenuItem",
+              !isTab, !inDialog, role != "AXMenuItem" else { return matches(anchor) }
+        return tab == wantedTab && RibbonControlName(wanted).matchesLoosely(title: title, description: description, help: help)
+            && (wantedRole == nil || wantedRole == role)
     }
 }
 
@@ -203,7 +219,10 @@ public enum KeyTipLayout {
         for item in items {
             var placed = false
             for target in table.tipTargets(after: typed, key: item.key) {
-                let matching = elements.filter { $0.matches(target.anchor) }
+                // The strict name first; only when it finds nothing, an icon-only control that
+                // carries the name as help text (a narrow ribbon), so a wide ribbon's badges stay.
+                var matching = elements.filter { $0.matches(target.anchor) }
+                if matching.isEmpty { matching = elements.filter { $0.matchesLoosely(target.anchor) } }
                 guard matching.count == 1, let element = matching.first, isShown(element.frame, in: visible) else { continue }
                 let off = !table.anyRuns(startingWith: target.path)
                 let point = element.inDialog

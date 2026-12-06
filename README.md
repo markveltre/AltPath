@@ -1,4 +1,4 @@
-# AltPath (formerly AltPath)
+# AltPath
 
 A small menu bar app for this Mac. In Excel, tap and release the Option key, then type
 letters one at a time, the way Alt sequences work in Excel on Windows.
@@ -8,6 +8,16 @@ detection, the Excel-only rule, the Alt sequences listed below, and the key hint
 badges on Excel's ribbon, plus a small floating panel) are built. Every sequence was tried out by an automatic self-test on a scratch
 workbook; only the ones that passed are switched on (see "The sequences" and
 `SELFTEST.md`). Ctrl shortcuts, F keys and sheet switching are Phase 2 and not built yet.
+
+
+## Download
+
+Get **AltPath.dmg** from the [latest release](https://github.com/markveltre/AltPath/releases/latest),
+open it, and drag AltPath into Applications. The first time you open it, macOS may say it can't
+check the app: go to System Settings > Privacy & Security, find "AltPath was blocked", and click
+**Open Anyway**. Then follow the permission steps below.
+
+To build it yourself instead, see **Build**.
 
 ## Build
 
@@ -609,8 +619,41 @@ file (so a group sharing a command's name, such as Page Setup, is not reached ye
 its own cancel action, never with a key press. With the ribbon collapsed to its tab names,
 a tab letter presses the tab even when it is already selected, so its commands show (at most
 once in 4 s per window, and only with the app in front); AltPath does not fold the ribbon
-back afterwards: close it yourself as usual. Badges
-for controls hidden in a collapsed group stay in the floating panel.
+back afterwards: close it yourself as usual.
+
+Collapsed groups get KeyTips of their own, as on Windows: after a tab's letter each
+collapsed group button on it shows a badge of "Z" plus a letter, and typing it opens that
+group and shows its controls' badges with their normal letters. On Excel's Home tab:
+Alignment ZA, Cells ZC, Font ZF, Number ZN, Styles ZS, Editing ZE, Clipboard ZL, Analysis
+ZY, and on its View tab Show ZS (collapsed even in a wide window); on Word's Home: Clipboard ZC, Font ZF, Paragraph ZP, Styles ZS, Editing ZE, Voice ZV;
+on PowerPoint's Home: Clipboard ZC, Slides ZS, Font ZF, Paragraph ZP, Drawing ZD, Editing
+ZE, Voice ZV. These letters are AltPath's own (Windows' could not be confirmed). The rule:
+each group takes Z plus the first letter of its name that no group before it on that tab
+took, then the next letter of its name, then A-Z; the letters never depend on the window's
+width. Should a tab ever use Z itself, its groups move to the next letter back that the tab
+does not use (Y, X...), so they never clash with a command. After opening, the letters
+typed are back at the tab's level: Alt, H, Z, A, then A C centres the text, exactly like
+Alt, H, A, C, which keeps working without the Z step. Esc closes the open group and stays on
+the tab (where the group badges show again); the next Esc leaves the tab as before.
+
+A group's button is read a moment after the tab's letter (and again each time you come back
+to the tab). Z typed after a tab's letter waits for a group letter even before that reading
+is done: the letter after it opens its group once the reading lands, or beeps if there is no
+such group, and it never runs one of the tab's own commands (Esc steps back from Z). Up to
+four keys typed after that letter wait behind it and then go to the open group in order, so
+Alt, H, Z, A, A, C typed straight through still centres; if no group opens, they are all
+dropped with one beep. Once the reading has found no collapsed groups (a wide window), Z
+just beeps and you stay on the tab, as before; a reading that failed or ran out of time
+counts as not known, so Z still waits. While a group is open the other groups' badges are hidden: Z still waits for
+a group letter, but whatever follows it beeps and nothing changes (Esc steps back from Z,
+and the next Esc closes the open group). If the group cannot be opened (the window was
+widened, or the ribbon could not be read in time), you hear a beep and stay on the tab. A
+click ends Alt mode and closes any group or drop-down the letters opened, as Esc does; click
+the group's button again to open it yourself. If an open group closes (Office closed it, or
+a control typed next was not in it), Alt mode stops counting it open and does not open it
+again.
+Icon-only buttons that a narrow ribbon leaves without a title get their badge on the ribbon
+too (matched by their help text, only when no control carries the name itself).
 
 None of this has been seen working in a narrow window yet. To check, with the Mac left
 alone (it waits for 30 idle seconds, like the self-test, and refuses a full-screen window):
@@ -619,9 +662,11 @@ alone (it waits for 30 idle seconds, like the self-test, and refuses a full-scre
 
 It makes a scratch file the way the self-test does, sets its window to 1400, 1100, 900, 750
 and 600 points wide, and at each width writes what Accessibility shows on every main tab
-(and inside each collapsed group on Home) to `dist/narrow-probe/<app>/width-<w>.txt`, then
-runs the self-test's checks for some Home entries in groups that collapse first and writes
-pass/fail per width to `dist/narrow-probe/<app>/results.md`. It puts the window back, closes
+(and inside each collapsed group on Home) to `dist/narrow-probe/<app>/width-<w>.txt`, with
+the badges the app would draw at that width: each tab's control badges and group KeyTips
+with their positions, and on Home, with each group opened the way its KeyTip opens it, the
+badges inside and whether they fall inside the group's frame. Then it runs the self-test's
+checks for some Home entries in groups that collapse first and writes pass/fail per width to `dist/narrow-probe/<app>/results.md`. It puts the window back, closes
 the scratch file unsaved, and quits the app only if it started it and nothing else is open.
 
 ## Still to check with real Excel

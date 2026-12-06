@@ -44,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// action asks before every press whether the keys are still being held back for it.
     private let heldAction = OSAllocatedUnfairLock<HeldAction?>(initialState: nil)
     private var userPaused = false
+    /// The group whose letters were typed, until a reading has opened it (or could not).
+    private var groupAwaitingOpen: CollapsedGroupKey?
     private var status: AppStatus?
     private var excelPID: pid_t?
     private var idleTimer: Timer?
@@ -212,6 +214,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             case .dialog(let title): return dialogs[title].map { .dialog($0) } ?? .refuse
             }
         })
+        // Esc never leads to a group opening: a group still waiting to be opened is given up
+        // (the next reading finds it not held and tells the engine it is closed).
+        if case .keyDown(KeyCode.escape, _, false, _) = input { groupAwaitingOpen = nil }
         report(result.event)
         // Outside Excel or paused, the tap is only still on to finish swallowing a held key.
         if !engine.isIntercepting { updateTapEnabled() }
@@ -248,20 +253,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // A dialog's letters while an Alt session is being typed in that dialog, else the app's.
         let table = engine.activeTable, excelPID = excelPID
+        // The collapsed groups' KeyTips found so far in this session, and the group open now.
+        let groups = engine.collapsedGroups, openGroup = engine.openGroup
         switch event {
         case .entered(let nextKeys):
             log.notice("Alt mode on; next: \(nextKeys.joined(separator: " "), privacy: .public)")
             DispatchQueue.main.async {
                 SoundStyle.current.play(.open)
-                self.showHints(after: [], table: table, excelPID: excelPID)
+                self.showHints(after: [], table: table, excelPID: excelPID, groups: [], openGroup: nil)
             }
         case .progressed(let typed, let nextKeys):
             log.notice("Alt \(typed.joined(separator: " "), privacy: .public); next: \(nextKeys.joined(separator: " "), privacy: .public)")
             DispatchQueue.main.async {
                 SoundStyle.current.play(.key)
-                self.showHints(after: typed, table: table, excelPID: excelPID)
+                self.showHints(after: typed, table: table, excelPID: excelPID, groups: groups, openGroup: openGroup)
+            }
+        case .groupOpened(let group, let nextKeys):
+            groupAwaitingOpen = group
+            log.notice("Alt \(group.path.joined(separator: " "), privacy: .public): open the collapsed \(group.name, privacy: .public) group; next: \(nextKeys.joined(separator: " "), privacy: .public)")
+            DispatchQueue.main.async {
+                SoundStyle.current.play(.key)
+                self.showHints(after: group.prefix, table: table, excelPID: excelPID, groups: groups, openGroup: group, opening: true)
             }
         case .cancelled(let reason):
+            groupAwaitingOpen = nil
             log.notice("Alt mode cancelled: \(String(describing: reason), privacy: .public)")
             DispatchQueue.main.async {
                 self.hideKeyTips()
@@ -271,6 +286,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .ignored:
             break
         case .fired(let sequence):
+            groupAwaitingOpen = nil
             let held = engine.heldAction
             DispatchQueue.main.async {
                 SoundStyle.current.play(.done)
@@ -289,11 +305,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// The next keys: at once in the floating panel, then, as soon as the ribbon has been
     /// read, as badges on the ribbon controls they belong to, with the panel keeping only
     /// the keys that have no control on screen. If the ribbon cannot be read the panel stays.
-    private func showHints(after typed: [String], table: SequenceTable, excelPID: pid_t?) {
+    /// In a narrow window, the collapsed groups' buttons on the tab get their own KeyTips
+    /// (`groups`, found by the reading at the tab's level and handed to the engine); while a
+    /// group opened by its KeyTip is open (`openGroup`), only the controls inside it get badges.
+    /// Only the reading for the KeyTip just typed (`opening`) opens the group; a group found
+    /// closed later is reported to the engine and never reopened.
+    private func showHints(
+        after typed: [String], table: SequenceTable, excelPID: pid_t?, groups: [CollapsedGroupKey], openGroup: CollapsedGroupKey?,
+        opening: Bool = false
+    ) {
         hideKeyTips()
+        // A group whose letters were typed and that no reading has opened yet (the keys replayed
+        // after it superseded the reading that was to open it): the next reading opens it.
+        let opening = opening || (openGroup != nil && openGroup == groupAwaitingOpen)
         let items = table.hints(after: typed)
+        let groupItems = openGroup == nil ? NarrowRibbon.groupHints(groups, after: typed) : []
         if showKeyList {
-            hints.show(typed: (table.dialogTitle.map { [$0 + ":"] } ?? []) + typed, items: items, excelPID: excelPID)
+            hints.show(typed: (table.dialogTitle.map { [$0 + ":"] } ?? []) + typed, items: items + groupItems, excelPID: excelPID)
         } else {
             hints.hide()
         }
@@ -308,9 +336,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let wanted = table.dropDown(after: typed)
         let sub = table.subMenu(after: typed)
         let parentID = wanted.map { "\($0.tab)|\($0.control)" } ?? sub.map { "\($0.tab)|\($0.control)" }
+        // At the tab's own level with no group open, the reading looks for collapsed groups.
+        // So does the reading just past the group lead ("H Z"): typing Z supersedes the tab
+        // level's reading, and a group letter typed meanwhile waits for this one.
+        let tabPrefix = table.tabPrefix(of: typed)
+        let findsGroups = openGroup == nil && tab != nil && tabPrefix.map { prefix in
+            typed == prefix || (NarrowRibbon.groupLead(after: prefix, table: table).map { typed == prefix + [$0] } ?? false)
+        } ?? false
         let dropDown = dropDown
         guard let excelPID, tab != nil || items.contains(where: { !table.tipTargets(after: typed, key: $0.key).isEmpty }) else {
             closeDropDown()
+            if opening, let openGroup { groupNotOpened(openGroup) }
             return
         }
 
@@ -323,6 +359,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             ExcelAX.closeParkedGroup()
             // New letters: a drop-down or box still in use from the last action is let go.
             if typed.isEmpty { ExcelAX.releaseInUse() }
+            // A group opened by its KeyTip closes once it is no longer the open one (Esc, another group).
+            if let open = dropDown.keyTipGroup, open.name != openGroup?.name || dropDown.keyTipGroupTab != tab {
+                ExcelAX.closeGroup(open)
+                dropDown.keyTipGroup = nil
+            }
             // A drop-down left open from an earlier level is closed, unless it is the one wanted now.
             // Kept only for the same drop-down, and only if no sub-menu of it is open when its
             // own lines are wanted again (after Esc from a sub-menu).
@@ -330,11 +371,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 ExcelAX.closeMenu(open)
                 dropDown.menu = nil
                 dropDown.submenuOpen = false
-                if let group = dropDown.group { ExcelAX.closeGroup(group) }
+                // The group it sat in stays open when it is the group opened by its KeyTip.
+                if let group = dropDown.group {
+                    if group.name == openGroup?.name, dropDown.keyTipGroup == nil, let tab {
+                        dropDown.keyTipGroup = group
+                        dropDown.keyTipGroupTab = tab
+                    } else {
+                        ExcelAX.closeGroup(group)
+                    }
+                }
                 dropDown.group = nil
             }
             guard let snapshot = ExcelAX.ribbonSnapshot(excelPID, showing: tab, within: HintTiming.ribbonReadAllowance, stillWanted: stillWanted)
-            else { return }
+            else {
+                // The ribbon could not be read, so the group its letters asked for was not opened.
+                // Not "read, no groups": at the tab's level nothing is recorded (Z stays a key, and
+                // the reading just past it tries again); just past Z, a held letter beeps.
+                DispatchQueue.main.async {
+                    guard stillWanted() else { return }
+                    if opening, let openGroup { self.groupNotOpened(openGroup) }
+                    if findsGroups, let tabPrefix, typed != tabPrefix {
+                        for event in self.engine.groupReadingFailed(at: tabPrefix) { self.report(event) }
+                    }
+                }
+                return
+            }
             var elements = snapshot.elements, visible = snapshot.ribbon
             // The same drop-down again, inside a collapsed group already open: the search below
             // takes that group over instead of opening (and so toggling) its button again.
@@ -342,6 +403,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if let wanted, stillWanted(), let group = dropDown.group, dropDown.control == "\(wanted.tab)|\(wanted.control)" {
                 ExcelAX.parkGroup(group, for: dropDown.control)
                 dropDown.group = nil
+            }
+            var groupFailed = false, groupGone = false
+            // A key replayed after a held group letter (Alt H Z A B typed straight through) asks for
+            // a drop-down before any reading opened the group: it is opened first, as the reading
+            // it superseded would have, so the step below goes as when typed slowly.
+            if let openGroup, let tab, wanted != nil, stillWanted(),
+               NarrowRibbon.opensBeforeDropDown(openGroup: openGroup, opening: opening, held: dropDown.keyTipGroup != nil) {
+                if let opened = ExcelAX.openGroupForBadges(
+                    excelPID, tab: tab, name: openGroup.name, within: HintTiming.groupOpenAllowance, stillWanted: stillWanted) {
+                    dropDown.keyTipGroup = opened.group
+                    dropDown.keyTipGroupTab = tab
+                    DispatchQueue.main.async {
+                        if self.groupAwaitingOpen == openGroup { self.groupAwaitingOpen = nil }
+                    }
+                } else {
+                    groupFailed = true
+                }
+            }
+            // A drop-down in the group opened by its KeyTip: the search takes that group over,
+            // and closes it if the drop-down is not in it (then the session hears it closed).
+            var handedOver: ExcelAX.OpenedGroup?
+            if let wanted, stillWanted(), let group = dropDown.keyTipGroup {
+                ExcelAX.parkGroup(group, for: "\(wanted.tab)|\(wanted.control)")
+                dropDown.keyTipGroup = nil
+                handedOver = group
             }
             if let wanted, stillWanted(), let opened = ExcelAX.openDropDown(
                 excelPID, tab: wanted.tab, control: wanted.control, role: wanted.role, stillWanted: stillWanted) {
@@ -355,20 +441,112 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 dropDown.submenuOpen = true
                 elements += choices
                 visible = snapshot.window
+            } else if let openGroup, let tab, wanted == nil, sub == nil, stillWanted() {
+                // A group opened by its KeyTip: its controls get the badges, with their normal letters.
+                let held = dropDown.keyTipGroup
+                switch NarrowRibbon.groupStep(
+                    openGroup: openGroup, opening: opening, held: held != nil, heldShowing: held.map(ExcelAX.groupIsShown) ?? false) {
+                case .none:
+                    break
+                case .reuse:
+                    if let held {
+                        elements = ExcelAX.groupElements(held, tab: tab, within: HintTiming.ribbonReadAllowance)
+                        visible = snapshot.window
+                    }
+                case .gone:
+                    // Closed by Office or for a command that was not in it: forgotten, never reopened.
+                    dropDown.keyTipGroup = nil
+                    groupGone = true
+                case .open:
+                    if let held { ExcelAX.closeGroup(held) }
+                    dropDown.keyTipGroup = nil
+                    if let opened = ExcelAX.openGroupForBadges(
+                        excelPID, tab: tab, name: openGroup.name, within: HintTiming.groupOpenAllowance, stillWanted: stillWanted) {
+                        // Kept even by a reading no longer wanted: whatever superseded it is queued
+                        // behind it and decides. A command fired meanwhile (Alt H Z A A C typed
+                        // fast, once the group was known, or replayed after a held Z A) is handed
+                        // the group when it is on the same tab; the next reading reuses or closes
+                        // it, and Esc, a click and the other endings close it.
+                        dropDown.keyTipGroup = opened.group
+                        dropDown.keyTipGroupTab = tab
+                        DispatchQueue.main.async {
+                            if self.groupAwaitingOpen == openGroup { self.groupAwaitingOpen = nil }
+                        }
+                        if stillWanted() {
+                            elements = opened.elements
+                            visible = snapshot.window
+                        }
+                    } else {
+                        groupFailed = true
+                    }
+                }
+            }
+            if let handedOver, dropDown.group.map({ CFEqual($0.container, handedOver.container) }) != true { groupGone = true }
+            // The tab's collapsed groups, with their KeyTips, from what was just read.
+            var found: [CollapsedGroupKey]?
+            if findsGroups, let tab, let tabPrefix {
+                let app = ExcelAX.appKey(excelPID)
+                // Without the sequence file nothing tells a group from a command: no group KeyTips.
+                found = ExcelAX.commandNames(app: app, tab: tab).map {
+                    NarrowRibbon.shownGroupKeys(snapshot.elements, app: app, tab: tab, prefix: tabPrefix, table: table, commands: $0)
+                } ?? []
             }
             DispatchQueue.main.async {
                 guard stillWanted() else { return }
+                // The group the session counts open is closed: the session hears it, and this
+                // level's badges are the tab's own, its group KeyTips included.
+                var openGroup = openGroup
+                if let gone = openGroup, groupGone {
+                    self.log.notice("The collapsed \(gone.name, privacy: .public) group is closed; Alt mode no longer counts it open")
+                    self.engine.groupDidClose(gone)
+                    openGroup = nil
+                }
+                if let openGroup, groupFailed, self.groupNotOpened(openGroup) { return }
+                var keys = groups
+                if let found, let tabPrefix {
+                    let result = self.engine.setCollapsedGroups(found, at: tabPrefix, now: ProcessInfo.processInfo.systemUptime)
+                    if result.taken { keys = found }
+                    // A group letter that waited for this reading: its group opens (a reading of
+                    // its own follows) and the keys typed after it are replayed in order, or it
+                    // beeps (once) and these badges stay.
+                    for event in result.events { self.report(event) }
+                    if case .groupOpened? = result.events.first { return }
+                }
                 let placed = KeyTipLayout.place(
                     items: items, after: typed, table: table, elements: elements, visible: visible)
-                guard !placed.badges.isEmpty else { return }
-                self.keyTips.show(placed.badges, over: snapshot.window)
-                if placed.panel.isEmpty || !self.showKeyList {
+                let groupBadges = openGroup == nil && tab != nil
+                    ? NarrowRibbon.groupBadges(keys, after: typed, elements: snapshot.elements, tab: tab ?? "", visible: snapshot.ribbon) : []
+                let badges = placed.badges + groupBadges
+                let unplacedGroups = openGroup == nil
+                    ? NarrowRibbon.groupHints(keys, after: typed).filter { item in !groupBadges.contains { $0.key == item.key } } : []
+                guard !badges.isEmpty else {
+                    if self.showKeyList, !unplacedGroups.isEmpty || keys != groups {
+                        self.hints.show(typed: typed, items: items + unplacedGroups, excelPID: excelPID)
+                    }
+                    return
+                }
+                self.keyTips.show(badges, over: snapshot.window)
+                let panel = placed.panel + unplacedGroups
+                if panel.isEmpty || !self.showKeyList {
                     self.hints.hide()
                 } else {
-                    self.hints.show(typed: typed, items: placed.panel, excelPID: excelPID)
+                    self.hints.show(typed: typed, items: panel, excelPID: excelPID)
                 }
             }
         }
+    }
+
+    /// The group a KeyTip asked for was not opened, whatever the reason: the session must not
+    /// count it open (Esc would do nothing). A beep, and the tab's badges again, its group
+    /// KeyTips included. False when the session has moved on from that group.
+    @discardableResult
+    private func groupNotOpened(_ group: CollapsedGroupKey) -> Bool {
+        if groupAwaitingOpen == group { groupAwaitingOpen = nil }
+        log.notice("The collapsed \(group.name, privacy: .public) group could not be opened for its badges")
+        guard let event = engine.groupDidNotOpen(group) else { return false }
+        NSSound.beep()
+        report(event)
+        return true
     }
 
     /// The badges for letters typed inside an open dialog: on the dialog's own controls,
@@ -431,13 +609,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if keep, dropDown.control == id {
                     // The action takes the drop-down over, with the collapsed group it sits in.
                     if let group = dropDown.group { ExcelAX.parkGroup(group, for: id) }
+                    if let other = dropDown.keyTipGroup { ExcelAX.closeGroup(other) }
                     dropDown.menu = nil
                     dropDown.group = nil
+                    dropDown.keyTipGroup = nil
                     dropDown.submenuOpen = false
                     ExcelAX.releaseInUse()
                     return
                 }
+                // A group opened by its KeyTip goes to an action on the same tab: used if the
+                // control is in it (and closed after a press, as on Windows), closed otherwise.
+                let keyTipGroup = dropDown.keyTipGroupTab == tab ? dropDown.keyTipGroup : nil
+                if keyTipGroup != nil { dropDown.keyTipGroup = nil }
                 dropDown.closeAll()
+                if let keyTipGroup { ExcelAX.parkGroup(keyTipGroup, for: id) }
             }
             return
         }
@@ -749,12 +934,19 @@ final class OpenDropDown: @unchecked Sendable {
     var submenuOpen = false
     /// The collapsed ribbon group (narrow window) opened to reach the drop-down.
     var group: ExcelAX.OpenedGroup?
+    /// The collapsed group opened because its KeyTip ("ZA") was typed, while no drop-down in
+    /// it has taken it over (`group`).
+    var keyTipGroup: ExcelAX.OpenedGroup?
+    /// The tab `keyTipGroup` is on.
+    var keyTipGroupTab = ""
 
     /// Closes the drop-down and the group it sits in. Only on the queue that talks to the app.
-    /// Also closes a parked group and lets go of a group in use.
+    /// Also closes a parked group, a group opened by its KeyTip, and lets go of a group in use.
     func closeAll() {
         if let menu { ExcelAX.closeMenu(menu) }
         if let group { ExcelAX.closeGroup(group) }
+        if let keyTipGroup { ExcelAX.closeGroup(keyTipGroup) }
+        keyTipGroup = nil
         ExcelAX.closeParkedGroup()
         ExcelAX.releaseInUse()
         menu = nil
