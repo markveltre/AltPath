@@ -639,10 +639,10 @@ the tab (where the group badges show again); the next Esc leaves the tab as befo
 A group's button is read a moment after the tab's letter (and again each time you come back
 to the tab). Z typed after a tab's letter waits for a group letter even before that reading
 is done: the letter after it opens its group once the reading lands, or beeps if there is no
-such group, and it never runs one of the tab's own commands (Esc steps back from Z). Up to
-four keys typed after that letter wait behind it and then go to the open group in order, so
-Alt, H, Z, A, A, C typed straight through still centres; if no group opens, they are all
-dropped with one beep. Once the reading has found no collapsed groups (a wide window), Z
+such group, and it never runs one of the tab's own commands (Esc steps back from Z). Keys
+typed after that letter before the reading lands beep and are dropped, never run: typing
+very fast (within about a second of the tab's letter), you may need to retype the
+control's letters once the group has opened. Once the reading has found no collapsed groups (a wide window), Z
 just beeps and you stay on the tab, as before; a reading that failed or ran out of time
 counts as not known, so Z still waits. While a group is open the other groups' badges are hidden: Z still waits for
 a group letter, but whatever follows it beeps and nothing changes (Esc steps back from Z,

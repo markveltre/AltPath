@@ -169,12 +169,4 @@ extension NarrowRibbon {
         if held, heldShowing { return .reuse }
         return opening ? .open : .gone
     }
-
-    /// Whether a reading at a drop-down's level opens the group first: only for the group whose
-    /// letters were just typed (or replayed into) and that no reading has opened yet. Then the
-    /// drop-down step takes it over and closes it if the drop-down is not in it, as when typed
-    /// slowly. Any other reading never opens a group.
-    public static func opensBeforeDropDown(openGroup: CollapsedGroupKey?, opening: Bool, held: Bool) -> Bool {
-        openGroup != nil && opening && !held
-    }
 }

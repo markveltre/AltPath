@@ -466,104 +466,54 @@ extension AltModeEngine {
         #expect(engine.openGroup == nil)
         let landed = engine.setCollapsedGroups([alignment, cells], at: ["H"])
         #expect(landed.taken)
-        #expect(landed.events == [.groupOpened(alignment, nextKeys: ["1", "A", "W", "Z"])])
+        #expect(landed.event == .groupOpened(alignment, nextKeys: ["1", "A", "W", "Z"]))
         #expect(engine.openGroup == alignment)
         // Back at the tab's level: the controls' normal letters follow.
         #expect(engine.type("A", at: 0.5).event == .progressed(typed: ["H", "A"], nextKeys: ["C"]))
     }
 
-    /// Alt H Z A A C straight through before the reading lands: the A C after the held A wait
-    /// behind it (no beep, nothing run) and are replayed once Alignment opens: H A C, Centre.
-    @Test func keysTypedAfterAHeldGroupLetterAreReplayedOnceItOpens() throws {
+    /// Alt H Z A A C straight through before the reading lands: the A is held, and the A C
+    /// typed behind it each beep and are dropped. Nothing runs, nothing is kept: when the
+    /// reading lands Alignment opens and nothing more happens (the user types A C again).
+    @Test func keysTypedBehindAHeldLetterBeepAndNothingRuns() throws {
         var engine = try engineBeforeTheReading()
         _ = engine.type("Z", at: 0.25)
-        _ = engine.type("A", at: 0.3)
-        #expect(engine.type("A", at: 0.32) == AltModeEngine.Result(swallow: true, event: nil))
-        #expect(engine.type("C", at: 0.34) == AltModeEngine.Result(swallow: true, event: nil))
+        #expect(engine.type("A", at: 0.3) == AltModeEngine.Result(swallow: true, event: nil))
+        #expect(engine.type("A", at: 0.32) == AltModeEngine.Result(swallow: true, event: .ignored(typed: ["H", "Z"])))
+        #expect(engine.type("W", at: 0.33) == AltModeEngine.Result(swallow: true, event: .ignored(typed: ["H", "Z"])))
+        #expect(engine.type("C", at: 0.34) == AltModeEngine.Result(swallow: true, event: .ignored(typed: ["H", "Z"])))
         #expect(engine.isInAltMode)
-        let landed = engine.setCollapsedGroups([alignment, cells], at: ["H"], now: 0.6)
-        #expect(landed.events.count == 3)
-        #expect(landed.events.first == .groupOpened(alignment, nextKeys: ["1", "A", "W", "Z"]))
-        #expect(landed.events.dropFirst().first == .progressed(typed: ["H", "A"], nextKeys: ["C"]))
-        guard case .fired(let match)? = landed.events.last else {
-            Issue.record("the replayed A C did not run H A C")
-            return
-        }
-        #expect(match.keys == ["H", "A", "C"])
-        #expect(!engine.isInAltMode)
-    }
-
-    /// Alt H Z A B straight through: B (Borders, a drop-down in Font) is replayed after
-    /// Alignment's letter. The reading for H B opens Alignment first (it is the group just typed
-    /// and nothing opened it), then the drop-down step closes it and the engine hears so, as
-    /// when typed slowly; Esc then opens nothing.
-    @Test func aReplayedDropDownKeyGoesAsWhenTypedSlowly() throws {
-        let table = try homeTable([sequence("H B A", tips: ["Home", "Borders", "AXMenuItem:All Borders"])])
-        var engine = AltModeEngine(table: table)
-        _ = engine.setExcelFrontmost(true)
-        engine.tapOption(at: 0)
-        _ = engine.type("H", at: 0.2)
-        _ = engine.type("Z", at: 0.25)
-        _ = engine.type("A", at: 0.3)
-        _ = engine.type("B", at: 0.32)
-        let landed = engine.setCollapsedGroups([alignment, cells], at: ["H"], now: 0.6)
-        #expect(landed.events == [
-            .groupOpened(alignment, nextKeys: ["1", "A", "B", "W", "Z"]),
-            .progressed(typed: ["H", "B"], nextKeys: ["A"]),
-        ])
+        let landed = engine.setCollapsedGroups([alignment, cells], at: ["H"])
+        #expect(landed.event == .groupOpened(alignment, nextKeys: ["1", "A", "W", "Z"]))
         #expect(engine.openGroup == alignment)
-        // The H B reading: Alignment is the group just typed and nothing holds it, so it is
-        // opened before the Borders step (a later reading would not open it).
-        #expect(NarrowRibbon.opensBeforeDropDown(openGroup: engine.openGroup, opening: true, held: false))
-        #expect(!NarrowRibbon.opensBeforeDropDown(openGroup: engine.openGroup, opening: false, held: false))
-        #expect(!NarrowRibbon.opensBeforeDropDown(openGroup: engine.openGroup, opening: true, held: true))
-        #expect(!NarrowRibbon.opensBeforeDropDown(openGroup: nil, opening: true, held: false))
-        // Borders is not in Alignment: the drop-down step closed it and told the engine.
-        let closed = engine.groupDidClose(alignment)
-        #expect(closed)
-        // Esc goes back to H with no group counted open: no reading opens one.
-        #expect(engine.escape(at: 0.8).event == .progressed(typed: ["H"], nextKeys: ["1", "A", "B", "W", "Z"]))
-        #expect(engine.openGroup == nil)
-        #expect(NarrowRibbon.groupStep(openGroup: engine.openGroup, opening: false, held: false, heldShowing: false) == .none)
+        // Retyped now, A C centres as usual.
+        #expect(engine.type("A", at: 0.7).event == .progressed(typed: ["H", "A"], nextKeys: ["C"]))
+        #expect(engine.type("C", at: 0.8).event?.isFired == true)
     }
 
-    @Test func atMostFourKeysWaitBehindAHeldGroupLetter() throws {
-        var engine = try engineBeforeTheReading()
-        _ = engine.type("Z", at: 0.25)
-        _ = engine.type("A", at: 0.3)
-        for (index, key) in ["A", "W", "1", "X"].enumerated() {
-            #expect(engine.type(key, at: 0.31 + Double(index) * 0.01).event == nil)
-        }
-        // A fifth beeps and is not kept.
-        #expect(engine.type("C", at: 0.4).event == .ignored(typed: ["H", "Z"]))
-    }
-
-    /// The reading lands with no such group: the held letter and the keys after it are
-    /// dropped with a single beep, and none of them runs a tab command.
-    @Test func heldKeysAreDroppedWithOneBeepWhenNoGroupIsFound() throws {
+    /// Keys typed behind a held letter that has no group: they beep as typed, and the reading
+    /// then beeps once for the held letter. Nothing runs.
+    @Test func aHeldLetterWithNoGroupBeepsWhenTheReadingLands() throws {
         var engine = try engineBeforeTheReading()
         _ = engine.type("Z", at: 0.25)
         _ = engine.type("X", at: 0.3) // no group by X
-        _ = engine.type("W", at: 0.32) // Home's Wrap Text must not run
-        _ = engine.type("1", at: 0.34) // nor Bold
-        let landed = engine.setCollapsedGroups([alignment, cells], at: ["H"], now: 0.6)
-        #expect(landed.events == [.ignored(typed: ["H", "Z"])])
+        #expect(engine.type("W", at: 0.32).event == .ignored(typed: ["H", "Z"])) // Wrap Text must not run
+        let landed = engine.setCollapsedGroups([alignment, cells], at: ["H"])
+        #expect(landed.event == .ignored(typed: ["H", "Z"]))
         #expect(engine.isInAltMode)
         #expect(engine.openGroup == nil)
     }
 
-    @Test func escClearsTheHeldKeys() throws {
+    @Test func escDropsTheHeldLetter() throws {
         var engine = try engineBeforeTheReading()
         _ = engine.type("Z", at: 0.25)
         _ = engine.type("A", at: 0.3)
-        _ = engine.type("A", at: 0.32)
-        _ = engine.type("C", at: 0.34)
         #expect(engine.escape(at: 0.4).event == .progressed(typed: ["H"], nextKeys: ["1", "A", "W", "Z"]))
-        // Typed again after Esc, Z A now waits on its own; the old A C are gone.
-        _ = engine.type("Z", at: 0.5)
-        _ = engine.type("A", at: 0.55)
-        let landed = engine.setCollapsedGroups([alignment], at: ["H"], now: 0.6)
-        #expect(landed.events == [.groupOpened(alignment, nextKeys: ["1", "A", "W", "Z"])])
+        // The reading lands with the session back at H: nothing opens.
+        let landed = engine.setCollapsedGroups([alignment], at: ["H"])
+        #expect(landed.taken)
+        #expect(landed.event == nil)
+        #expect(engine.openGroup == nil)
     }
 
     /// A tab reading that failed (Word with a slow ribbon) is not "read, no groups": Z stays
@@ -592,7 +542,7 @@ extension AltModeEngine {
         _ = engine.type("W", at: 0.3) // Home's "W" (Wrap Text) must not run
         let landed = engine.setCollapsedGroups([], at: ["H"])
         #expect(landed.taken)
-        #expect(landed.events == [.ignored(typed: ["H", "Z"])])
+        #expect(landed.event == .ignored(typed: ["H", "Z"]))
         #expect(engine.openGroup == nil)
         #expect(engine.isInAltMode)
         // Now known: a letter after the lead beeps at once; Esc steps back to the tab, where
@@ -608,7 +558,7 @@ extension AltModeEngine {
         var engine = try engineBeforeTheReading()
         let landed = engine.setCollapsedGroups([], at: ["H"])
         #expect(landed.taken)
-        #expect(landed.events.isEmpty)
+        #expect(landed.event == nil)
         #expect(engine.type("Z", at: 0.3).event == .ignored(typed: ["H"]))
         guard case .fired(let match)? = engine.type("W", at: 0.4).event else {
             Issue.record("H W did not fire")
@@ -625,7 +575,7 @@ extension AltModeEngine {
         // The reading for H lands with the session back at H: nothing opens.
         let landed = engine.setCollapsedGroups([alignment], at: ["H"])
         #expect(landed.taken)
-        #expect(landed.events.isEmpty)
+        #expect(landed.event == nil)
         #expect(engine.openGroup == nil)
     }
 
@@ -635,7 +585,7 @@ extension AltModeEngine {
         // At H A the session has left the tab's level: the late reading is dropped.
         let late = engine.setCollapsedGroups([alignment], at: ["H"])
         #expect(!late.taken)
-        #expect(late.events.isEmpty)
+        #expect(late.event == nil)
         #expect(engine.collapsedGroups.isEmpty)
     }
 }

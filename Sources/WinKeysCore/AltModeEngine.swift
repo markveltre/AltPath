@@ -177,10 +177,6 @@ public struct AltModeEngine: Sendable {
     /// A letter typed after the lead before the tab level's reading landed: resolved by
     /// `setCollapsedGroups`, never run as a command.
     private var pendingGroupLetter: String?
-    /// Keys typed after the held group letter (Alt H Z A, then A C straight through), replayed
-    /// in order once the group opens, dropped with one beep otherwise. At most `heldKeyLimit`.
-    private var heldKeys: [(keyCode: UInt16, characters: String)] = []
-    public static let heldKeyLimit = 4
     /// The tab level whose reading just past the lead failed: a letter typed after the lead
     /// there beeps at once (nothing is on its way to resolve it). Not "read, no groups": the
     /// lead stays a key.
@@ -196,53 +192,36 @@ public struct AltModeEngine: Sendable {
     /// The app's reading found these collapsed groups (maybe none) on the tab shown by
     /// `prefix` (its own letters only, with no group open), while the session is at that tab's
     /// level or just past the group lead. A letter typed after the lead while the reading was
-    /// on its way is resolved here: it opens its group, or beeps (`.ignored`) when there is no
-    /// such group. Keys typed after that letter are then replayed in order, as if just typed,
-    /// against the open group's level (`events` holds what each did), or dropped with that one
-    /// beep. `taken` false, and nothing kept: the session has moved on since. Only a reading
-    /// that succeeded comes here; a failed one goes to `groupReadingFailed`.
+    /// on its way is resolved here: it opens its group (`.groupOpened`), or beeps (`.ignored`)
+    /// when there is no such group. Nothing typed after that letter is kept (it beeped).
+    /// `taken` false, and nothing kept: the session has moved on since. Only a reading that
+    /// succeeded comes here; a failed one goes to `groupReadingFailed`.
     @discardableResult
-    public mutating func setCollapsedGroups(
-        _ keys: [CollapsedGroupKey], at prefix: [String], now: TimeInterval? = nil
-    ) -> (taken: Bool, events: [AltEvent]) {
+    public mutating func setCollapsedGroups(_ keys: [CollapsedGroupKey], at prefix: [String]) -> (taken: Bool, event: AltEvent?) {
         guard case .altMode(let typed, let lastActivity) = state, sessionTable == nil, openGroup == nil,
-              keys.allSatisfy({ $0.prefix == prefix }), activeTable.tabPrefix(of: prefix) == prefix else { return (false, []) }
+              keys.allSatisfy({ $0.prefix == prefix }), activeTable.tabPrefix(of: prefix) == prefix else { return (false, nil) }
         let lead = NarrowRibbon.groupLead(after: prefix, table: activeTable)
-        guard typed == prefix || (lead != nil && typed == prefix + [lead!]) else { return (false, []) }
+        guard typed == prefix || (lead != nil && typed == prefix + [lead!]) else { return (false, nil) }
         collapsedGroups = keys
         groupsReadAt = prefix
         readingFailedAt = nil
-        guard let letter = pendingGroupLetter, typed != prefix else { return (true, []) }
+        guard let letter = pendingGroupLetter, typed != prefix else { return (true, nil) }
         pendingGroupLetter = nil
-        let queued = heldKeys
-        heldKeys = []
-        guard let group = keys.first(where: { $0.path == typed + [letter] }) else { return (true, [.ignored(typed: typed)]) }
+        guard let group = keys.first(where: { $0.path == typed + [letter] }) else { return (true, .ignored(typed: typed)) }
         openedGroup = group
         state = .altMode(typed: prefix, lastActivity: lastActivity)
-        var events: [AltEvent] = [.groupOpened(group, nextKeys: nextKeys(after: prefix))]
-        // The held keys, as if typed now. Their key-ups have passed: they leave no swallow record.
-        let swallowedBefore = swallowedKeys
-        for key in queued {
-            guard isInAltMode else { break }
-            if let event = keyDown(keyCode: key.keyCode, characters: key.characters, isRepeat: false, modifiers: [], at: now ?? lastActivity).event {
-                events.append(event)
-            }
-        }
-        swallowedKeys = swallowedBefore
-        return (true, events)
+        return (true, .groupOpened(group, nextKeys: nextKeys(after: prefix)))
     }
 
     /// The app's reading just past the lead failed (not read in time, not wanted by Excel):
-    /// nothing is known about the tab's groups, so the lead stays a key. A held letter, and the
-    /// keys held after it, are dropped with one beep; a letter typed after the lead later beeps
-    /// at once. Nothing when the session is not just past the lead of `prefix`.
+    /// nothing is known about the tab's groups, so the lead stays a key. A held letter is
+    /// dropped with a beep; a letter typed after the lead later beeps at once. Nothing when the session is not just past the lead of `prefix`.
     public mutating func groupReadingFailed(at prefix: [String]) -> [AltEvent] {
         guard case .altMode(let typed, _) = state, sessionTable == nil, openGroup == nil, isPastGroupLead(typed),
               Array(typed.dropLast()) == prefix else { return [] }
         readingFailedAt = prefix
         guard pendingGroupLetter != nil else { return [] }
         pendingGroupLetter = nil
-        heldKeys = []
         return [.ignored(typed: typed)]
     }
 
@@ -526,7 +505,6 @@ public struct AltModeEngine: Sendable {
             openedGroup = nil
             groupsReadAt = nil
             pendingGroupLetter = nil
-            heldKeys = []
             readingFailedAt = nil
             state = .altMode(typed: [], lastActivity: now)
             return .entered(nextKeys: activeTable.nextKeys(after: []))
@@ -629,9 +607,8 @@ public struct AltModeEngine: Sendable {
             swallowedKeys[keyCode] = now
 
             if keyCode == KeyCode.escape {
-                // A held group letter and the keys after it go; Esc itself is the answer.
+                // A held group letter goes; Esc itself is the answer.
                 pendingGroupLetter = nil
-                heldKeys = []
                 readingFailedAt = nil
                 // A group opened by its KeyTip closes first, as on Windows: back to the tab's
                 // level with the group shut, Alt mode still on.
@@ -661,12 +638,10 @@ public struct AltModeEngine: Sendable {
                 return Result(swallow: true, event: .ignored(typed: typed))
             }
 
-            // A group letter is held for the reading on its way: what follows waits behind it
-            // (never looked up as a tab command), up to `heldKeyLimit`.
+            // A group letter is held for the reading on its way: anything typed after it beeps
+            // and is dropped, never run and never kept (no replay to get out of step).
             if pendingGroupLetter != nil {
-                guard heldKeys.count < Self.heldKeyLimit else { return Result(swallow: true, event: .ignored(typed: typed)) }
-                heldKeys.append((keyCode, characters))
-                return .swallowed
+                return Result(swallow: true, event: .ignored(typed: typed))
             }
 
             let sequence = typed + [key]
