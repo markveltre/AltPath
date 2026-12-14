@@ -8,5 +8,6 @@ let package = Package(
         .target(name: "WinKeysCore"),
         .executableTarget(name: "WinKeysForExcel", dependencies: ["WinKeysCore"]),
         .testTarget(name: "WinKeysCoreTests", dependencies: ["WinKeysCore"]),
+        .testTarget(name: "WinKeysForExcelTests", dependencies: ["WinKeysForExcel"]),
     ]
 )

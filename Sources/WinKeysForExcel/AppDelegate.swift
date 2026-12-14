@@ -103,7 +103,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         RunLoop.main.add(poll, forMode: .common)
 
         refresh()
-        if !AXIsProcessTrusted() {
+        // The tutorial shows once, on first launch. Anyone who used AltPath before it existed
+        // (permission already on, or saved settings) never gets it forced on them.
+        let existingUser = AXIsProcessTrusted() || TutorialGate.hadPreferencesAtLaunch
+        if TutorialGate.showAtLaunch(isExistingUser: existingUser) {
+            showTutorial(then: { [weak self] in
+                if !AXIsProcessTrusted() { self?.showWelcome() }
+            })
+        } else if !AXIsProcessTrusted() {
             showWelcome()
         }
     }
@@ -734,6 +741,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    @objc private func openTutorial() { showTutorial() }
+
+    /// The paged first-run tour (TutorialPages.swift). `then` runs when it closes.
+    private func showTutorial(then: (() -> Void)? = nil) {
+        TutorialWindow.show(AltPathTutorial.make(openPermissionSettings: { [weak self] in
+            self?.openPermissionSettings()
+        }), onClose: then)
+    }
+
     /// "Share AltPath…": packs the running app into a disk image and opens the share menu.
     @objc private func shareApp() {
         ShareApp.shared.share(from: statusItem.button)
@@ -877,6 +893,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(soundsItem)
         loginItem.target = self
         menu.addItem(loginItem)
+        let tutorial = NSMenuItem(title: "Show Tutorial…", action: #selector(openTutorial), keyEquivalent: "")
+        tutorial.target = self
+        menu.addItem(tutorial)
         let help = NSMenuItem(title: "How to Use AltPath…", action: #selector(showHowTo), keyEquivalent: "")
         help.target = self
         menu.addItem(help)

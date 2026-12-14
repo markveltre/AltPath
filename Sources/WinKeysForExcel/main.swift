@@ -1,5 +1,8 @@
 import AppKit
 
+// Before anything writes preferences: tells a first launch from an existing user (Tutorial.swift).
+TutorialGate.noteLaunch()
+
 if let flag = CommandLine.arguments.firstIndex(of: "--self-test") {
     let rest = Array(CommandLine.arguments[(flag + 1)...])
     setvbuf(stdout, nil, _IOLBF, 0)
