@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>AltPath</title>
+    <link>https://github.com/markveltre/AltPath</link>
+    <description>Updates for AltPath.</description>
+    <language>en</language>
+    <item>
+      <title>Version 1.1</title>
+      <pubDate>Tue, 15 Dec 2026 05:01:31 +0000</pubDate>
+      <sparkle:version>2</sparkle:version>
+      <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h3>A welcome tour, and updates that install themselves</h3><ul><li>A short welcome tour shows how AltPath works. Open it again any time with Show Tutorial… in the menu.</li><li>AltPath now keeps itself up to date. New versions download quietly and install while you&#x27;re away from your Mac. You can switch this off with Install Updates Automatically.</li><li>Typing quickly after a letter in a collapsed ribbon group no longer risks running the wrong command: extra keys just beep.</li><li>If your Mac asks again for Accessibility permission after this update, switch AltPath back on once. Later updates keep it.</li></ul>]]></description>
+      <enclosure url="https://github.com/markveltre/AltPath/releases/download/v1.1/AltPath-1.1.zip" length="2874389" type="application/octet-stream" sparkle:edSignature="MK1Lm4eF8Q3bGcl9DURBTMoHBKcZl4o5+UGIUG/54G2M2jRDVK7pDcCJCEWyxTbF4A0hMI6TxfClmxE+Km4PCQ=="></enclosure>
+    </item>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: DF+RfbM5/dXJR3oTlvNb4hEQsJxuOQOJRv8s9YHSD+A/JR3dtvaemU0IQdbxeOj+oLw8YyBnPd9qNmihY5wuBA==
+length: 1858
+-->

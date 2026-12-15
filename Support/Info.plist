@@ -30,5 +30,7 @@
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>Windows-style Alt keys for Excel on the Mac.</string>
+	<key>SUPublicEDKey</key>
+	<string>IFd9En8Prc4v02C9uF9I3m/cchsE+AQhAYcCnu+9bko=</string>
 </dict>
 </plist>
