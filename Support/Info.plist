@@ -2,33 +2,33 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleIdentifier</key>
-    <string>app.altitudekeys.Altitude</string>
-    <key>CFBundleName</key>
-    <string>AltPath</string>
-    <key>CFBundleDisplayName</key>
-    <string>AltPath</string>
-    <key>CFBundleExecutable</key>
-    <string>AltPath</string>
-    <key>CFBundleIconFile</key>
-    <string>AppIcon</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleShortVersionString</key>
-    <string>1.0</string>
-    <key>CFBundleVersion</key>
-    <string>1</string>
-    <key>LSMinimumSystemVersion</key>
-    <string>14.0</string>
-    <key>LSApplicationCategoryType</key>
-    <string>public.app-category.productivity</string>
-    <key>LSUIElement</key>
-    <true/>
-    <key>NSAppleEventsUsageDescription</key>
-    <string>AltPath tells Excel what to do when you type an Alt key sequence (for example, paste values or freeze panes).</string>
-    <key>NSHighResolutionCapable</key>
-    <true/>
-    <key>NSHumanReadableCopyright</key>
-    <string>Windows-style Alt keys for Excel on the Mac.</string>
+	<key>CFBundleDisplayName</key>
+	<string>AltPath</string>
+	<key>CFBundleExecutable</key>
+	<string>AltPath</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.altitudekeys.Altitude</string>
+	<key>CFBundleName</key>
+	<string>AltPath</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.1</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>AltPath tells Excel what to do when you type an Alt key sequence (for example, paste values or freeze panes).</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Windows-style Alt keys for Excel on the Mac.</string>
 </dict>
 </plist>

@@ -730,14 +730,17 @@ Only Alt-mode letters are logged, never ordinary typing.
 
 ## Giving it to someone else
 
-`./build.sh` also makes `dist/AltPath.dmg`. Send that file. They open it, drag AltPath to
-Applications and follow `How to Install.txt` inside it (Open Anyway in Privacy & Security,
-then switch on Accessibility). The menu bar icon has **Start at Login** and **How to Use
-AltPath…**.
+Public releases come from `~/Projects/_shared/release-app.sh VERSION` (see `_shared/README.md`):
+a universal app signed with the "Mark Veltre Apps" certificate, `AltPath.dmg` for new people
+and a signed update for everyone else. Add the version's notes to `Resources/WhatsNew.json` first.
+New people open the .dmg, drag AltPath to Applications and follow `How to Install.txt` inside it
+(Open Anyway in Privacy & Security, then switch on Accessibility).
 
-The app is signed with this Mac's Apple Development certificate, not a paid Developer ID,
-so macOS cannot vouch for it and asks them to allow it once. Anyone who inspects the
-signature can see the certificate's name (an Apple ID).
+From 1.1 on, copies update themselves: the new version downloads quietly and installs when the
+Mac has been idle for a minute (never mid key sequence) or when AltPath quits, then shows
+"What's New". Menu: **Install Updates Automatically** (off = ask first) and **What's New…**.
+The release certificate stays the same, so the Accessibility permission survives updates.
+`./build.sh` builds never update themselves.
 
 Icon: `swift Support/make-icon.swift icon.png` draws it; an iconset made from that with
 `sips`, run through `iconutil -c icns`, gives `Support/AppIcon.icns`.
@@ -748,7 +751,7 @@ Icon: `swift Support/make-icon.swift icon.png` draws it; an iconset made from th
 
 Builds, quits the running AltPath, replaces `/Applications/AltPath.app` and starts it
 again. The keyboard permission stays on (same signing certificate and bundle id). Other
-people's copies do not update; send them the new `dist/AltPath.dmg`.
+people's copies update from public releases (see above).
 
 ## Word and PowerPoint
 

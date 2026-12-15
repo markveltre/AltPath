@@ -25,6 +25,12 @@ for f in Resources/sequences-*.json Resources/selftest-results-*.json; do
     [ -e "$f" ] && cp "$f" "$APP/Contents/Resources/"
 done
 
+# Silent auto-updates (AutoUpdate.swift) and the What's New card (WhatsNew.swift).
+mkdir -p "$APP/Contents/Frameworks"
+ditto "$(swift build -c release --show-bin-path)/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+rm -rf "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" "$APP/Contents/Frameworks/Sparkle.framework/XPCServices"
+cp Resources/WhatsNew.json "$APP/Contents/Resources/WhatsNew.json"
+
 # A real signing identity keeps the app "the same app" across rebuilds, so macOS keeps its
 # keyboard permission. Used only when this Mac has exactly one; otherwise ad-hoc ("-").
 IDENTITIES="$(security find-identity -v -p codesigning | awk '/^ *[0-9]+\) /{print $2}')"

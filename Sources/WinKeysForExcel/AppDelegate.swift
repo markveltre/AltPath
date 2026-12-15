@@ -106,13 +106,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // The tutorial shows once, on first launch. Anyone who used AltPath before it existed
         // (permission already on, or saved settings) never gets it forced on them.
         let existingUser = AXIsProcessTrusted() || TutorialGate.hadPreferencesAtLaunch
-        if TutorialGate.showAtLaunch(isExistingUser: existingUser) {
+        let tutorialShowing = TutorialGate.showAtLaunch(isExistingUser: existingUser)
+        if tutorialShowing {
             showTutorial(then: { [weak self] in
                 if !AXIsProcessTrusted() { self?.showWelcome() }
             })
         } else if !AXIsProcessTrusted() {
             showWelcome()
         }
+        // Every launch: records this version; after an update shows what changed (WhatsNew.swift).
+        WhatsNew.launch(isExistingUser: existingUser, canShow: !tutorialShowing)
+        // Public builds update themselves quietly, never mid key sequence (AutoUpdate.swift).
+        AutoUpdate.shared.start(isBusy: { [weak self] in
+            self?.engine.wantsEvents(at: ProcessInfo.processInfo.systemUptime) ?? false
+        })
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -893,9 +900,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(soundsItem)
         loginItem.target = self
         menu.addItem(loginItem)
+        menu.addItem(AutoUpdate.shared.menuItem)
         let tutorial = NSMenuItem(title: "Show Tutorial…", action: #selector(openTutorial), keyEquivalent: "")
         tutorial.target = self
         menu.addItem(tutorial)
+        menu.addItem(WhatsNew.menuItem())
         let help = NSMenuItem(title: "How to Use AltPath…", action: #selector(showHowTo), keyEquivalent: "")
         help.target = self
         menu.addItem(help)

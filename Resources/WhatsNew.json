@@ -1,0 +1,11 @@
+{
+  "1.1": {
+    "title": "A welcome tour, and updates that install themselves",
+    "bullets": [
+      { "symbol": "sparkles", "text": "A short welcome tour shows how AltPath works. Open it again any time with Show Tutorial… in the menu." },
+      { "symbol": "arrow.down.circle", "text": "AltPath now keeps itself up to date. New versions download quietly and install while you're away from your Mac. You can switch this off with Install Updates Automatically." },
+      { "symbol": "keyboard", "text": "Typing quickly after a letter in a collapsed ribbon group no longer risks running the wrong command: extra keys just beep." },
+      { "symbol": "lock.shield", "text": "If your Mac asks again for Accessibility permission after this update, switch AltPath back on once. Later updates keep it." }
+    ]
+  }
+}
